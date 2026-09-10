@@ -2,3 +2,7 @@
 
 itt lesz majd a leiras...
 frontend teszt commit
+
+
+
+Boti vagyok
