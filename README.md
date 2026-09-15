@@ -1,6 +1,7 @@
 # Potion Point Webshop Alkalmazás
 
-Kínos mikor pont elfogy a manád vagy esetleg kritukusra esik az életerőd egy bossfight során.
+Kínos mikor pont elfogy a manád vagy esetleg kritukusra esik az életerőd egy bossfight során. 
+Készítsd fel magad a csatákra, és vásárolj be nálunk health és mana potion-ből.
 Üdvözlünk a Potion pointban, nálunk varázsitalok, elixírek és egyéb kotyvalékok széles kínálatát találod.
 Érezd magad szabadon, és válogass kedvedre varázsitalaink közül, és mi egyenesen a házad, kunyhód, vagy táborod elé visszük.
 
