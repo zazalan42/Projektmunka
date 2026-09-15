@@ -1,6 +1,8 @@
-# Általános Webshop Alkalmazás
+# Potion Point Webshop Alkalmazás
 
-Egy teljes körű (full-stack) webshop alkalmazás megtervezése és lefejlesztése, amely stabil és felhasználóbarát e-kereskedelmi funkciókat kínál.
+Kínos mikor pont elfogy a manád vagy esetleg kritukusra esik az életerőd egy bossfight során.
+Üdvözlünk a Potion pointban, nálunk varázsitalok, elixírek és egyéb kotyvalékok széles kínálatát találod.
+Érezd magad szabadon, és válogass kedvedre varázsitalaink közül, és mi egyenesen a házad, kunyhód, vagy táborod elé visszük.
 
 ## Csapat
 
