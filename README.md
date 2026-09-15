@@ -1,4 +1,4 @@
-# Általános Webshop Alkalmazás
+# Nem általános Webshop Alkalmazás
 
 Egy teljes körű (full-stack) webshop alkalmazás megtervezése és lefejlesztése, amely stabil és felhasználóbarát e-kereskedelmi funkciókat kínál.
 
