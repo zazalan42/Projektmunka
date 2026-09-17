@@ -1,12 +1,19 @@
 import React from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-// Kezdeti belépési pont
+// Alapvető útvonalak a webshophoz
 function App() {
   return (
-    <div style={{ padding: '2rem', textAlign: 'center' }}>
-      <h1>Potion Brewery</h1>
-      <p>Üdvözlünk a Varázsitalfőzdében! Az oldal fejlesztés alatt áll.</p>
-    </div>
+    <BrowserRouter>
+      <div className="app-container">
+        <Routes>
+          <Route path="/" element={<div className="page-placeholder">Főoldal (Hamarosan)</div>} />
+          <Route path="/termekek" element={<div className="page-placeholder">Termékek lista</div>} />
+          <Route path="/rendelesek" element={<div className="page-placeholder">Saját rendeléseim</div>} />
+          <Route path="/admin" element={<div className="page-placeholder">Adminisztrációs pult</div>} />
+        </Routes>
+      </div>
+    </BrowserRouter>
   );
 }
 
