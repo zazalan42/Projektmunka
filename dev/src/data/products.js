@@ -1,0 +1,143 @@
+// Absurd luxury water products — dead serious copy, completely unhinged products
+export const products = [
+  {
+    id: 1,
+    name: "White Girl Water™",
+    tagline: "Pumpkin Spice & Rose-Gold Glitter Infusion",
+    description:
+      "Sourced from a Himalayan glacier that has never been touched by someone who drives a sedan. Rose-gold edible glitter suspended in single-origin pumpkin spice water. Notes of autumn, privilege, and a slight existential crisis.",
+    price: 128,
+    unit: "500ml",
+    badge: "SEASONAL",
+    gradient: "from-rose-50 to-pink-100",
+    accent: "#f43f7e",
+    accentLight: "#fce7f3",
+    glitter: "#f9a8d4",
+    emoji: "🌸",
+    bottleColor: "#fbcfe8",
+    label: "WGW",
+    flavorProfile: ["Autumn Spice", "Maple Regret", "Oat Milk Tears"],
+    hydrationRating: "4.7 / 5 (Main Characters Only)",
+    inventory: "Only 3 left. Obviously.",
+    category: "sparkling-absurdity",
+    featured: true,
+  },
+  {
+    id: 2,
+    name: "Punk Water",
+    tagline: "Activated Charcoal — Tastes Like Rebellion",
+    description:
+      "Drawn from the tears of dead WiFi signals and filtered through the broken dreams of millennials. Black as your aesthetic. Dense as your ex's apologies. Pure detoxification energy.",
+    price: 156,
+    unit: "500ml",
+    badge: "ICONIC",
+    gradient: "from-zinc-50 to-slate-100",
+    accent: "#18181b",
+    accentLight: "#f4f4f5",
+    glitter: "#71717a",
+    emoji: "⚡",
+    bottleColor: "#27272a",
+    label: "PWR",
+    flavorProfile: ["Existential Dread", "Burnt Manifesto", "Ash Wednesday"],
+    hydrationRating: "∞ — Too rebellious to be rated",
+    inventory: "Always available (ironic scarcity TBD)",
+    category: "still-nonsense",
+    featured: true,
+  },
+  {
+    id: 3,
+    name: "NPC Elixir",
+    tagline: "100% Tasteless Grey Water. Perfectly Generic.",
+    description:
+      "Designed for the background character in all of us. No flavor. No opinion. No personality. Competitively tasteless. Rated #1 by people who answered 'I don't mind' when asked where to eat.",
+    price: 112,
+    unit: "500ml",
+    badge: "BESTSELLER",
+    gradient: "from-gray-50 to-neutral-100",
+    accent: "#6b7280",
+    accentLight: "#f9fafb",
+    glitter: "#d1d5db",
+    emoji: "🤖",
+    bottleColor: "#9ca3af",
+    label: "NPC",
+    flavorProfile: ["Nothing", "Literally Nothing", "The Void"],
+    hydrationRating: "3.0 / 5 — Satisfactory",
+    inventory: "Unlimited. Like background characters.",
+    category: "still-nonsense",
+    featured: false,
+  },
+  {
+    id: 4,
+    name: "Main Character Juice",
+    tagline: "Neon Pink — Edible Glitter — Serotonin-Adjacent",
+    description:
+      "This isn't just water. This is a lifestyle announcement. Neon pink with edible holographic glitter. Formulated by a team of scientists who were tired of being side characters. Every sip is a plot twist.",
+    price: 198,
+    unit: "500ml",
+    badge: "NEW DROP",
+    gradient: "from-fuchsia-50 to-pink-50",
+    accent: "#d946ef",
+    accentLight: "#fdf4ff",
+    glitter: "#e879f9",
+    emoji: "✨",
+    bottleColor: "#f0abfc",
+    label: "MCJ",
+    flavorProfile: ["Protagonist Energy", "Neon Delusion", "Slay Crystals"],
+    hydrationRating: "6 / 5 — Transcendent",
+    inventory: "Waitlist: 2,847 people. You're worth it.",
+    category: "limited-drops",
+    featured: true,
+  },
+];
+
+// Category definitions — each maps to a route slug
+export const categories = [
+  {
+    slug: "sparkling-absurdity",
+    label: "Sparkling Absurdity",
+    emoji: "🫧",
+    tagline: "Waters that bubble with unearned confidence.",
+    description:
+      "Our sparkling line. Effervescent, iridescent, and deeply unnecessary. These waters dare to be fizzy in a world that asked them to stay still.",
+    accentColor: "#f43f7e",
+    accentLight: "#fce7f3",
+  },
+  {
+    slug: "still-nonsense",
+    label: "Still Nonsense",
+    emoji: "🌑",
+    tagline: "Flat water with a complicated personality.",
+    description:
+      "No bubbles. No apologies. Just water that has decided it's not performing for you. Includes our charcoal and void-adjacent offerings.",
+    accentColor: "#18181b",
+    accentLight: "#f4f4f5",
+  },
+  {
+    slug: "limited-drops",
+    label: "Limited Drops",
+    emoji: "✦",
+    tagline: "One chance. One bottle. No refunds on regret.",
+    description:
+      "Released quarterly. Gone within hours. Available forever on our secondary market at a 600% markup. These are the drops that define generations.",
+    accentColor: "#d946ef",
+    accentLight: "#fdf4ff",
+  },
+];
+
+export const testimonials = [
+  {
+    quote: "I paid $128 for pumpkin spice water and I would do it again without hesitation.",
+    author: "Madison K.",
+    title: "Professional Main Character",
+  },
+  {
+    quote: "The NPC Elixir tastes exactly like my personality. I've ordered 12 cases.",
+    author: "Tyler B.",
+    title: "Background NPC, Finance",
+  },
+  {
+    quote: "Punk Water made me rethink everything. Also I'm lactose intolerant so this helped.",
+    author: "Zara M.",
+    title: "Recovering Millennial",
+  },
+];
