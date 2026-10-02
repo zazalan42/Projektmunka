@@ -1,0 +1,130 @@
+.profile-dropdown-card {
+  position: absolute;
+  top: 65px;
+  right: 1.5rem;
+  width: 280px;
+  background: linear-gradient(180deg, #1b192e 0%, #11101f 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  padding: 1.2rem;
+  z-index: 105;
+  animation: fadeInDown 0.2s ease;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-user-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.dropdown-avatar {
+  font-size: 2rem;
+  background: var(--bg-card);
+  padding: 0.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+}
+
+.dropdown-user-details h4 {
+  font-size: 1rem;
+  color: var(--text-gold);
+}
+
+.dropdown-email {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.admin-badge {
+  display: inline-block;
+  background-color: rgba(217, 119, 6, 0.2);
+  color: var(--text-gold);
+  border: 1px solid var(--accent-gold);
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: var(--border-color);
+  margin: 0.9rem 0;
+}
+
+.dropdown-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dropdown-link-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.6rem;
+  color: var(--text-silver);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.dropdown-link-item:hover {
+  background-color: var(--bg-card);
+  color: var(--text-gold);
+}
+
+.admin-link {
+  color: var(--text-gold);
+}
+
+.dropdown-logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  padding: 0.6rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.dropdown-logout-btn:hover {
+  background-color: rgba(239, 68, 68, 0.3);
+}
+
+.dropdown-guest-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.guest-action-btn, .guest-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  font-size: 0.95rem;
+  border-radius: 6px;
+}
+
+.guest-secondary-btn {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+.guest-secondary-btn:hover {
+  background-color: var(--bg-card-hover);
+  color: var(--text-gold);
+}
