@@ -1,0 +1,118 @@
+.search-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  z-index: 130;
+  display: flex;
+  justify-content: center;
+  padding: 4rem 1rem 1rem;
+}
+
+.search-modal-window {
+  background: linear-gradient(180deg, #18162b 0%, #100f1c 100%);
+  border: 2px solid var(--accent-gold);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 800px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.9);
+  animation: slideDown 0.25s ease;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.search-input-header {
+  display: flex;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  gap: 1rem;
+}
+
+.search-glass-icon {
+  color: var(--text-gold);
+}
+
+.search-field {
+  flex: 1;
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  color: #fff;
+  outline: none;
+}
+
+.search-field::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 1rem;
+}
+
+.search-close-btn {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.search-close-btn:hover {
+  color: #fff;
+}
+
+.search-results-area {
+  padding: 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.search-status-text {
+  text-align: center;
+  color: var(--text-silver);
+  padding: 2rem;
+  font-style: italic;
+}
+
+.results-title {
+  color: var(--text-gold);
+  margin-bottom: 0.8rem;
+  font-size: 1.1rem;
+}
+
+.results-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.results-blogs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.search-blog-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+}
+
+.search-blog-item h5 {
+  color: #fff;
+  margin-bottom: 0.3rem;
+}
+
+.search-blog-item p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
