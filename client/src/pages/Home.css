@@ -1,0 +1,33 @@
+.home-page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.home-content-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+}
+
+.home-extra-section {
+  background: linear-gradient(180deg, #161426 0%, #100f1c 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.home-extra-section h3 {
+  color: var(--text-gold);
+  font-size: 1.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.home-extra-section p {
+  color: var(--text-silver);
+  max-width: 700px;
+  margin: 0 auto;
+  font-style: italic;
+  line-height: 1.6;
+}
