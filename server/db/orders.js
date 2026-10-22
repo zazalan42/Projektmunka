@@ -1,21 +1,19 @@
-// Rendelés tranzakciókezelés adatbázis modul (Boti)
+// Rendelés tranzakciókezelés adatbázis modul (Boti) - Részletes lekérdezéssel
 const pool = require('../db');
 
-// Rendelés mentése egyetlen atomi tranzakcióban
+// Rendelés mentése atomi tranzakcióban
 async function createOrderTransaction(userId, szallitasiCim, szamlazasiCim, items, vegosszeg) {
   const connection = await pool.getConnection();
 
   try {
     await connection.beginTransaction();
 
-    // 1. Rendelés fejléc létrehozása
     const [orderResult] = await connection.query(
       'INSERT INTO rendelesek (felhasznalo_id, statusz, szallitasi_cim, szamlazasi_cim, vegosszeg) VALUES (?, ?, ?, ?, ?)',
       [userId, 'Feldolgozás alatt', szallitasiCim, szamlazasiCim, vegosszeg]
     );
     const orderId = orderResult.insertId;
 
-    // 2. Tételek beszúrása és készlet levonása
     for (const item of items) {
       await connection.query(
         'INSERT INTO rendeles_tetelek (rendeles_id, termek_id, darabszam, egysegar) VALUES (?, ?, ?, ?)',
@@ -28,7 +26,6 @@ async function createOrderTransaction(userId, szallitasiCim, szamlazasiCim, item
       );
     }
 
-    // 3. Felhasználó kosarának kiürítése a rendelés leadása után
     await connection.query('DELETE FROM kosar_tetelek WHERE felhasznalo_id = ?', [userId]);
 
     await connection.commit();
@@ -42,6 +39,32 @@ async function createOrderTransaction(userId, szallitasiCim, szamlazasiCim, item
   }
 }
 
+// Felhasználó korábbi rendeléseinek lekérése tételekkel együtt
+async function getOrdersByUserId(userId) {
+  const [orders] = await pool.query(
+    'SELECT * FROM rendelesek WHERE felhasznalo_id = ? ORDER BY letrehozva DESC',
+    [userId]
+  );
+
+  for (const order of orders) {
+    const [items] = await pool.query(`
+      SELECT 
+        rt.id, rt.darabszam, rt.egysegar,
+        t.nev,
+        COALESCE(MIN(tk.kep_url), '') AS kep_url
+      FROM rendeles_tetelek rt
+      JOIN termekek t ON rt.termek_id = t.id
+      LEFT JOIN termekkepek tk ON t.id = tk.termek_id
+      WHERE rt.rendeles_id = ?
+      GROUP BY rt.id
+    `, [order.id]);
+    order.tetelek = items;
+  }
+
+  return orders;
+}
+
 module.exports = {
-  createOrderTransaction
+  createOrderTransaction,
+  getOrdersByUserId
 };
