@@ -1,0 +1,80 @@
+.checkout-page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.checkout-title {
+  color: var(--text-gold);
+  font-size: 1.8rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.8rem;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2rem;
+}
+
+@media (max-width: 850px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checkout-form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.checkout-form-card h3 {
+  color: var(--text-gold);
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.checkout-form-card input, 
+.checkout-form-card select, 
+.checkout-form-card textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.checkout-form-card input:focus, 
+.checkout-form-card select:focus, 
+.checkout-form-card textarea:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+}
+
+.payment-method-box {
+  background: rgba(14, 13, 23, 0.6);
+  border: 1px dashed var(--accent-gold);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.payment-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.checkout-error-banner {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid var(--accent-potion-red);
+  color: #fca5a5;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+}
