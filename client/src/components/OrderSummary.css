@@ -1,0 +1,79 @@
+.checkout-summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.checkout-summary-card h3 {
+  color: var(--text-gold);
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.summary-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.summary-item-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  color: var(--text-silver);
+}
+
+.summary-line-price {
+  font-weight: 600;
+  color: var(--text-gold);
+}
+
+.summary-divider {
+  height: 1px;
+  background-color: var(--border-color);
+}
+
+.cost-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  color: var(--text-silver);
+}
+
+.free-shipping {
+  color: var(--accent-potion-green);
+  font-weight: 600;
+}
+
+.summary-grand-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.grand-total-amount {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-gold);
+}
+
+.confirm-order-btn {
+  padding: 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.safe-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
