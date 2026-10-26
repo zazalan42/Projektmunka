@@ -1,0 +1,92 @@
+.admin-products-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
+.admin-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.admin-data-table th, .admin-data-table td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.admin-data-table th {
+  background-color: var(--bg-secondary);
+  color: var(--text-gold);
+  font-family: var(--font-serif);
+}
+
+.product-name-cell {
+  color: #fff;
+}
+
+.edit-number-input {
+  width: 80px;
+  padding: 0.3rem 0.5rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--accent-gold);
+  color: #fff;
+  border-radius: 4px;
+}
+
+.low-stock {
+  color: var(--accent-potion-red);
+  font-weight: 700;
+}
+
+.table-edit-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--bg-secondary);
+  color: var(--text-silver);
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.table-edit-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-gold);
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.save-btn {
+  background: var(--accent-potion-green);
+  color: #fff;
+  padding: 0.4rem;
+  border-radius: 4px;
+}
+
+.cancel-btn {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  padding: 0.4rem;
+  border-radius: 4px;
+}
+
+.admin-success-alert {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid var(--accent-potion-green);
+  color: #6ee7b7;
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+}
