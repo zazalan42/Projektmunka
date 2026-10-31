@@ -1,0 +1,24 @@
+.admin-orders-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.order-sub-email {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.status-selector {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.status-selector:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+}
