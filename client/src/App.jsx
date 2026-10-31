@@ -1,19 +1,114 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import React, { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider, CartContext } from './context/CartContext';
 
-// Alapvető útvonalak a webshophoz
+import Layout from './components/Layout';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import SideMenu from './components/SideMenu';
+import CartDrawer from './components/CartDrawer';
+import SearchModal from './components/SearchModal';
+import LoginModal from './components/LoginModal';
+import RegisterModal from './components/RegisterModal';
+import ProfileDropdown from './components/ProfileDropdown';
+
+import Home from './pages/Home';
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
+import MyOrders from './pages/MyOrders';
+
+import AdminLayout from './components/AdminLayout';
+import AdminProducts from './pages/AdminProducts';
+import AdminAddProduct from './pages/AdminAddProduct';
+import AdminOrders from './pages/AdminOrders';
+
+function MainShop() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [registerOpen, setRegisterOpen] = useState(false);
+
+  return (
+    <CartContext.Consumer>
+      {({ cartItems, addToCart, updateQuantity, removeFromCart, totalItemCount }) => (
+        <>
+          <Layout
+            header={
+              <Navbar 
+                onOpenMenu={() => setMenuOpen(true)}
+                onOpenSearch={() => setSearchOpen(true)}
+                onOpenCart={() => setCartOpen(true)}
+                onToggleProfile={() => setProfileOpen(!profileOpen)}
+                cartCount={totalItemCount}
+              />
+            }
+            footer={<Footer />}
+          >
+            <Routes>
+              <Route path="/" element={<Home onAddToCart={addToCart} />} />
+              <Route path="/termekek" element={<Home onAddToCart={addToCart} />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/rendeles-sikeres" element={<OrderSuccess />} />
+              <Route path="/rendelesek" element={<MyOrders />} />
+              <Route path="/profil" element={<MyOrders />} />
+
+              {/* Védett Admin útvonalak */}
+              <Route path="/admin" element={<Navigate to="/admin/termekek" replace />} />
+              <Route path="/admin/termekek" element={<AdminLayout><AdminProducts /></AdminLayout>} />
+              <Route path="/admin/uj-termek" element={<AdminLayout><AdminAddProduct /></AdminLayout>} />
+              <Route path="/admin/rendelesek" element={<AdminLayout><AdminOrders /></AdminLayout>} />
+            </Routes>
+          </Layout>
+
+          {/* Slide Drawerek és Modálok */}
+          <SideMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+          <CartDrawer 
+            isOpen={cartOpen} 
+            onClose={() => setCartOpen(false)}
+            cartItems={cartItems}
+            onUpdateQuantity={updateQuantity}
+            onRemoveItem={removeFromCart}
+            onProceedToCheckout={() => window.location.href = '/checkout'}
+          />
+          <SearchModal 
+            isOpen={searchOpen} 
+            onClose={() => setSearchOpen(false)} 
+            onAddToCart={addToCart}
+          />
+          <ProfileDropdown 
+            isOpen={profileOpen} 
+            onClose={() => setProfileOpen(false)}
+            onOpenLogin={() => setLoginOpen(true)}
+            onOpenRegister={() => setRegisterOpen(true)}
+          />
+          <LoginModal 
+            isOpen={loginOpen} 
+            onClose={() => setLoginOpen(false)}
+            onSwitchToRegister={() => { setLoginOpen(false); setRegisterOpen(true); }}
+          />
+          <RegisterModal 
+            isOpen={registerOpen} 
+            onClose={() => setRegisterOpen(false)}
+            onSwitchToLogin={() => { setRegisterOpen(false); setLoginOpen(true); }}
+          />
+        </>
+      )}
+    </CartContext.Consumer>
+  );
+}
+
 function App() {
   return (
-    <BrowserRouter>
-      <div className="app-container">
-        <Routes>
-          <Route path="/" element={<div className="page-placeholder">Főoldal (Hamarosan)</div>} />
-          <Route path="/termekek" element={<div className="page-placeholder">Termékek lista</div>} />
-          <Route path="/rendelesek" element={<div className="page-placeholder">Saját rendeléseim</div>} />
-          <Route path="/admin" element={<div className="page-placeholder">Adminisztrációs pult</div>} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <CartProvider>
+        <BrowserRouter>
+          <MainShop />
+        </BrowserRouter>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 
