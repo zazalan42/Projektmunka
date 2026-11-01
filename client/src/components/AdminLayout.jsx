@@ -32,7 +32,7 @@ function AdminLayout({ children }) {
       {/* Oldalsó Admin Navigáció */}
       <aside className="admin-sidebar">
         <div className="admin-sidebar-header">
-          <span className="admin-logo">🧙‍♂️ Potion Admin</span>
+          <span className="admin-logo">Potion Admin</span>
           <span className="admin-user-name">{user.nev}</span>
         </div>
 

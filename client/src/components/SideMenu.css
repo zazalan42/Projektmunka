@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(15, 30, 51, 0.45);
   backdrop-filter: blur(4px);
   z-index: 99;
 }
@@ -16,7 +16,7 @@
   width: 320px;
   max-width: 85vw;
   height: 100vh;
-  background: linear-gradient(180deg, #161426 0%, #0d0c18 100%);
+  background: var(--surface);
   border-right: 2px solid var(--border-color);
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.8);
   z-index: 100;
@@ -68,7 +68,7 @@
 
 .close-btn:hover {
   background: var(--bg-card);
-  color: #fff;
+  color: var(--text-main);
 }
 
 .drawer-nav {
@@ -114,7 +114,7 @@
 }
 
 .submenu-item:hover {
-  background-color: rgba(217, 119, 6, 0.15);
+  background-color: var(--verdigris-tint);
   color: var(--text-gold);
 }
 

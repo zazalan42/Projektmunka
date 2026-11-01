@@ -47,7 +47,7 @@
   background-color: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  color: #fff;
+  color: var(--text-main);
   font-family: inherit;
   font-size: 0.95rem;
 }
@@ -60,7 +60,7 @@
 }
 
 .payment-method-box {
-  background: rgba(14, 13, 23, 0.6);
+  background: var(--glass);
   border: 1px dashed var(--accent-gold);
   border-radius: 8px;
   padding: 1rem;
@@ -74,7 +74,7 @@
 .checkout-error-banner {
   background: rgba(239, 68, 68, 0.2);
   border: 1px solid var(--accent-potion-red);
-  color: #fca5a5;
+  color: #b42318;
   padding: 0.8rem 1rem;
   border-radius: 8px;
 }

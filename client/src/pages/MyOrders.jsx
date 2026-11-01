@@ -78,7 +78,7 @@ function MyOrders() {
             <div className="order-card-footer">
               <span>Végösszeg:</span>
               <strong className="order-total-gold">
-                🪙 {formatFantasyCurrency(order.vegosszeg)}
+                {formatFantasyCurrency(order.vegosszeg)}
               </strong>
             </div>
           </div>

@@ -80,13 +80,13 @@ function Checkout() {
 
   return (
     <div className="checkout-page-container">
-      <h2 className="checkout-title">📜 Rendelés Véglegesítése (Pénztár)</h2>
+      <h2 className="checkout-title">Rendelés Véglegesítése (Pénztár)</h2>
 
       {error && <div className="checkout-error-banner">{error}</div>}
 
       <div className="checkout-grid">
         <form id="checkout-form" onSubmit={handleOrderSubmit} className="checkout-form-card">
-          <h3>🏰 Szállítási és Címzési Adatok</h3>
+          <h3>Szállítási és Címzési Adatok</h3>
 
           <div className="form-group">
             <label>Kalandor Neve</label>
@@ -136,7 +136,7 @@ function Checkout() {
 
           <div className="payment-method-box">
             <h4>Fizetési mód:</h4>
-            <p>🪙 <strong>Fantasy Valuta Átadás Átvételkor</strong></p>
+            <p><strong>Fantasy Valuta Átadás Átvételkor</strong></p>
             <span className="payment-hint">A fizetséget kézbesítéskor kell átadnod aranyban vagy ezüstben a futárnak.</span>
           </div>
         </form>

@@ -39,7 +39,7 @@
 }
 
 .order-card-top h4 {
-  color: #fff;
+  color: var(--text-main);
   font-size: 1.1rem;
 }
 
@@ -61,26 +61,26 @@
 
 .status-feldolgozás-alatt {
   background-color: rgba(245, 158, 11, 0.2);
-  color: #fbbf24;
+  color: #8a5a00;
   border: 1px solid #d97706;
 }
 
 .status-teljesítve {
   background-color: rgba(16, 185, 129, 0.2);
-  color: #34d399;
+  color: #0a6355;
   border: 1px solid #059669;
 }
 
 .status-törölve {
   background-color: rgba(239, 68, 68, 0.2);
-  color: #f87171;
+  color: #b42318;
   border: 1px solid #dc2626;
 }
 
 .order-card-address {
   font-size: 0.85rem;
   color: var(--text-silver);
-  background: rgba(14, 13, 23, 0.5);
+  background: var(--glass);
   padding: 0.5rem 0.8rem;
   border-radius: 6px;
 }

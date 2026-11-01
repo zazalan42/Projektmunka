@@ -1,0 +1,137 @@
+.shop-title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: -0.03em;
+}
+
+.shop-subtitle {
+  color: var(--slate);
+  margin-top: 0.4rem;
+  max-width: 60ch;
+}
+
+.shop-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 3rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+
+/* Szűrők */
+.shop-filters {
+  position: sticky;
+  top: 6rem;
+}
+
+.shop-filters h2 {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-bottom: 0.7rem;
+}
+
+.filter-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 1.8rem;
+}
+
+.filter-link {
+  display: block;
+  padding: 0.45rem 0.7rem;
+  margin-left: -0.7rem;
+  border-radius: var(--radius-input);
+  color: var(--slate);
+}
+
+.filter-link:hover {
+  color: var(--ink);
+  background: var(--bg-card-hover);
+}
+
+.filter-link.active {
+  color: var(--verdigris-dark);
+  font-weight: 700;
+  background: var(--verdigris-tint);
+}
+
+.stock-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.stock-filter input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--verdigris);
+}
+
+/* Eszköztár a lista fölött */
+.shop-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.4rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-count {
+  color: var(--slate);
+}
+
+.sort-select {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--slate);
+}
+
+.sort-select select {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2.5rem 1.5rem;
+}
+
+.shop-skeleton {
+  height: 340px;
+}
+
+@media (max-width: 800px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .shop-filters {
+    position: static;
+  }
+
+  /* Mobilon a kategóriák egy sorban, görgethetően jelennek meg */
+  .filter-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .filter-link {
+    margin-left: 0;
+    border: 1px solid var(--line);
+  }
+}

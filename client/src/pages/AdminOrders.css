@@ -12,7 +12,7 @@
 .status-selector {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  color: #fff;
+  color: var(--text-main);
   padding: 0.4rem 0.7rem;
   border-radius: 6px;
   font-size: 0.9rem;

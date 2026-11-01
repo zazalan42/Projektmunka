@@ -31,7 +31,7 @@
 }
 
 .product-name-cell {
-  color: #fff;
+  color: var(--text-main);
 }
 
 .edit-number-input {
@@ -39,7 +39,7 @@
   padding: 0.3rem 0.5rem;
   background: var(--bg-primary);
   border: 1px solid var(--accent-gold);
-  color: #fff;
+  color: var(--text-main);
   border-radius: 4px;
 }
 
@@ -86,7 +86,7 @@
 .admin-success-alert {
   background: rgba(16, 185, 129, 0.15);
   border: 1px solid var(--accent-potion-green);
-  color: #6ee7b7;
+  color: #0a6355;
   padding: 0.7rem 1rem;
   border-radius: 6px;
 }

@@ -1,7 +1,7 @@
 .order-success-card {
   max-width: 600px;
   margin: 3rem auto;
-  background: linear-gradient(180deg, #1a172c 0%, #11101f 100%);
+  background: var(--surface);
   border: 2px solid var(--accent-gold);
   border-radius: 14px;
   padding: 3rem 2rem;
@@ -43,7 +43,7 @@
 .success-total-box {
   display: flex;
   gap: 0.8rem;
-  background: rgba(14, 13, 23, 0.6);
+  background: var(--glass);
   padding: 0.8rem 1.4rem;
   border-radius: 8px;
   border: 1px solid var(--border-color);

@@ -26,7 +26,7 @@ function OrderSuccess() {
       {total && (
         <div className="success-total-box">
           <span>Készpénzes fizetés átvételkor:</span>
-          <strong>🪙 {formatFantasyCurrency(total)}</strong>
+          <strong>{formatFantasyCurrency(total)}</strong>
         </div>
       )}
 

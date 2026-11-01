@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: rgba(15, 30, 51, 0.45);
   backdrop-filter: blur(6px);
   z-index: 130;
   display: flex;
@@ -13,7 +13,7 @@
 }
 
 .search-modal-window {
-  background: linear-gradient(180deg, #18162b 0%, #100f1c 100%);
+  background: var(--surface);
   border: 2px solid var(--accent-gold);
   border-radius: 14px;
   width: 100%;
@@ -48,7 +48,7 @@
   background: transparent;
   border: none;
   font-size: 1.2rem;
-  color: #fff;
+  color: var(--text-main);
   outline: none;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .search-close-btn:hover {
-  color: #fff;
+  color: var(--text-main);
 }
 
 .search-results-area {
@@ -108,7 +108,7 @@
 }
 
 .search-blog-item h5 {
-  color: #fff;
+  color: var(--text-main);
   margin-bottom: 0.3rem;
 }
 

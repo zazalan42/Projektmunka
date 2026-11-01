@@ -3,7 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-ENV VITE_API_BASE_URL=http://100.90.10.13:5000/api
+ARG VITE_API_BASE_URL=http://localhost:5000/api
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
 EXPOSE 5173
 CMD ["npm", "run", "preview"]
