@@ -4,34 +4,41 @@
   min-height: 100vh;
 }
 
+.announcement-bar {
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+}
+
 .layout-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
 .layout-main {
   flex: 1;
-  padding: 2rem 1rem;
+  padding: 2.5rem 1rem 4rem;
 }
 
 .layout-container {
-  max-width: 1200px;
+  max-width: var(--container);
   margin: 0 auto;
   width: 100%;
 }
 
 .layout-footer {
-  background-color: var(--bg-secondary);
-  border-top: 1px solid var(--border-color);
-  padding: 2rem 1rem;
+  background-color: var(--surface);
+  border-top: 1px solid var(--line);
   margin-top: auto;
 }
 
 .header-placeholder, .footer-placeholder {
   text-align: center;
   padding: 1rem;
-  color: var(--text-muted);
+  color: var(--slate);
 }

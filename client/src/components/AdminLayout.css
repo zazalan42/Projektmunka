@@ -59,7 +59,7 @@
 }
 
 .admin-nav-link:hover, .admin-nav-link.active {
-  background-color: rgba(217, 119, 6, 0.2);
+  background-color: var(--verdigris-tint);
   color: var(--text-gold);
   border-left: 3px solid var(--accent-gold);
 }

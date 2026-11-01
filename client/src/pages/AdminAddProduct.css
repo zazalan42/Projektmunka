@@ -21,7 +21,7 @@
   background-color: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  color: #fff;
+  color: var(--text-main);
   font-family: inherit;
   font-size: 0.95rem;
 }
@@ -34,7 +34,7 @@
 .admin-error-box {
   background: rgba(239, 68, 68, 0.2);
   border: 1px solid var(--accent-potion-red);
-  color: #fca5a5;
+  color: #b42318;
   padding: 0.7rem;
   border-radius: 6px;
   margin-top: 1rem;

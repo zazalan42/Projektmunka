@@ -5,7 +5,7 @@
   width: 380px;
   max-width: 90vw;
   height: 100vh;
-  background: linear-gradient(180deg, #18162b 0%, #0e0d19 100%);
+  background: var(--surface);
   border-left: 2px solid var(--border-color);
   box-shadow: -4px 0 30px rgba(0, 0, 0, 0.85);
   z-index: 110;

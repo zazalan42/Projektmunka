@@ -1,0 +1,18 @@
+.potion-bottle {
+  display: block;
+  overflow: visible;
+}
+
+/* A folyadék egyszer feltölt, amikor az oldal betöltődik */
+.potion-bottle-animate .potion-liquid {
+  animation: potion-fill 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes potion-fill {
+  from { transform: scaleY(0); }
+}
+
+.potion-liquid {
+  transform-box: view-box;
+  transform-origin: 50px 120px;
+}

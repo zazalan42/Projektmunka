@@ -39,7 +39,7 @@ function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem
             <div className="cart-total-row">
               <span className="total-label">Végösszeg:</span>
               <span className="total-fantasy-value">
-                🪙 {formatFantasyCurrency(totalSilver)}
+                {formatFantasyCurrency(totalSilver)}
               </span>
             </div>
 
