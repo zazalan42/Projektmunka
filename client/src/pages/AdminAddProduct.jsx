@@ -54,7 +54,7 @@ function AdminAddProduct() {
 
   return (
     <div className="admin-add-product-container">
-      <h3>✨ Új Varázsital Felvétele az Üstbe</h3>
+      <h3>Új Varázsital Felvétele az Üstbe</h3>
       <p className="sub-text">Töltsd ki az adatlapot a céh nyilvántartása számára!</p>
 
       {error && <div className="admin-error-box">{error}</div>}

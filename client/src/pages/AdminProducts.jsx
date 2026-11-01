@@ -66,7 +66,7 @@ function AdminProducts() {
     <div className="admin-products-view">
       <div className="admin-table-header">
         <div>
-          <h3>🧪 Varázsital Készlet & Ár Menedzsment</h3>
+          <h3>Varázsital Készlet & Ár Menedzsment</h3>
           <p className="sub-text">Módosítsd az árakat ezüstben és kezeld a raktárkészletet!</p>
         </div>
         <Link to="/admin/uj-termek" className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>

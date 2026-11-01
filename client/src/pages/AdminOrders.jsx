@@ -49,7 +49,7 @@ function AdminOrders() {
     <div className="admin-orders-container">
       <div className="admin-table-header">
         <div>
-          <h3>📜 Vásárlói Rendelések Feldolgozása</h3>
+          <h3>Vásárlói Rendelések Feldolgozása</h3>
           <p className="sub-text">Kövesd nyomon és állítsd át a rendelések állapotát!</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ function AdminOrders() {
               </td>
               <td>{new Date(order.letrehozva).toLocaleDateString('hu-HU')}</td>
               <td className="gold-text">
-                🪙 {formatFantasyCurrency(order.vegosszeg)}
+                {formatFantasyCurrency(order.vegosszeg)}
               </td>
               <td>
                 <select 

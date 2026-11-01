@@ -7,7 +7,7 @@ import './OrderSummary.css';
 function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = 'checkout-form' }) {
   return (
     <div className="checkout-summary-card">
-      <h3>🧪 Rendelés Összegző</h3>
+      <h3>Rendelés Összegző</h3>
 
       <div className="summary-items-list">
         {items.map(item => (
@@ -35,7 +35,7 @@ function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = '
 
       <div className="summary-grand-total">
         <span>Fizetendő Végösszeg:</span>
-        <span className="grand-total-amount">🪙 {formatFantasyCurrency(totalSilver)}</span>
+        <span className="grand-total-amount">{formatFantasyCurrency(totalSilver)}</span>
       </div>
 
       <button 
@@ -44,7 +44,7 @@ function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = '
         className="btn-primary confirm-order-btn"
         disabled={loading || items.length === 0}
       >
-        {loading ? 'Rendelés rögzítése...' : '✨ Rendelés Véglegesítése'}
+        {loading ? 'Rendelés rögzítése...' : 'Rendelés Véglegesítése'}
       </button>
 
       <div className="safe-badge">

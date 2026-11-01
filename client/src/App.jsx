@@ -14,6 +14,8 @@ import RegisterModal from './components/RegisterModal';
 import ProfileDropdown from './components/ProfileDropdown';
 
 import Home from './pages/Home';
+import Shop from './pages/Shop';
+import ProductDetail from './pages/ProductDetail';
 import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import MyOrders from './pages/MyOrders';
@@ -49,7 +51,8 @@ function MainShop() {
           >
             <Routes>
               <Route path="/" element={<Home onAddToCart={addToCart} />} />
-              <Route path="/termekek" element={<Home onAddToCart={addToCart} />} />
+              <Route path="/termekek" element={<Shop onAddToCart={addToCart} />} />
+              <Route path="/termekek/:id" element={<ProductDetail onAddToCart={addToCart} />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/rendeles-sikeres" element={<OrderSuccess />} />
               <Route path="/rendelesek" element={<MyOrders />} />

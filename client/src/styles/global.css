@@ -1,25 +1,50 @@
-/* Globális stílusok és Fantasy téma színei */
+/* Globális stílusok: "gyógyszertári polc" téma, világos, tiszta webshop kinézet */
 :root {
-  --bg-primary: #0e0d17;
-  --bg-secondary: #171526;
-  --bg-card: #201d36;
-  --bg-card-hover: #2a2647;
-  --border-color: #3b355e;
-  
-  --text-main: #f3f4f6;
-  --text-muted: #9ca3af;
-  --text-gold: #fbbf24;
-  --text-silver: #cbd5e1;
-  
-  --accent-gold: #d97706;
-  --accent-gold-glow: rgba(217, 119, 6, 0.4);
-  --accent-potion-red: #ef4444;
-  --accent-potion-blue: #3b82f6;
-  --accent-potion-green: #10b981;
-  --accent-potion-purple: #8b5cf6;
+  /* Alap színek */
+  --glass: #f7f9fb;
+  --surface: #ffffff;
+  --line: #e1e7ee;
+  --ink: #0f1e33;
+  --slate: #5b6b80;
+  --verdigris: #0e7c6b;
+  --verdigris-dark: #0a6355;
+  --verdigris-tint: #e6f3f0;
 
-  --font-serif: 'Cinzel', serif;
-  --font-sans: 'Inter', sans-serif;
+  /* Folyadék színek (csak az üvegekhez és jelvényekhez) */
+  --liquid-red: #e5484d;
+  --liquid-purple: #7c5cff;
+  --liquid-amber: #e8a317;
+  --liquid-teal: #12a594;
+
+  /* Régi változónevek: a meglévő komponensek ezeket használják, most az új színekre mutatnak */
+  --bg-primary: var(--glass);
+  --bg-secondary: var(--surface);
+  --bg-card: var(--surface);
+  --bg-card-hover: #eef2f6;
+  --border-color: var(--line);
+
+  --text-main: var(--ink);
+  --text-muted: var(--slate);
+  --text-gold: var(--verdigris-dark);
+  --text-silver: #43536a;
+
+  --accent-gold: var(--verdigris);
+  --accent-gold-glow: rgba(14, 124, 107, 0.22);
+  --accent-potion-red: var(--liquid-red);
+  --accent-potion-blue: #3b82f6;
+  --accent-potion-green: #12a594;
+  --accent-potion-purple: var(--liquid-purple);
+
+  /* Betűtípusok */
+  --font-serif: 'Bricolage Grotesque', 'Public Sans', sans-serif;
+  --font-sans: 'Public Sans', system-ui, sans-serif;
+
+  /* Méretek */
+  --radius-input: 4px;
+  --radius-button: 10px;
+  --radius-panel: 20px;
+  --container: 1200px;
+  --shadow-pop: 0 12px 40px rgba(15, 30, 51, 0.16);
 }
 
 * {
@@ -28,17 +53,25 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-main);
+  background-color: var(--glass);
+  color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 16px;
   min-height: 100vh;
-  line-height: 1.6;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, .brand-title {
   font-family: var(--font-serif);
-  letter-spacing: 0.05em;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-weight: 700;
 }
 
 a {
@@ -46,23 +79,125 @@ a {
   text-decoration: none;
 }
 
+img {
+  max-width: 100%;
+}
+
 button {
   font-family: inherit;
   cursor: pointer;
   border: none;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  border-radius: var(--radius-button);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
+input, select, textarea {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+/* Látható fókusz billentyűzetes használathoz */
+:focus-visible {
+  outline: 3px solid var(--verdigris);
+  outline-offset: 2px;
+}
+
+/* Közös konténer */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+}
+
+/* Gombok */
 .btn-primary {
-  background: linear-gradient(135deg, #d97706, #b45309);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--verdigris);
   color: #fff;
-  padding: 0.6rem 1.2rem;
+  padding: 0.7rem 1.3rem;
   font-weight: 600;
-  box-shadow: 0 4px 12px var(--accent-gold-glow);
+  border-radius: var(--radius-button);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  transform: translateY(-1px);
+  background: var(--verdigris-dark);
+}
+
+.btn-primary:disabled {
+  background: #aab6c3;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0.7rem 1.3rem;
+  font-weight: 600;
+  border-radius: var(--radius-button);
+}
+
+.btn-secondary:hover {
+  border-color: var(--ink);
+}
+
+/* Jelvény (pl. készlet állapot) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--badge-color, var(--slate));
+}
+
+/* Betöltés és hibaüzenetek */
+.skeleton {
+  background: linear-gradient(90deg, #eef2f6 25%, #f7f9fb 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.4s linear infinite;
+  border-radius: var(--radius-panel);
+}
+
+@keyframes skeleton-shine {
+  to { background-position: -200% 0; }
+}
+
+.status-message {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--slate);
+}
+
+.status-message strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  margin-bottom: 0.3rem;
+}
+
+/* Mozgás kikapcsolása, ha a felhasználó így kéri */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

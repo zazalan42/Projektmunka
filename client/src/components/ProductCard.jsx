@@ -1,45 +1,52 @@
-import React from 'react';
-import { ShoppingBag } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ShoppingBag, Check } from 'lucide-react';
+import PotionBottle, { potionLook } from './PotionBottle';
+import { formatFantasyCurrency } from '../utils/currency';
 import './ProductCard.css';
 
-// Termékkártya komponens árral és fantasy valutával
+// Termékkártya: üveg a kategória színével, név, rövid leírás, ár és kosárba gomb
 function ProductCard({ product, onAddToCart }) {
-  // Fantasy valuta átváltás (1 arany = 10 ezüst)
-  const arany = Math.floor(product.ar / 10);
-  const ezust = product.ar % 10;
+  // Ha a gombra kattintottak, rövid ideig "Kosárba téve" feliratot mutatunk
+  const [added, setAdded] = useState(false);
+
+  const look = potionLook(product.kategoria_nev);
+  const outOfStock = product.keszlet_db === 0;
+
+  const handleAdd = () => {
+    if (onAddToCart) onAddToCart(product);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
+  };
 
   return (
-    <div className="potion-card">
-      <div className="potion-card-image-wrapper">
-        <img 
-          src={product.kep_url || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80'} 
-          alt={product.nev}
-          className="potion-card-image" 
-        />
-        <span className="potion-card-category">{product.kategoria_nev || 'Főzet'}</span>
-      </div>
-
-      <div className="potion-card-body">
-        <h4 className="potion-card-title">{product.nev}</h4>
-        <p className="potion-card-desc">{product.leiras}</p>
-
-        <div className="potion-card-footer">
-          <div className="fantasy-price">
-            {arany > 0 && <span className="gold-text">🪙 {arany} arany </span>}
-            {ezust > 0 && <span className="silver-text">🥈 {ezust} ezüst</span>}
-            {arany === 0 && ezust === 0 && <span>Ingyenes</span>}
-          </div>
-
-          <button 
-            className="add-to-cart-btn"
-            onClick={() => onAddToCart && onAddToCart(product)}
-            title="Kosárba teszem"
-          >
-            <ShoppingBag size={18} />
-          </button>
+    <article className="potion-card">
+      <Link to={`/termekek/${product.id}`} className="potion-card-link">
+        {/* A panel háttere a folyadék színének halvány árnyalata */}
+        <div className="potion-card-image-wrapper" style={{ backgroundColor: `${look.color}14` }}>
+          <PotionBottle categoryName={product.kategoria_nev} size={92} />
         </div>
+
+        <div className="potion-card-body">
+          <span className="potion-card-category">{product.kategoria_nev || 'Főzet'}</span>
+          <h4 className="potion-card-title">{product.nev}</h4>
+          <p className="potion-card-desc">{product.leiras}</p>
+        </div>
+      </Link>
+
+      <div className="potion-card-footer">
+        <div className="fantasy-price">{formatFantasyCurrency(product.ar)}</div>
+
+        <button
+          className="add-to-cart-btn"
+          onClick={handleAdd}
+          disabled={outOfStock || added}
+        >
+          {added ? <Check size={16} /> : <ShoppingBag size={16} />}
+          {outOfStock ? 'Elfogyott' : added ? 'Kosárba téve' : 'Kosárba'}
+        </button>
       </div>
-    </div>
+    </article>
   );
 }
 

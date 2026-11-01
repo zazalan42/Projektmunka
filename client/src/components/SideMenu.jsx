@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { X, ChevronDown, ChevronRight, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { X, ChevronDown, ChevronRight } from 'lucide-react';
+import PotionBottle from './PotionBottle';
 import './SideMenu.css';
 
 // Dinamikus kategóriákkal és almenü animációval bővített Drawer (Ricsi)
 function SideMenu({ isOpen, onClose, onSelectCategory }) {
   const [categoriesOpen, setCategoriesOpen] = useState(true);
+  const navigate = useNavigate();
 
   if (!isOpen) return null;
 
@@ -19,6 +22,8 @@ function SideMenu({ isOpen, onClose, onSelectCategory }) {
     if (onSelectCategory) {
       onSelectCategory(catId);
     }
+    // A kategória oldalra visz a terméklistában
+    navigate(`/termekek?category=${catId}`);
     onClose();
   };
 
@@ -29,8 +34,8 @@ function SideMenu({ isOpen, onClose, onSelectCategory }) {
       <aside className="side-menu-drawer animate-slide-in">
         <div className="drawer-header">
           <div className="drawer-title-group">
-            <Sparkles size={20} className="gold-icon" />
-            <span className="drawer-title">Potion Brewery</span>
+            <PotionBottle categoryName="Varázsitalok" size={20} />
+            <span className="drawer-title">Potion Point</span>
           </div>
           <button className="close-btn" onClick={onClose} aria-label="Bezárás">
             <X size={22} />
@@ -39,7 +44,7 @@ function SideMenu({ isOpen, onClose, onSelectCategory }) {
 
         <nav className="drawer-nav">
           <a href="/" className="nav-item main-link" onClick={onClose}>
-            ⚗️ Főoldal
+            Főoldal
           </a>
 
           {/* Termékek lenyíló fül */}
@@ -48,7 +53,7 @@ function SideMenu({ isOpen, onClose, onSelectCategory }) {
               className="nav-item group-header"
               onClick={() => setCategoriesOpen(!categoriesOpen)}
             >
-              <span>🧪 Termékek</span>
+              <span>Termékek</span>
               {categoriesOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
             </div>
 
@@ -60,7 +65,7 @@ function SideMenu({ isOpen, onClose, onSelectCategory }) {
                     className="submenu-item"
                     onClick={() => handleCategoryClick(cat.id)}
                   >
-                    • {cat.name}
+                    {cat.name}
                   </button>
                 ))}
               </div>
@@ -68,13 +73,13 @@ function SideMenu({ isOpen, onClose, onSelectCategory }) {
           </div>
 
           <a href="#blog" className="nav-item main-link" onClick={onClose}>
-            📜 Blog
+            Blog
           </a>
-          <a href="#akciok" className="nav-item main-link" onClick={onClose}>
-            🔥 Akciók
+          <a href="/termekek" className="nav-item main-link" onClick={onClose}>
+            Összes termék
           </a>
           <a href="#kapcsolat" className="nav-item main-link" onClick={onClose}>
-            📬 Kapcsolat
+            Kapcsolat
           </a>
         </nav>
       </aside>

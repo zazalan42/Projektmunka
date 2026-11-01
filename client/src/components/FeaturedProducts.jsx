@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import ProductCard from './ProductCard';
 import './FeaturedProducts.css';
 
-// Ajánlott Termékek blokk (Ricsi vázlata: "Ajánlott Termékek")
+// Kiemelt termékek a főoldalon (az első 4 termék)
 function FeaturedProducts({ onAddToCart }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
@@ -14,37 +15,43 @@ function FeaturedProducts({ onAddToCart }) {
     fetch(`${API_BASE_URL}/products`)
       .then(res => res.json())
       .then(data => {
-        // Legjobb 4 kiemelt termék kiválasztása
         setProducts(data.slice(0, 4));
       })
-      .catch(err => console.error('Hiba a kiemelt termékek betöltésekor:', err))
+      .catch(err => {
+        console.error('Hiba a kiemelt termékek betöltésekor:', err);
+        setError(true);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   return (
-    <div className="featured-box-wrapper">
-      <div className="box-header">
-        <div className="box-title-group">
-          <Sparkles className="gold-icon" size={22} />
-          <h3>Ajánlott Termékek</h3>
-        </div>
-        <a href="/termekek" className="view-all-link">Összes poti megtekintése →</a>
+    <section className="featured-box-wrapper">
+      <div className="section-head">
+        <h2>Kiemelt termékek</h2>
+        <Link to="/termekek" className="view-all-link">Összes termék</Link>
       </div>
 
-      {loading ? (
-        <div className="featured-loading">Varázslatok betöltése...</div>
-      ) : (
+      {loading && (
+        <div className="featured-grid">
+          {[1, 2, 3, 4].map(n => <div key={n} className="skeleton featured-skeleton" />)}
+        </div>
+      )}
+
+      {error && (
+        <div className="status-message">
+          <strong>Nem sikerült betölteni a termékeket.</strong>
+          Próbáld újra később.
+        </div>
+      )}
+
+      {!loading && !error && (
         <div className="featured-grid">
           {products.map(product => (
-            <ProductCard 
-              key={product.id} 
-              product={product} 
-              onAddToCart={onAddToCart}
-            />
+            <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

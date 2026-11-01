@@ -59,7 +59,7 @@ function SearchModal({ isOpen, onClose, onAddToCart }) {
           {/* Találati termékek listája */}
           {results.products.length > 0 && (
             <div className="results-section">
-              <h4 className="results-title">🧪 Talált Varázsitalok ({results.products.length})</h4>
+              <h4 className="results-title">Talált Varázsitalok ({results.products.length})</h4>
               <div className="results-products-grid">
                 {results.products.map(prod => (
                   <ProductCard 
@@ -75,7 +75,7 @@ function SearchModal({ isOpen, onClose, onAddToCart }) {
           {/* Találati blog cikkek listája */}
           {results.blogs.length > 0 && (
             <div className="results-section">
-              <h4 className="results-title">📜 Kapcsolódó Alkimista Cikkek ({results.blogs.length})</h4>
+              <h4 className="results-title">Kapcsolódó Alkimista Cikkek ({results.blogs.length})</h4>
               <div className="results-blogs-list">
                 {results.blogs.map(blog => (
                   <div key={blog.id} className="search-blog-item">

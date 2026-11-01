@@ -26,7 +26,7 @@
 }
 
 .blog-item-card {
-  background: rgba(14, 13, 23, 0.6);
+  background: var(--glass);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1rem;
@@ -39,7 +39,7 @@
 }
 
 .blog-item-title {
-  color: #fff;
+  color: var(--text-main);
   font-size: 1.05rem;
   margin-bottom: 0.4rem;
 }
