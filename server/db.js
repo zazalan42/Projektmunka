@@ -1,5 +1,4 @@
-// MySQL2 adatbázis kapcsolat modul (Zalán)
-// Easter egg: 04:20-kor készült szerda hajnalban!
+// MySQL2 adatbázis kapcsolat modul
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
