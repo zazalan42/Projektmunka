@@ -1,11 +1,38 @@
-import React, { useState } from 'react';
-import { Calendar } from 'lucide-react';
-import { blogPosts } from '../data/blog-posts';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Calendar, User } from 'lucide-react';
+import { natEgy } from '../utils/errors';
+import { uploadUrl } from '../components/MarkdownView';
 import './Blog.css';
 
-// Blog oldal: DnD hangulatú bejegyzések, a szöveg a "Tovább olvasom" gombbal nyílik ki
+// A dátumot magyar formában írjuk ki (pl. 2026. 11. 04.)
+function datumSzoveg(datum) {
+  if (!datum) return '';
+  return new Date(datum).toLocaleDateString('hu-HU');
+}
+
+// Blog oldal: a közzétett bejegyzések kártyákon, kattintásra megnyílik a teljes cikk
 function Blog() {
-  const [nyitottId, setNyitottId] = useState(null);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+
+  // Itt kérjük le a bejegyzéseket az adatbázisból
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/blog`)
+      .then(res => {
+        if (!res.ok) throw new Error('Hibás válasz');
+        return res.json();
+      })
+      .then(data => setPosts(Array.isArray(data) ? data : []))
+      .catch(err => {
+        console.error('Hiba a bejegyzések betöltésekor:', err);
+        setError(true);
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
     <div className="blog-page">
@@ -14,34 +41,52 @@ function Blog() {
         <p>Receptek, útmutatók és kocsmai történetek kalandozóknak.</p>
       </header>
 
-      <div className="blog-grid">
-        {blogPosts.map(post => {
-          const nyitva = nyitottId === post.id;
-          return (
+      {loading && (
+        <div className="blog-grid">
+          {[1, 2, 3].map(n => <div key={n} className="skeleton blog-skeleton" />)}
+        </div>
+      )}
+
+      {error && (
+        <div className="status-message">
+          <strong>{natEgy('Nem sikerült betölteni a bejegyzéseket.')}</strong>
+          Ellenőrizd a kapcsolatot, majd frissítsd az oldalt.
+        </div>
+      )}
+
+      {!loading && !error && posts.length === 0 && (
+        <div className="status-message">
+          <strong>Még nincs közzétett bejegyzés.</strong>
+        </div>
+      )}
+
+      {!loading && !error && posts.length > 0 && (
+        <div className="blog-grid">
+          {posts.map(post => (
             <article key={post.id} className="blog-post">
-              <span className="blog-post-tag">{post.cimke}</span>
-              <h2>{post.cim}</h2>
-              <p className="blog-post-excerpt">{post.kivonat}</p>
-
-              {/* Kibontott szöveg */}
-              {nyitva && <p className="blog-post-text">{post.szoveg}</p>}
-
-              <div className="blog-post-meta">
-                <span><Calendar size={14} /> {post.datum}</span>
-                <span>Írta: {post.szerzo}</span>
-              </div>
-
-              <button
-                className="blog-post-toggle"
-                onClick={() => setNyitottId(nyitva ? null : post.id)}
-                aria-expanded={nyitva}
-              >
-                {nyitva ? 'Összecsukom' : 'Tovább olvasom'}
-              </button>
+              <Link to={`/blog/${post.slug}`} className="blog-post-link">
+                {post.boritokep_url && (
+                  <img
+                    className="blog-post-cover"
+                    src={uploadUrl(post.boritokep_url)}
+                    alt=""
+                    loading="lazy"
+                  />
+                )}
+                <div className="blog-post-body">
+                  <h2>{post.cim}</h2>
+                  {post.kivonat && <p className="blog-post-excerpt">{post.kivonat}</p>}
+                  <div className="blog-post-meta">
+                    <span><Calendar size={14} /> {datumSzoveg(post.kozzetetel_ideje)}</span>
+                    {post.szerzo_nev && <span><User size={14} /> {post.szerzo_nev}</span>}
+                  </div>
+                  <span className="blog-post-more">Tovább olvasom</span>
+                </div>
+              </Link>
             </article>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
