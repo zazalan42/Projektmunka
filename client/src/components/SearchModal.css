@@ -101,10 +101,18 @@
 }
 
 .search-blog-item {
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 0.8rem 1rem;
+}
+
+.search-blog-item:hover {
+  border-color: var(--accent-gold);
 }
 
 .search-blog-item h5 {
