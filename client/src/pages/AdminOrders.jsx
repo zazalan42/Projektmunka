@@ -92,6 +92,10 @@ function AdminOrders() {
                   value={order.statusz}
                   onChange={(e) => handleStatusChange(order.id, e.target.value)}
                 >
+                  {/* Csak megjelenítés: ezt a státuszt a fizetés állítja át */}
+                  {order.statusz === 'Fizetésre vár' && (
+                    <option value="Fizetésre vár" disabled>Fizetésre vár</option>
+                  )}
                   <option value="Feldolgozás alatt">Feldolgozás alatt</option>
                   <option value="Teljesítve">Teljesítve</option>
                   <option value="Törölve">Törölve</option>
