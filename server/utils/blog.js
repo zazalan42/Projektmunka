@@ -1,0 +1,76 @@
+// Blog segédfüggvények (slug, bejegyzés ellenőrzés, képfeltöltés ellenőrzés)
+
+// Cím alapján URL-barát azonosító: pl. "Hogyan főzzünk manaitalt?" -> "hogyan-fozzunk-manaitalt"
+function makeSlug(cim) {
+  let slug = String(cim || '')
+    .toLowerCase()
+    .normalize('NFD')                 // az ékezetes betűt betűre + ékezetre bontja
+    .replace(/[\u0300-\u036f]/g, '')  // az ékezeteket eldobja (á->a, ő->o, ű->u ...)
+    .replace(/[^a-z0-9]+/g, '-')      // minden más karakter kötőjel lesz (többszörös is eggyé)
+    .replace(/^-+|-+$/g, '');         // a szélekről a kötőjel lekerül
+
+  // legfeljebb 80 karakter, a levágás után is rendbe tesszük a végét
+  slug = slug.slice(0, 80).replace(/-+$/g, '');
+
+  if (slug === '') return 'bejegyzes';
+  return slug;
+}
+
+// A blog bejegyzés törzsének ellenőrzése. Hiba esetén magyar üzenetet ad vissza.
+function validateBlogPost(body) {
+  if (!body || typeof body !== 'object') {
+    return { ok: false, error: 'Hibás kérés.' };
+  }
+
+  const cim = typeof body.cim === 'string' ? body.cim.trim() : '';
+  const kivonat = typeof body.kivonat === 'string' ? body.kivonat.trim() : '';
+  const tartalom = typeof body.tartalom === 'string' ? body.tartalom.trim() : '';
+  const statusz = body.statusz === undefined || body.statusz === null ? 'piszkozat' : body.statusz;
+  const boritokep = typeof body.boritokep_url === 'string' ? body.boritokep_url.trim() : '';
+
+  if (cim.length < 1 || cim.length > 150) {
+    return { ok: false, error: 'A cím 1 és 150 karakter közötti legyen.' };
+  }
+  if (kivonat.length > 300) {
+    return { ok: false, error: 'A kivonat legfeljebb 300 karakter lehet.' };
+  }
+  if (tartalom.length < 1 || tartalom.length > 100000) {
+    return { ok: false, error: 'A tartalom 1 és 100000 karakter közötti legyen.' };
+  }
+  if (statusz !== 'piszkozat' && statusz !== 'kozzetett') {
+    return { ok: false, error: 'Ismeretlen státusz.' };
+  }
+  if (boritokep.length > 500) {
+    return { ok: false, error: 'A borítókép címe legfeljebb 500 karakter lehet.' };
+  }
+  // Csak saját feltöltés vagy https cím engedett (pl. javascript: nem)
+  if (boritokep !== '' && !boritokep.startsWith('/uploads/') && !boritokep.startsWith('https://')) {
+    return { ok: false, error: 'A borítókép csak feltöltött kép vagy https cím lehet.' };
+  }
+
+  return {
+    ok: true,
+    data: {
+      cim: cim,
+      kivonat: kivonat,
+      tartalom: tartalom,
+      boritokep_url: boritokep === '' ? null : boritokep,
+      statusz: statusz
+    }
+  };
+}
+
+// Igaz, ha a feltöltött fájl engedélyezett kép (a MIME típus ÉS a kiterjesztés is megfelel)
+function isAllowedImage(mimetype, originalname) {
+  const engedettTipusok = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+  const engedettKiterjesztesek = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+
+  const nev = String(originalname || '').toLowerCase();
+  const pontIndex = nev.lastIndexOf('.');
+  const kiterjesztes = pontIndex === -1 ? '' : nev.slice(pontIndex);
+
+  return engedettTipusok.includes(String(mimetype || '').toLowerCase()) &&
+    engedettKiterjesztesek.includes(kiterjesztes);
+}
+
+module.exports = { makeSlug, validateBlogPost, isAllowedImage };
