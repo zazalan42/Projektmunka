@@ -20,6 +20,7 @@ import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import MyOrders from './pages/MyOrders';
 import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 import Contact from './pages/Contact';
 import ComingSoon from './pages/ComingSoon';
 
@@ -63,6 +64,7 @@ function MainShop() {
               <Route path="/termekek" element={<Shop onAddToCart={addToCart} />} />
               <Route path="/termekek/:id" element={<ProductDetail onAddToCart={addToCart} />} />
               <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/hamarosan" element={<ComingSoon />} />
               <Route path="/kapcsolat" element={<Contact />} />
               <Route path="/checkout" element={<Checkout />} />
