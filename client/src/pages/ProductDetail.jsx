@@ -4,6 +4,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Check } from 'lucide-react';
 import PotionBottle, { potionLook } from '../components/PotionBottle';
 import { formatFantasyCurrency } from '../utils/currency';
 import './ProductDetail.css';
+import { natEgy } from '../utils/errors';
 
 // Egy termék részletes oldala
 function ProductDetail({ onAddToCart }) {
@@ -51,7 +52,7 @@ function ProductDetail({ onAddToCart }) {
   if (notFound || error || !product) {
     return (
       <div className="status-message">
-        <strong>{notFound ? 'Ez a termék nem található.' : 'Nem sikerült betölteni a terméket.'}</strong>
+        <strong>{natEgy(notFound ? 'Ez a termék nem található.' : 'Nem sikerült betölteni a terméket.')}</strong>
         <Link to="/termekek" className="view-all-link">Vissza a termékekhez</Link>
       </div>
     );

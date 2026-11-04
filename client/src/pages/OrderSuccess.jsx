@@ -5,6 +5,7 @@ import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
 import { formatFantasyCurrency } from '../utils/currency';
 import './OrderSuccess.css';
+import { natEgy } from '../utils/errors';
 
 // Rendelés sikeres oldal (Hanna), bankkártyás fizetés visszatérés ellenőrzéssel
 function OrderSuccess() {
@@ -65,7 +66,7 @@ function OrderSuccess() {
   if (ellenorzes === 'hiba') {
     return (
       <div className="order-success-card">
-        <h2>A fizetést nem sikerült megerősíteni</h2>
+        <h2>{natEgy('A fizetést nem sikerült megerősíteni')}</h2>
         <p className="success-desc">
           {hiba} Ha levontak pénzt, jelezd nekünk a Kapcsolat oldalon.
         </p>

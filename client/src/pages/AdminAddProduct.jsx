@@ -2,6 +2,7 @@ import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import './AdminAddProduct.css';
+import { natEgy } from '../utils/errors';
 
 // Új varázsital hozzáadása űrlap (Hanna)
 function AdminAddProduct() {
@@ -57,7 +58,7 @@ function AdminAddProduct() {
       <h3>Új Varázsital Felvétele az Üstbe</h3>
       <p className="sub-text">Töltsd ki az adatlapot a céh nyilvántartása számára!</p>
 
-      {error && <div className="admin-error-box">{error}</div>}
+      {error && <div className="admin-error-box">{natEgy(error)}</div>}
 
       <form onSubmit={handleSubmit} className="admin-form">
         <div className="form-group">
