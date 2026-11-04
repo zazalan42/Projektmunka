@@ -67,7 +67,7 @@
 
 .status-teljesítve {
   background-color: rgba(16, 185, 129, 0.2);
-  color: #0a6355;
+  color: var(--verdigris-dark);
   border: 1px solid #059669;
 }
 

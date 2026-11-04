@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, ArrowRight, ShoppingBag } from 'lucide-react';
 import CartItemList from './CartItemList';
 import { formatFantasyCurrency } from '../utils/currency';
@@ -6,6 +6,16 @@ import './CartDrawer.css';
 
 // Kosár Drawer ablak (Hanna és Ricsi vázlata: "Kosár tartalma:")
 function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem, onProceedToCheckout }) {
+  // Esc gombra bezárjuk a kosarat
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   // Teljes végösszeg kiszámítása ezüstben

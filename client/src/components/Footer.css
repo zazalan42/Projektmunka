@@ -1,7 +1,7 @@
 .potion-footer {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 3rem 1rem 1.5rem;
+  padding: 3rem var(--gutter) 1.5rem;
 }
 
 .footer-content {
@@ -11,12 +11,13 @@
 }
 
 .footer-title {
+  color: var(--sun);
   font-size: 1.3rem;
   margin-bottom: 0.6rem;
 }
 
 .footer-about p {
-  color: var(--slate);
+  color: rgba(255, 243, 219, 0.8);
   max-width: 34ch;
 }
 
@@ -24,6 +25,7 @@
   font-family: var(--font-sans);
   font-size: 0.95rem;
   font-weight: 700;
+  color: #fff3db;
   margin-bottom: 0.8rem;
 }
 
@@ -35,19 +37,19 @@
 }
 
 .footer-links a, .footer-info {
-  color: var(--slate);
+  color: rgba(255, 243, 219, 0.8);
 }
 
 .footer-links a:hover {
-  color: var(--verdigris-dark);
+  color: var(--sun);
   text-decoration: underline;
 }
 
 .footer-bottom {
   margin-top: 2.5rem;
   padding-top: 1.2rem;
-  border-top: 1px solid var(--line);
-  color: var(--slate);
+  border-top: 1px solid rgba(255, 243, 219, 0.2);
+  color: rgba(255, 243, 219, 0.7);
   font-size: 0.875rem;
 }
 

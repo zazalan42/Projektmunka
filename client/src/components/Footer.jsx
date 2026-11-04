@@ -16,12 +16,12 @@ function Footer() {
         </div>
 
         <div className="footer-col">
-          <h5 className="footer-subtitle">Vásárlás</h5>
+          <h5 className="footer-subtitle">Felfedezés</h5>
           <ul className="footer-links">
-            <li><Link to="/termekek">Összes termék</Link></li>
-            <li><Link to="/termekek?category=2">Varázsitalok</Link></li>
-            <li><Link to="/termekek?category=1">Elixírek</Link></li>
-            <li><Link to="/termekek?category=3">Olajak</Link></li>
+            <li><Link to="/termekek">Termékek</Link></li>
+            <li><Link to="/blog">Blog</Link></li>
+            <li><Link to="/hamarosan">Új funkció</Link></li>
+            <li><Link to="/kapcsolat">Kapcsolat</Link></li>
           </ul>
         </div>
 

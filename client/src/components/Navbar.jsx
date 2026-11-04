@@ -8,9 +8,12 @@ import './Navbar.css';
 function Navbar({ onOpenMenu, onOpenSearch, onOpenCart, onToggleProfile, cartCount = 0 }) {
   const location = useLocation();
 
-  // Az aktív menüpont az útvonal és a kategória együtt dönti el (a NavLink csak az útvonalat nézi)
-  const currentPath = location.pathname + location.search;
-  const linkClass = (to) => (currentPath === to ? 'active' : '');
+  // Az aktív menüpont az útvonalból derül ki (a Termékek a részletoldalon is aktív)
+  const path = location.pathname;
+  const linkClass = (to) => {
+    if (to === '/termekek') return path.startsWith('/termekek') ? 'active' : '';
+    return path === to ? 'active' : '';
+  };
 
   return (
     <nav className="potion-navbar" aria-label="Főmenü">
@@ -31,10 +34,10 @@ function Navbar({ onOpenMenu, onOpenSearch, onOpenCart, onToggleProfile, cartCou
       </div>
 
       <div className="navbar-links">
-        <Link to="/termekek" className={linkClass('/termekek')}>Összes termék</Link>
-        <Link to="/termekek?category=2" className={linkClass('/termekek?category=2')}>Varázsitalok</Link>
-        <Link to="/termekek?category=1" className={linkClass('/termekek?category=1')}>Elixírek</Link>
-        <Link to="/termekek?category=3" className={linkClass('/termekek?category=3')}>Olajak</Link>
+        <Link to="/termekek" className={linkClass('/termekek')}>Termékek</Link>
+        <Link to="/blog" className={linkClass('/blog')}>Blog</Link>
+        <Link to="/hamarosan" className={linkClass('/hamarosan')}>Új funkció</Link>
+        <Link to="/kapcsolat" className={linkClass('/kapcsolat')}>Kapcsolat</Link>
       </div>
 
       <div className="navbar-right">
