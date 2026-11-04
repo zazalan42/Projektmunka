@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Navigate, Link, useLocation } from 'react-router-dom';
-import { Package, ShoppingBag, PlusCircle, ShieldAlert, Home } from 'lucide-react';
+import { Package, ShoppingBag, PlusCircle, ShieldAlert, Home, FileText, PenSquare } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import './AdminLayout.css';
 
@@ -8,6 +8,11 @@ import './AdminLayout.css';
 function AdminLayout({ children }) {
   const { user, loading, isAdmin } = useContext(AuthContext);
   const location = useLocation();
+
+  // Blog menü: az "Új bejegyzés" csak az /admin/blog/uj címen aktív,
+  // a "Blogbejegyzések" a listán és a szerkesztésen (/admin/blog/:id/szerkesztes)
+  const blogUjAktiv = location.pathname === '/admin/blog/uj';
+  const blogListaAktiv = location.pathname.includes('/admin/blog') && !blogUjAktiv;
 
   if (loading) {
     return <div className="admin-loading">Adminisztrációs jogosultságok vizsgálata...</div>;
@@ -56,6 +61,20 @@ function AdminLayout({ children }) {
             className={`admin-nav-link ${location.pathname.includes('rendelesek') ? 'active' : ''}`}
           >
             <ShoppingBag size={18} /> Beérkezett Rendelések
+          </Link>
+
+          <Link 
+            to="/admin/blog" 
+            className={`admin-nav-link ${blogListaAktiv ? 'active' : ''}`}
+          >
+            <FileText size={18} /> Blogbejegyzések
+          </Link>
+
+          <Link 
+            to="/admin/blog/uj" 
+            className={`admin-nav-link ${blogUjAktiv ? 'active' : ''}`}
+          >
+            <PenSquare size={18} /> Új bejegyzés
           </Link>
 
           <div className="admin-divider"></div>
