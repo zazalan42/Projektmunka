@@ -98,7 +98,7 @@ Jó főzést kívánunk, és ne feledd: a legjobb varázslók is egyszer kékre 
 
 ## Mi az a sárkánypikkely-olaj?
 
-A sárkánypikkely-olaj egy sűrű, borostyánszínű **védőolaj**, amelyet finomra őrölt sárkánypikkely-porból, hidegen sajtolt mogyoróolajból és néhány titkos alkímiai fűszerből állítunk elő. A pikkelypor adja az olaj különleges tulajdonságát: vékony, szinte észrevehetetlen védőréteget képez a fémen, amely taszítja a nedvességet, a sarat és a lángok perzselő hőjét is.
+A sárkánypikkely-olaj egy sűrű, borostyánszínű **védőolaj**, amelyet a kovácsok finomra őrölt sárkánypikkely-porból, hidegen sajtolt mogyoróolajból és néhány titkos alkímiai fűszerből készítenek. A pikkelypor adja az olaj különleges tulajdonságát: vékony, szinte észrevehetetlen védőréteget képez a fémen, amely taszítja a nedvességet, a sarat és a lángok perzselő hőjét is.
 
 Az olajat nemcsak vértekhez használhatod. Kiválóan alkalmas:
 
@@ -118,13 +118,13 @@ Az ápolás nem kezdődhet az olajjal. Először a vért **alapos tisztításár
 4. száraz törlőruha
 5. és persze az olaj
 
-Fontos, hogy a vért ápolás előtt teljesen **szárazra töröld**. Egy csepp bennmaradt víz is elég ahhoz, hogy a rozsda három nap alatt megjelenjen alatta.
+Fontos, hogy a vértet ápolás előtt teljesen **szárazra töröld**. Egy csepp bennmaradt víz is elég ahhoz, hogy a rozsda három nap alatt megjelenjen alatta.
 
 ## Az ápolás lépései
 
 ### Tisztítás
 
-Mosd le a vért langyos szappanos vízzel, és közben figyelj a csuklópántokra és az illesztékekre, mert ott gyűlik a legtöbb sár és verejték. A makacs foltokat finom drótkefével dörzsöld le, de **sose erőlködj**, mert megkarcolhatod a fém felületét.
+Mosd le a vértet langyos szappanos vízzel, és közben figyelj a csuklópántokra és az illesztékekre, mert ott gyűlik a legtöbb sár és verejték. A makacs foltokat finom drótkefével dörzsöld le, de **sose erőlködj**, mert megkarcolhatod a fém felületét.
 
 ### Szárítás
 
@@ -160,11 +160,11 @@ Végül ne feledkezz meg a **szíjakról és csatokról** sem. Hiába csillog a 
 
 ## Tárolás
 
-A vértet ne tartsd nedves pincében vagy zárt ládában, ahol nincs légmozgás. A legjobb hely egy **száraz, szellős állvány**, ahol a vért a saját súlyától sem deformálódik. Ha hosszú útra indulsz, és hónapokig nem fogod használni, kend át egy kicsit vastagabb réteggel az olajjal, és csomagold be vászonba.
+A vértet ne tartsd nedves pincében vagy zárt ládában, ahol nincs légmozgás. A legjobb hely egy **száraz, szellős állvány**, ahol a vért a saját súlyától sem deformálódik. Ha hosszú útra indulsz, és hónapokig nem fogod használni, kend át egy kicsit vastagabb olajréteggel, és csomagold be vászonba.
 
-## Hol szerezhetsz sárkánypikkely-olajat?
+## Mit válassz a webáruházból?
 
-Ha elfogyott a készleted, vagy most készülsz először a vérted ápolására, nézz be a [webáruházunkba](/termekek). Az Olajok kategóriában megtalálod a sárkánypikkely-olajat több kiszerelésben, a kisebb utazó üvegtől a nagy, kovácsműhelyeknek szánt kannáig.
+Ha most készülsz először a vérted ápolására, vagy a lángok ellen is védeni szeretnéd, nézz be a [webáruházunk](/termekek) Olajak kategóriájába. Ott találod a Tűzállóság Olaját, amely páncélra kenve véd a perzselő lángok ellen, fegyverre kenve pedig tűzsebzést okoz. A használata ugyanúgy a fenti szabályokat követi: tiszta, száraz felületre, vékony rétegben vidd fel, és hagyd egy éjszakán át pihenni.
 
 ## Zárszó
 
@@ -173,7 +173,7 @@ A vért ápolása nem teher, hanem rituálé. Az a negyedóra, amit az olajozás
 
   {
     cim: 'A kalandozó italtáskája: mit pakolj, és mikor melyiket idd',
-    kivonat: 'Gyógyital, manafőzet, állóképesség-elixír: egy jó italtáska összeállítása több, mint öt üveg bedobása. Íme a tapasztalt kalandozók csomagolási szabályai.',
+    kivonat: 'Gyógyital, manafőzet, gyorsasági ital: egy jó italtáska összeállítása több, mint öt üveg bedobása. Íme a tapasztalt kalandozók csomagolási szabályai.',
     tartalom: `Minden kalandozó ismeri azt a pillanatot, amikor a harc kellős közepén kinyúl az italtáskájáért, és kiderül, hogy a gyógyital helyett három üveg ködös hegyi vizet fogott meg. Ez nemcsak kellemetlen, hanem nagyon is veszélyes. Egy jól összeállított italtáska életet menthet, egy rosszul csomagolt pedig a legrosszabbkor hagy cserben. Itt jön az útmutató, amellyel soha többé nem fogod összetéveszteni az üvegeidet.
 
 > *"A hős nem attól hős, hogy sosem esik el, hanem attól, hogy mindig van nála gyógyital."*
@@ -191,11 +191,11 @@ Mielőtt belemerülnénk a konkrét üvegekbe, nézzük meg, milyen **három ala
 
 A következő üvegek nélkül ne indulj el semmilyen útra:
 
-- **Gyógyital (kicsi, 2-3 db):** a kisebb sebek gyors ellátására, harc közben is bevethető
-- **Nagy gyógyital (1 db):** vészhelyzetekre, amikor már tényleg minden elveszni látszik
-- **Manafőzet (2 db):** a varázslóknak kötelező, a többieknek is hasznos tartalék
-- **Állóképesség-elixír (1-2 db):** hosszú menetekhez és kimerítő csatákhoz
-- **Ellenméreg (1 db):** csak a biztonság kedvéért, mert sosem tudhatod, mi rejtőzik a sötét barlangban
+- **Kisebb Gyógyító Főzet (2-3 db):** a kisebb sebek gyors ellátására, harc közben is bevethető
+- **Nagyobb Életerő Nektár (1 db):** vészhelyzetekre, amikor már tényleg minden elveszni látszik
+- **Mana Elixír (2 db):** a varázslóknak kötelező, a többieknek is hasznos tartalék
+- **Gyorsaság Itala (1 db):** meneküléshez és üldözéshez, mert rövid időre megduplázza a futási sebességet
+- **Éjjellátó Elixír (1 db):** sötét barlangokhoz és kriptákhoz, hogy a koromsötétben se tapogatózz
 
 ## Melyiket mikor idd?
 
@@ -203,12 +203,11 @@ Ez a legfontosabb kérdés, és itt szoktak a kezdők hibázni. Az alábbi tábl
 
 | Helyzet | Melyik üveget vedd elő? | Miért? |
 |---------|--------------------------|--------|
-| Harc közben, kisebb sebek | Kis gyógyital | Gyors, és nem veszel el sok időt |
-| Súlyos sérülés | Nagy gyógyital | Mély hatás, de lassabb |
-| A varázsláshoz fogytán a mana | Manafőzet | Gyorsan visszatölt |
-| Hosszú menet, fáradtság | Állóképesség-elixír | A hatás órákig tart |
-| Gyanús étel vagy ital | Ellenméreg | Biztonsági tartalék |
-| Sötét barlang | Éjjellátó elixír | Látni fogsz a koromsötétben |
+| Harc közben, kisebb sebek | Kisebb Gyógyító Főzet | Gyors, és nem veszel el sok időt |
+| Súlyos sérülés | Nagyobb Életerő Nektár | Teljesen regenerálja a sebesüléseket |
+| A varázsláshoz fogytán a mana | Mana Elixír | Gyorsan visszatölt |
+| Menekülés, üldözés | Gyorsaság Itala | Rövid időre megduplázza a futási sebességet |
+| Sötét barlang | Éjjellátó Elixír | Látni fogsz a koromsötétben |
 
 ## Gyakori kombinációk
 
@@ -216,15 +215,15 @@ Néha egy üveg nem elég, és érdemes tudni, melyik párosítás működik jó
 
 ### A varázsló párosa
 
-A varázslók általában manafőzetből viszik a legtöbbet. Érdemes mellé egy **kis gyógyitalt** is vinni, mert ők a csatában gyakran védtelenek. Egy jól időzített manafőzet után a varázsló újra tud tüzet szórni, a gyógyital pedig megóvja, ha elkapja egy ellenséges kard.
+A varázslók általában manafőzetből viszik a legtöbbet. Érdemes mellé egy **Kisebb Gyógyító Főzetet** is vinni, mert ők a csatában gyakran védtelenek. Egy jól időzített manafőzet után a varázsló újra tud tüzet szórni, a gyógyital pedig megóvja, ha elkapja egy ellenséges kard.
 
 ### A lovag párosa
 
-A lovagoknak elsősorban **nagy gyógyital** és **állóképesség-elixír** kell. A nehéz vért miatt hamar elfáradnak, ezért az elixír gyakran többet ér, mint egy kard.
+A lovagoknak elsősorban **Nagyobb Életerő Nektár** és **Sárkányvér Nektár** kell. A nehéz vért miatt hamar elfáradnak, ezért a tíz percre 50%-kal növelt fizikai erő gyakran többet ér, mint egy kard.
 
 ### A tolvaj párosa
 
-A tolvajok italtáskájában az **éjjellátó elixír** és a **gyorsaság itala** a nélkülözhetetlen. A sötétben végzett munka megköveteli a jó látást, a menekülés pedig a gyors lábakat.
+A tolvajok italtáskájában az **Éjjellátó Elixír** és a **Gyorsaság Itala** a nélkülözhetetlen. A sötétben végzett munka megköveteli a jó látást, a menekülés pedig a gyors lábakat.
 
 ## Tárolási tippek
 
@@ -245,7 +244,7 @@ Néhány dolog, ami minden kalandozóval előfordult, de te megúszhatod:
 
 ## Hol töltsd fel az italtáskád?
 
-A tapasztalt kalandozók mindig a megbízható műhelyekből vásárolnak. Nálunk mindent megtalálsz, ami az italtáskádba kell: gyógyitalokat, manafőzeteket, elixíreket és még sok mást. Nézz szét a [termékeink között](/termekek), és állítsd össze a saját, tökéletes csomagodat.
+A tapasztalt kalandozók mindig a megbízható műhelyekből vásárolnak. A cikkben említett italok közül nálunk megtalálod a Kisebb Gyógyító Főzetet, a Nagyobb Életerő Nektárt, a Mana Elixírt, a Gyorsaság Italát és az Éjjellátó Elixírt is. Nézz szét a [termékeink között](/termekek), és állítsd össze a saját csomagodat.
 
 ## Végszó
 
