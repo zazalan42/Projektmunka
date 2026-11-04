@@ -61,3 +61,13 @@
 .blog-more-btn {
   align-self: flex-start;
 }
+
+.blog-item-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.blog-item-skeleton {
+  height: 110px;
+}
