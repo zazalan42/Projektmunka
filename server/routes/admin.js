@@ -9,7 +9,7 @@ const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminAuth');
 const { getAllOrdersAdmin, updateOrderStatus } = require('../db/orders');
 const { listAll, getById, createPost, updatePost, deletePost } = require('../db/blog');
-const { validateBlogPost, isAllowedImage } = require('../utils/blog');
+const { validateBlogPost, isAllowedImage, detectImageType } = require('../utils/blog');
 
 // Feltöltött képek mappája (a szerver indulásakor jön létre)
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
@@ -84,10 +84,15 @@ router.post('/blog/upload', (req, res) => {
       return res.status(400).json({ error: 'Csak png, jpg, webp és gif kép tölthető fel.' });
     }
 
+    // A fájl tartalmát is megnézzük: a névre és a típusra a kliens bármit írhat
+    const kepTipus = detectImageType(req.file.buffer);
+    if (kepTipus === null) {
+      return res.status(400).json({ error: 'Csak png, jpg, webp és gif kép tölthető fel.' });
+    }
+
     try {
-      // A fájlnevet mi generáljuk: időbélyeg + 16 véletlen hex karakter + kiterjesztés
-      const kiterjesztes = path.extname(req.file.originalname).toLowerCase();
-      const fajlNev = Date.now() + '-' + crypto.randomBytes(8).toString('hex') + kiterjesztes;
+      // A fájlnevet mi generáljuk: időbélyeg + 16 véletlen hex karakter + a felismert típus kiterjesztése
+      const fajlNev = Date.now() + '-' + crypto.randomBytes(8).toString('hex') + '.' + kepTipus;
 
       fs.mkdirSync(UPLOADS_DIR, { recursive: true });
       await fs.promises.writeFile(path.join(UPLOADS_DIR, fajlNev), req.file.buffer);
