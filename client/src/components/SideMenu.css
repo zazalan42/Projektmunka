@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(15, 30, 51, 0.45);
+  background-color: rgba(30, 27, 75, 0.5);
   backdrop-filter: blur(4px);
   z-index: 99;
 }

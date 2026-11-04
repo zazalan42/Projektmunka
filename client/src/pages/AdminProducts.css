@@ -86,7 +86,7 @@
 .admin-success-alert {
   background: rgba(16, 185, 129, 0.15);
   border: 1px solid var(--accent-potion-green);
-  color: #0a6355;
+  color: var(--verdigris-dark);
   padding: 0.7rem 1rem;
   border-radius: 6px;
 }

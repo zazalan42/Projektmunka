@@ -65,8 +65,8 @@ function PotionBottle({ categoryName, size = 120, animate = false, level = 1 }) 
       </g>
 
       {/* Üveg körvonal és fényes csík */}
-      <path d={shape.glass} fill="none" stroke="#0f1e33" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d={shape.neck} stroke="#0f1e33" strokeWidth="5" strokeLinecap="round" />
+      <path d={shape.glass} fill="none" stroke="#1e1b4b" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d={shape.neck} stroke="#1e1b4b" strokeWidth="5" strokeLinecap="round" />
       <path d="M34 60 C34 74 34 88 36 96" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.7" fill="none" />
     </svg>
   );

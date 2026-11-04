@@ -1,20 +1,32 @@
-.profile-dropdown-card {
-  position: absolute;
-  top: 65px;
-  right: 1.5rem;
-  width: 280px;
-  background: var(--surface);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-  padding: 1.2rem;
-  z-index: 105;
-  animation: fadeInDown 0.2s ease;
+.profile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 27, 75, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 104;
 }
 
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Fix pozíció: görgetéstől függetlenül mindig a képernyő közepén van */
+.profile-dropdown-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, 90vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-pop);
+  padding: 1.4rem;
+  z-index: 105;
+  animation: profilePop 0.2s ease;
+}
+
+@keyframes profilePop {
+  from { opacity: 0; transform: translate(-50%, -46%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
 }
 
 .dropdown-user-header {
