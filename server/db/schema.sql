@@ -15,6 +15,22 @@ CREATE TABLE IF NOT EXISTS felhasznalok (
   regisztracio_ideje TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Blog bejegyzések (a webshop blogja, az admin szerkeszti)
+CREATE TABLE IF NOT EXISTS blog_bejegyzesek (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cim VARCHAR(150) NOT NULL,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  kivonat VARCHAR(300) NOT NULL DEFAULT '',
+  tartalom MEDIUMTEXT NOT NULL,
+  boritokep_url VARCHAR(500) NULL,
+  szerzo_id INT NULL,
+  statusz VARCHAR(20) NOT NULL DEFAULT 'piszkozat', -- 'piszkozat' vagy 'kozzetett'
+  letrehozva TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  modositva TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  kozzetetel_ideje TIMESTAMP NULL,
+  FOREIGN KEY (szerzo_id) REFERENCES felhasznalok(id) ON DELETE SET NULL
+);
+
 -- Termék kategóriák (pl. Elixírek, Varázsitalok, Olajak)
 CREATE TABLE IF NOT EXISTS kategoriak (
   id INT AUTO_INCREMENT PRIMARY KEY,
