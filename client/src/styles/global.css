@@ -1,7 +1,7 @@
 /* Globális stílusok: "gyógyszertári polc" téma, világos, tiszta webshop kinézet */
 :root {
   /* Alap színek */
-  --glass: #fff3db;
+  --glass: #fffbea;
   --surface: #ffffff;
   --line: #f0dcb4;
   --ink: #1e1b4b;
@@ -26,7 +26,7 @@
   --bg-primary: var(--glass);
   --bg-secondary: var(--surface);
   --bg-card: var(--surface);
-  --bg-card-hover: #ffe9bd;
+  --bg-card-hover: #fff0c4;
   --border-color: var(--line);
 
   --text-main: var(--ink);
@@ -51,6 +51,7 @@
   --radius-panel: 20px;
   --container: 1200px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
+  --nav-bg: #ffefc4;
   --shadow-pop: 0 12px 40px rgba(30, 27, 75, 0.16);
 }
 
@@ -175,7 +176,7 @@ input, select, textarea {
 
 /* Betöltés és hibaüzenetek */
 .skeleton {
-  background: linear-gradient(90deg, #ffe9bd 25%, #fff3db 50%, #ffe9bd 75%);
+  background: linear-gradient(90deg, #fff0c4 25%, #fffbea 50%, #fff0c4 75%);
   background-size: 200% 100%;
   animation: skeleton-shine 1.4s linear infinite;
   border-radius: var(--radius-panel);
