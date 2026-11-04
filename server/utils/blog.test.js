@@ -1,7 +1,7 @@
 // Blog segédfüggvények tesztjei
 const test = require('node:test');
 const assert = require('node:assert');
-const { makeSlug, validateBlogPost, isAllowedImage } = require('./blog');
+const { makeSlug, validateBlogPost, isAllowedImage, detectImageType } = require('./blog');
 
 // Egy helyes törzs, amit az egyes tesztek módosítanak
 function helyesTorzs(felulir) {
@@ -75,4 +75,50 @@ test('csak megfelelő MIME típus és kiterjesztés együtt elfogadott kép', ()
   assert.strictEqual(isAllowedImage('image/png', 'a.svg'), false);
   assert.strictEqual(isAllowedImage('text/html', 'a.png'), false);
   assert.strictEqual(isAllowedImage('image/png', 'a'), false);
+});
+
+// ---------- detectImageType: a fájl tényleges tartalma alapján ismeri fel a képtípust ----------
+
+test('a PNG fejléc png-ként ismerhető fel', () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
+  assert.strictEqual(detectImageType(png), 'png');
+});
+
+test('a JPEG fejléc jpg-ként ismerhető fel', () => {
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+  assert.strictEqual(detectImageType(jpg), 'jpg');
+});
+
+test('a GIF87a és GIF89a fejléc gif-ként ismerhető fel', () => {
+  assert.strictEqual(detectImageType(Buffer.from('GIF87a......')), 'gif');
+  assert.strictEqual(detectImageType(Buffer.from('GIF89a......')), 'gif');
+});
+
+test('a RIFF....WEBP fejléc webp-ként ismerhető fel', () => {
+  const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.from([0x24, 0x00, 0x00, 0x00]), Buffer.from('WEBPVP8 ')]);
+  assert.strictEqual(detectImageType(webp), 'webp');
+});
+
+test('a RIFF, de nem WEBP fájl (pl. WAV) nem kép', () => {
+  const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.from([0x24, 0x00, 0x00, 0x00]), Buffer.from('WAVEfmt ')]);
+  assert.strictEqual(detectImageType(wav), null);
+});
+
+test('sima szöveg, HTML és SVG nem kép', () => {
+  assert.strictEqual(detectImageType(Buffer.from('hello')), null);
+  assert.strictEqual(detectImageType(Buffer.from('<html><script>alert(1)</script></html>')), null);
+  assert.strictEqual(detectImageType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null);
+  assert.strictEqual(detectImageType(Buffer.from('<?xml version="1.0"?><svg></svg>')), null);
+});
+
+test('üres vagy túl rövid tartalom nem kép', () => {
+  assert.strictEqual(detectImageType(Buffer.alloc(0)), null);
+  assert.strictEqual(detectImageType(Buffer.from([0x89, 0x50])), null);
+  assert.strictEqual(detectImageType(undefined), null);
+});
+
+test('a PNG fejléc png marad, akkor is ha a fájl neve .gif', () => {
+  // a függvény csak a tartalmat nézi, a nevet nem is kapja meg
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
+  assert.strictEqual(detectImageType(png), 'png');
 });

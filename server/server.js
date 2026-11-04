@@ -21,7 +21,12 @@ app.use(express.json({ limit: '1mb' }));
 // Feltöltött képek mappája: indulásnál létrehozzuk, és kiszolgáljuk
 const uploadsDir = path.join(__dirname, 'uploads');
 fs.mkdirSync(uploadsDir, { recursive: true });
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads', express.static(uploadsDir, {
+  // A böngésző ne találgassa a fájl típusát (így egy rejtett HTML/script sem fut le)
+  setHeaders: (res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+  }
+}));
 
 // Egészségellenőrző végpont
 app.get('/api/health', (req, res) => {
