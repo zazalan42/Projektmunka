@@ -78,3 +78,38 @@
   padding: 0.8rem 1rem;
   border-radius: 8px;
 }
+
+/* Fizetési mód választó */
+.payment-method-box h4 {
+  margin-bottom: 0.7rem;
+}
+
+.payment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.payment-option + .payment-option {
+  margin-top: 0.6rem;
+}
+
+.payment-option:has(input:checked) {
+  border-color: var(--verdigris);
+  background: var(--verdigris-tint);
+}
+
+.payment-option input {
+  margin-top: 0.3rem;
+  accent-color: var(--verdigris);
+}
+
+.payment-option .payment-hint {
+  display: block;
+  margin-top: 0.15rem;
+}

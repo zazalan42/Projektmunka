@@ -17,6 +17,7 @@ function Checkout() {
   const [szamlazasiCim, setSzamlazasiCim] = useState('');
   const [birodalom, setBirodalom] = useState('Központi Hercegség');
   const [holloMegjegyzes, setHolloMegjegyzes] = useState('');
+  const [fizetesiMod, setFizetesiMod] = useState('bankkartya');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -53,7 +54,8 @@ function Checkout() {
         darabszam: item.mennyiseg,
         egysegar: item.ar
       })),
-      vegosszeg: totalSilver
+      vegosszeg: totalSilver,
+      fizetesiMod
     };
 
     try {
@@ -68,6 +70,13 @@ function Checkout() {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Hiba a rendelés során');
+
+      // Bankkártyánál a Stripe fizetőoldalára irányítunk, a kosarat csak sikeres fizetés után ürítjük
+      if (data.checkoutUrl) {
+        sessionStorage.setItem('potion_last_total', String(totalSilver));
+        window.location.href = data.checkoutUrl;
+        return;
+      }
 
       clearCart();
       navigate('/rendeles-sikeres', { state: { orderId: data.orderId, total: totalSilver } });
@@ -136,8 +145,40 @@ function Checkout() {
 
           <div className="payment-method-box">
             <h4>Fizetési mód:</h4>
-            <p><strong>Fantasy Valuta Átadás Átvételkor</strong></p>
-            <span className="payment-hint">A fizetséget kézbesítéskor kell átadnod aranyban vagy ezüstben a futárnak.</span>
+
+            <label className="payment-option">
+              <input
+                type="radio"
+                name="fizetesiMod"
+                value="bankkartya"
+                checked={fizetesiMod === 'bankkartya'}
+                onChange={(e) => setFizetesiMod(e.target.value)}
+              />
+              <span>
+                <strong>Bankkártya (online)</strong>
+                <span className="payment-hint">
+                  Biztonságos fizetés a Stripe oldalán. Ez egy bemutató webshop, ezért teszt
+                  üzemmódban működik: valódi pénz nem terhelődik. Próbáld ki a
+                  4242 4242 4242 4242 teszt kártyaszámmal, tetszőleges jövőbeli lejárattal és CVC-vel.
+                </span>
+              </span>
+            </label>
+
+            <label className="payment-option">
+              <input
+                type="radio"
+                name="fizetesiMod"
+                value="utanvet"
+                checked={fizetesiMod === 'utanvet'}
+                onChange={(e) => setFizetesiMod(e.target.value)}
+              />
+              <span>
+                <strong>Fizetés átvételkor</strong>
+                <span className="payment-hint">
+                  Az összeget akkor fizeted ki a futárnak, amikor átveszed a csomagot.
+                </span>
+              </span>
+            </label>
           </div>
         </form>
 
@@ -146,6 +187,7 @@ function Checkout() {
           totalSilver={totalSilver}
           loading={loading}
           formId="checkout-form"
+          submitLabel={fizetesiMod === 'bankkartya' ? 'Tovább a fizetéshez' : 'Rendelés Véglegesítése'}
         />
       </div>
     </div>
