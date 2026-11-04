@@ -44,7 +44,7 @@ function Contact() {
         <section className="contact-info">
           <h2>Elérhetőségek</h2>
           <ul className="contact-list">
-            <li><Mail size={18} /> hello@potionpoint.example (később lesz valódi cím)</li>
+            <li><Mail size={18} /> <a href="mailto:potionpoint.info@gmail.com">potionpoint.info@gmail.com</a></li>
             <li><MapPin size={18} /> Varázslótorony, 7. emelet, Alkimista utca 1.</li>
             <li><Clock size={18} /> Nyitva: hétfőtől péntekig, napkeltétől napnyugtáig</li>
           </ul>
