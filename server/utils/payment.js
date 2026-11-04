@@ -23,4 +23,9 @@ function isSessionPaidForOrder(session, orderId) {
   return session.metadata.order_id === String(orderId);
 }
 
-module.exports = { ezustToHufMinor, buildStripeLineItems, isSessionPaidForOrder };
+// Védelem: csak Stripe TESZT kulccsal engedjük a fizetést, éles kulccsal valódi pénz mozogna
+function isTestKey(key) {
+  return typeof key === 'string' && (key.startsWith('sk_test_') || key.startsWith('rk_test_'));
+}
+
+module.exports = { ezustToHufMinor, buildStripeLineItems, isSessionPaidForOrder, isTestKey };

@@ -1,7 +1,7 @@
 // Fizetési segédfüggvények tesztjei
 const test = require('node:test');
 const assert = require('node:assert');
-const { ezustToHufMinor, buildStripeLineItems, isSessionPaidForOrder } = require('./payment');
+const { ezustToHufMinor, buildStripeLineItems, isSessionPaidForOrder, isTestKey } = require('./payment');
 
 test('312 ezüst 312000 minor egység (1 ezüst = 10 Ft)', () => {
   assert.strictEqual(ezustToHufMinor(312), 312000);
@@ -34,4 +34,13 @@ test('másik rendeléshez tartozó session elutasított', () => {
 
 test('metadata nélküli session elutasított', () => {
   assert.strictEqual(isSessionPaidForOrder({ payment_status: 'paid' }, 7), false);
+});
+
+test('csak teszt kulcs fogadható el', () => {
+  assert.strictEqual(isTestKey('sk_test_abc'), true);
+  assert.strictEqual(isTestKey('rk_test_abc'), true);
+  assert.strictEqual(isTestKey('sk_live_abc'), false);
+  assert.strictEqual(isTestKey('rk_live_abc'), false);
+  assert.strictEqual(isTestKey(''), false);
+  assert.strictEqual(isTestKey(undefined), false);
 });
