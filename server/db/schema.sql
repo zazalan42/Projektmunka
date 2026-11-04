@@ -66,6 +66,9 @@ CREATE TABLE IF NOT EXISTS rendelesek (
   szallitasi_cim TEXT NOT NULL,
   szamlazasi_cim TEXT NOT NULL,
   vegosszeg INT NOT NULL,
+  fizetesi_mod VARCHAR(20) NOT NULL DEFAULT 'utanvet', -- 'utanvet' vagy 'bankkartya'
+  fizetes_statusz VARCHAR(20) NOT NULL DEFAULT 'nincs', -- 'nincs', 'fizetesre_var', 'kifizetve'
+  stripe_session_id VARCHAR(255) NULL,
   FOREIGN KEY (felhasznalo_id) REFERENCES felhasznalok(id) ON DELETE CASCADE
 );
 
