@@ -7,12 +7,16 @@ const {
   createOrderTransaction, getOrdersByUserId, getOrderItemsWithPrices,
   setStripeSession, getOrderById, markOrderPaid
 } = require('../db/orders');
-const { buildStripeLineItems, isSessionPaidForOrder } = require('../utils/payment');
+const { buildStripeLineItems, isSessionPaidForOrder, isTestKey } = require('../utils/payment');
 
 // A Stripe kliens csak használatkor jön létre, így kulcs nélkül is elindul a szerver
 function getStripe() {
   if (!process.env.STRIPE_API_KEY) {
     throw new Error('Hiányzik a STRIPE_API_KEY beállítás');
+  }
+  // Csak teszt kulcs használható, éles kulccsal valódi pénzt terhelnénk
+  if (!isTestKey(process.env.STRIPE_API_KEY)) {
+    throw new Error('A STRIPE_API_KEY nem teszt kulcs (sk_test_ vagy rk_test_), a használata le van tiltva');
   }
   return new Stripe(process.env.STRIPE_API_KEY);
 }
