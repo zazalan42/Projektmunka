@@ -4,7 +4,7 @@ import { formatFantasyCurrency } from '../utils/currency';
 import './OrderSummary.css';
 
 // Rendelés összegző és megerősítő nézet a pénztárban (Ricsi)
-function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = 'checkout-form' }) {
+function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = 'checkout-form', submitLabel = 'Rendelés Véglegesítése' }) {
   return (
     <div className="checkout-summary-card">
       <h3>Rendelés Összegző</h3>
@@ -44,7 +44,7 @@ function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = '
         className="btn-primary confirm-order-btn"
         disabled={loading || items.length === 0}
       >
-        {loading ? 'Rendelés rögzítése...' : 'Rendelés Véglegesítése'}
+        {loading ? 'Rendelés rögzítése...' : submitLabel}
       </button>
 
       <div className="safe-badge">
