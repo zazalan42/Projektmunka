@@ -1,13 +1,12 @@
 import React from 'react';
+import AnnouncementTicker from './AnnouncementTicker';
 import './Layout.css';
 
-// Oldal keret: értesítő sáv, ragadós fejléc, tartalom és lábléc
+// Oldal keret: futó információs sáv, ragadós fejléc, tartalom és lábléc
 function Layout({ children, header, footer }) {
   return (
     <div className="layout-wrapper">
-      <div className="announcement-bar">
-        Ingyenes szállítás 50 arany felett, egyenesen a kunyhód elé.
-      </div>
+      <AnnouncementTicker />
 
       <header className="layout-header">
         {header || <div className="header-placeholder">Potion Point</div>}

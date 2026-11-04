@@ -1,14 +1,14 @@
 /* Globális stílusok: "gyógyszertári polc" téma, világos, tiszta webshop kinézet */
 :root {
   /* Alap színek */
-  --glass: #f7f9fb;
+  --glass: #fff3db;
   --surface: #ffffff;
-  --line: #e1e7ee;
-  --ink: #0f1e33;
-  --slate: #5b6b80;
-  --verdigris: #0e7c6b;
-  --verdigris-dark: #0a6355;
-  --verdigris-tint: #e6f3f0;
+  --line: #f0dcb4;
+  --ink: #1e1b4b;
+  --slate: #5f5b8c;
+  --verdigris: #6d4aff;
+  --verdigris-dark: #5636e0;
+  --verdigris-tint: #efeaff;
 
   /* Folyadék színek (csak az üvegekhez és jelvényekhez) */
   --liquid-red: #e5484d;
@@ -16,20 +16,26 @@
   --liquid-amber: #e8a317;
   --liquid-teal: #12a594;
 
+  /* Fiatalos kiegészítők */
+  --grape: #2b1a6b;
+  --sun: #ffd84d;
+  --mint: #2bd9a6;
+  --pink: #ff5fa2;
+
   /* Régi változónevek: a meglévő komponensek ezeket használják, most az új színekre mutatnak */
   --bg-primary: var(--glass);
   --bg-secondary: var(--surface);
   --bg-card: var(--surface);
-  --bg-card-hover: #eef2f6;
+  --bg-card-hover: #ffe9bd;
   --border-color: var(--line);
 
   --text-main: var(--ink);
   --text-muted: var(--slate);
   --text-gold: var(--verdigris-dark);
-  --text-silver: #43536a;
+  --text-silver: #4a4680;
 
   --accent-gold: var(--verdigris);
-  --accent-gold-glow: rgba(14, 124, 107, 0.22);
+  --accent-gold-glow: rgba(109, 74, 255, 0.22);
   --accent-potion-red: var(--liquid-red);
   --accent-potion-blue: #3b82f6;
   --accent-potion-green: #12a594;
@@ -44,7 +50,8 @@
   --radius-button: 10px;
   --radius-panel: 20px;
   --container: 1200px;
-  --shadow-pop: 0 12px 40px rgba(15, 30, 51, 0.16);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --shadow-pop: 0 12px 40px rgba(30, 27, 75, 0.16);
 }
 
 * {
@@ -127,7 +134,7 @@ input, select, textarea {
 }
 
 .btn-primary:disabled {
-  background: #aab6c3;
+  background: #b9b3d6;
   cursor: not-allowed;
 }
 
@@ -168,7 +175,7 @@ input, select, textarea {
 
 /* Betöltés és hibaüzenetek */
 .skeleton {
-  background: linear-gradient(90deg, #eef2f6 25%, #f7f9fb 50%, #eef2f6 75%);
+  background: linear-gradient(90deg, #ffe9bd 25%, #fff3db 50%, #ffe9bd 75%);
   background-size: 200% 100%;
   animation: skeleton-shine 1.4s linear infinite;
   border-radius: var(--radius-panel);

@@ -1,16 +1,29 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { User, Package, Star, LogOut, ShieldCheck, LogIn, UserPlus } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import './ProfileDropdown.css';
 
-// Profil lenyíló ablak (Ricsi vázlata: "Szia, Zalán!" vs "Szia, Ismeretlen!")
+// Profil ablak a képernyő közepén (Ricsi vázlata: "Szia, Zalán!" vs "Szia, Ismeretlen!")
 function ProfileDropdown({ isOpen, onClose, onOpenLogin, onOpenRegister }) {
   const { user, logout, isAdmin } = useContext(AuthContext);
+
+  // Esc gombra bezárjuk az ablakot
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="profile-dropdown-card">
+    <>
+    {/* Háttér: ide kattintva bezáródik az ablak */}
+    <div className="profile-backdrop" onClick={onClose}></div>
+    <div className="profile-dropdown-card" role="dialog" aria-label="Profil">
       {user ? (
         // Bejelentkezett állapot
         <>
@@ -73,6 +86,7 @@ function ProfileDropdown({ isOpen, onClose, onOpenLogin, onOpenRegister }) {
         </div>
       )}
     </div>
+    </>
   );
 }
 

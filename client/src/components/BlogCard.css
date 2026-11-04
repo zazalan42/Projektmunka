@@ -57,3 +57,7 @@
   font-size: 0.75rem;
   color: var(--text-silver);
 }
+
+.blog-more-btn {
+  align-self: flex-start;
+}

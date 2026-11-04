@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider, CartContext } from './context/CartContext';
 
@@ -19,6 +19,9 @@ import ProductDetail from './pages/ProductDetail';
 import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import MyOrders from './pages/MyOrders';
+import Blog from './pages/Blog';
+import Contact from './pages/Contact';
+import ComingSoon from './pages/ComingSoon';
 
 import AdminLayout from './components/AdminLayout';
 import AdminProducts from './pages/AdminProducts';
@@ -32,6 +35,12 @@ function MainShop() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
+
+  // Oldalcím: a főoldalon "Potion Point - Főoldal", máshol csak "Potion Point"
+  const location = useLocation();
+  useEffect(() => {
+    document.title = location.pathname === '/' ? 'Potion Point - Főoldal' : 'Potion Point';
+  }, [location.pathname]);
 
   return (
     <CartContext.Consumer>
@@ -53,6 +62,9 @@ function MainShop() {
               <Route path="/" element={<Home onAddToCart={addToCart} />} />
               <Route path="/termekek" element={<Shop onAddToCart={addToCart} />} />
               <Route path="/termekek/:id" element={<ProductDetail onAddToCart={addToCart} />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/hamarosan" element={<ComingSoon />} />
+              <Route path="/kapcsolat" element={<Contact />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/rendeles-sikeres" element={<OrderSuccess />} />
               <Route path="/rendelesek" element={<MyOrders />} />

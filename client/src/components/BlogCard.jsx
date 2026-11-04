@@ -1,25 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { BookOpen, Calendar } from 'lucide-react';
+import { blogPosts } from '../data/blog-posts';
 import './BlogCard.css';
 
-// Blog kártya komponens a főoldalra (Ricsi vázlata: "Blog")
+// Blog doboz a főoldalra: a legfrissebb két bejegyzés
 function BlogCard() {
-  const blogPosts = [
-    {
-      id: 1,
-      cim: 'Hogyan főzzünk tökéletes manafőzetet teliholdkor?',
-      kivonat: 'A telihold hatása az éteri kristályok oldódási sebességére. Tippek tapasztalt boszorkányoktól.',
-      datum: '2026. október 8.',
-      szerzo: 'Arch-Mágus Zalán'
-    },
-    {
-      id: 2,
-      cim: 'Sárkánypikkely olajozás: Az acélvért karbantartása',
-      kivonat: 'Miért ne használjunk soha közönséges napraforgóolajat a lovagi vért ápolásához.',
-      datum: '2026. október 4.',
-      szerzo: 'Boti a Kovácsmester'
-    }
-  ];
+  const legfrissebbek = blogPosts.slice(0, 2);
 
   return (
     <div className="blog-box-wrapper" id="blog">
@@ -31,7 +18,7 @@ function BlogCard() {
       </div>
 
       <div className="blog-posts-list">
-        {blogPosts.map(post => (
+        {legfrissebbek.map(post => (
           <article key={post.id} className="blog-item-card">
             <h4 className="blog-item-title">{post.cim}</h4>
             <p className="blog-item-desc">{post.kivonat}</p>
@@ -42,6 +29,8 @@ function BlogCard() {
           </article>
         ))}
       </div>
+
+      <Link to="/blog" className="btn-secondary blog-more-btn">Összes bejegyzés</Link>
     </div>
   );
 }

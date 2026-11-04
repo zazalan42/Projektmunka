@@ -1,0 +1,51 @@
+.ticker {
+  background: var(--grape);
+  color: #fff3db;
+  font-size: 0.9rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* A sáv balról jobbra halad: a sáv fele a lista egy példánya */
+.ticker-track {
+  display: inline-flex;
+  list-style: none;
+  padding: 0.55rem 0;
+  animation: ticker-run 70s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.5rem;
+  position: relative;
+}
+
+/* Napsárga pötty az üzenetek között */
+.ticker-item::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+@keyframes ticker-run {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* Ha a felhasználó nem kér mozgást, a sáv áll és az első üzenetek látszanak */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+    transform: none;
+  }
+}
