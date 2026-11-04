@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from 'react';
-import { User, Package, Star, LogOut, ShieldCheck, LogIn, UserPlus } from 'lucide-react';
+import { X, User, Package, Star, LogOut, ShieldCheck, LogIn, UserPlus } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import './ProfileDropdown.css';
 
@@ -24,6 +24,11 @@ function ProfileDropdown({ isOpen, onClose, onOpenLogin, onOpenRegister }) {
     {/* Háttér: ide kattintva bezáródik az ablak */}
     <div className="profile-backdrop" onClick={onClose}></div>
     <div className="profile-dropdown-card" role="dialog" aria-label="Profil">
+      {/* Bezáró X gomb a jobb felső sarokban */}
+      <button className="profile-close-btn" onClick={onClose} aria-label="Bezárás">
+        <X size={20} />
+      </button>
+
       {user ? (
         // Bejelentkezett állapot
         <>
