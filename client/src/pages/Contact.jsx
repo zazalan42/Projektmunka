@@ -4,10 +4,10 @@ import './Contact.css';
 
 // A csapat DnD karakterlapként (kitalált osztályok és mondások)
 const CSAPAT = [
-  { nev: 'Zalán', osztaly: 'Arch-Mágus', szint: 7, feladat: 'Frontend és alkímia', mondas: 'Ha nem fordul le elsőre, az nem hiba, az egy rejtett képesség.' },
-  { nev: 'Boti', osztaly: 'Kovácsmester', szint: 7, feladat: 'Backend és adatbázis', mondas: 'Minden lekérdezést háromszor megverek, mielőtt elhiszem.' },
-  { nev: 'Hanna', osztaly: 'Utazó Gyógyító', szint: 7, feladat: 'Tervezés és tesztelés', mondas: 'Előbb kipróbálom, aztán dicsérem.' },
-  { nev: 'Ricsi', osztaly: 'Fogadós', szint: 7, feladat: 'Oldalak és tartalom', mondas: 'A jó oldalhoz mindig jár egy korsó történet.' }
+  { nev: 'Zalán', osztaly: 'Paladin', feladat: 'Backend és szerver', mondas: 'Kódból aranyat csinálok. Néha fordítva.' },
+  { nev: 'Boti', osztaly: 'Druida', feladat: 'Backend és adatbázis', mondas: 'Az adatbázis is csak egy erdő. Én ismerem az ösvényeket.' },
+  { nev: 'Hanna', osztaly: 'Íjász', feladat: 'Tervezés és tesztelés', mondas: 'Előbb kipróbálom, aztán dicsérem.' },
+  { nev: 'Ricsi', osztaly: 'Mágus', feladat: 'Oldalak és tartalom', mondas: 'Nem varázslat, csak CSS. Bár néha nincs nagy különbség' }
 ];
 
 const GYIK = [
@@ -30,7 +30,6 @@ function Contact() {
           <article key={tag.nev} className="character-sheet">
             <div className="character-head">
               <h2>{tag.nev}</h2>
-              <span className="character-level">{tag.szint}. szint</span>
             </div>
             <p className="character-class">{tag.osztaly}</p>
             <p className="character-role">{tag.feladat}</p>
