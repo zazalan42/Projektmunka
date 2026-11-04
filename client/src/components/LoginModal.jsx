@@ -2,6 +2,7 @@ import React, { useState, useContext } from 'react';
 import { X, Lock, Mail } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import './LoginModal.css';
+import { natEgy } from '../utils/errors';
 
 // Belépés felugró ablak (Hanna vázlata: "Szia, Ismeretlen!")
 function LoginModal({ isOpen, onClose, onSwitchToRegister }) {
@@ -42,7 +43,7 @@ function LoginModal({ isOpen, onClose, onSwitchToRegister }) {
           <button className="close-btn" onClick={onClose}><X size={20} /></button>
         </div>
 
-        {error && <div className="auth-error-msg">{error}</div>}
+        {error && <div className="auth-error-msg">{natEgy(error)}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">

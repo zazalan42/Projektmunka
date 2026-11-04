@@ -6,6 +6,7 @@ import { CartContext } from '../context/CartContext';
 import OrderSummary from '../components/OrderSummary';
 import { formatFantasyCurrency } from '../utils/currency';
 import './Checkout.css';
+import { natEgy } from '../utils/errors';
 
 // Pénztár (Checkout) oldal (Hanna)
 function Checkout() {
@@ -91,7 +92,7 @@ function Checkout() {
     <div className="checkout-page-container">
       <h2 className="checkout-title">Rendelés Véglegesítése (Pénztár)</h2>
 
-      {error && <div className="checkout-error-banner">{error}</div>}
+      {error && <div className="checkout-error-banner">{natEgy(error)}</div>}
 
       <div className="checkout-grid">
         <form id="checkout-form" onSubmit={handleOrderSubmit} className="checkout-form-card">
