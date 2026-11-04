@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from './ProductCard';
 import './FeaturedProducts.css';
+import { natEgy } from '../utils/errors';
 
 // Kiemelt termékek a főoldalon (az első 4 termék)
 function FeaturedProducts({ onAddToCart }) {
@@ -39,7 +40,7 @@ function FeaturedProducts({ onAddToCart }) {
 
       {error && (
         <div className="status-message">
-          <strong>Nem sikerült betölteni a termékeket.</strong>
+          <strong>{natEgy('Nem sikerült betölteni a termékeket.')}</strong>
           Próbáld újra később.
         </div>
       )}

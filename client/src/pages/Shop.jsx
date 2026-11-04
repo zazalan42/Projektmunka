@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import './Shop.css';
+import { natEgy } from '../utils/errors';
 
 // Terméklista: kategória szűrő, készlet szűrő és rendezés
 function Shop({ onAddToCart }) {
@@ -116,7 +117,7 @@ function Shop({ onAddToCart }) {
 
           {error && (
             <div className="status-message">
-              <strong>Nem sikerült betölteni a termékeket.</strong>
+              <strong>{natEgy('Nem sikerült betölteni a termékeket.')}</strong>
               Ellenőrizd a kapcsolatot, majd frissítsd az oldalt.
             </div>
           )}
