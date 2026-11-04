@@ -44,6 +44,9 @@ services:
       DB_NAME: potion_brewery
       DB_PORT: 3306
       JWT_SECRET: ${POTION_JWT_SECRET:?Állítsd be a .env fájlban}
+      # Stripe teszt kulcs (sk_test_...) és a kliens címe a fizetés utáni visszatéréshez
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
     ports:
       - "5000:5000"
     depends_on:

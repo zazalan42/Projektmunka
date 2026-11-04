@@ -2,14 +2,19 @@
 const pool = require('../db');
 
 // Rendelés tranzakció mentése
-async function createOrderTransaction(userId, szallitasiCim, szamlazasiCim, items, vegosszeg) {
+// fizetesiMod: 'utanvet' (alap) vagy 'bankkartya' (ilyenkor a rendelés fizetésre vár)
+async function createOrderTransaction(userId, szallitasiCim, szamlazasiCim, items, vegosszeg, fizetesiMod = 'utanvet') {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
 
+    const kartyas = fizetesiMod === 'bankkartya';
+    const statusz = kartyas ? 'Fizetésre vár' : 'Feldolgozás alatt';
+    const fizetesStatusz = kartyas ? 'fizetesre_var' : 'nincs';
+
     const [orderResult] = await connection.query(
-      'INSERT INTO rendelesek (felhasznalo_id, statusz, szallitasi_cim, szamlazasi_cim, vegosszeg) VALUES (?, ?, ?, ?, ?)',
-      [userId, 'Feldolgozás alatt', szallitasiCim, szamlazasiCim, vegosszeg]
+      'INSERT INTO rendelesek (felhasznalo_id, statusz, szallitasi_cim, szamlazasi_cim, vegosszeg, fizetesi_mod, fizetes_statusz) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [userId, statusz, szallitasiCim, szamlazasiCim, vegosszeg, fizetesiMod, fizetesStatusz]
     );
     const orderId = orderResult.insertId;
 
@@ -76,8 +81,42 @@ async function updateOrderStatus(orderId, newStatus) {
   await pool.query('UPDATE rendelesek SET statusz = ? WHERE id = ?', [newStatus, orderId]);
 }
 
+// Rendelés tételei az adatbázisból (az ár a termékek táblából jön, nem a böngészőtől)
+async function getOrderItemsWithPrices(orderId) {
+  const [rows] = await pool.query(`
+    SELECT t.nev, t.ar AS egysegar, rt.darabszam
+    FROM rendeles_tetelek rt
+    JOIN termekek t ON rt.termek_id = t.id
+    WHERE rt.rendeles_id = ?
+  `, [orderId]);
+  return rows;
+}
+
+// Stripe munkamenet azonosító mentése a rendeléshez
+async function setStripeSession(orderId, sessionId) {
+  await pool.query('UPDATE rendelesek SET stripe_session_id = ? WHERE id = ?', [sessionId, orderId]);
+}
+
+// Egy rendelés lekérése azonosító alapján
+async function getOrderById(orderId) {
+  const [rows] = await pool.query('SELECT * FROM rendelesek WHERE id = ?', [orderId]);
+  return rows[0];
+}
+
+// Kifizetettnek jelölés: a rendelés mehet a feldolgozásba
+async function markOrderPaid(orderId) {
+  await pool.query(
+    "UPDATE rendelesek SET fizetes_statusz = 'kifizetve', statusz = 'Feldolgozás alatt' WHERE id = ?",
+    [orderId]
+  );
+}
+
 module.exports = {
   createOrderTransaction,
+  getOrderItemsWithPrices,
+  setStripeSession,
+  getOrderById,
+  markOrderPaid,
   getOrdersByUserId,
   getAllOrdersAdmin,
   updateOrderStatus
