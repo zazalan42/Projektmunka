@@ -2,25 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const { searchProducts } = require('../db/products');
-
-// Beégetett blog bejegyzések listája a kereséshez
-const DEMO_BLOGS = [
-  {
-    id: 1,
-    cim: 'Hogyan főzzünk tökéletes manafőzetet teliholdkor?',
-    kivonat: 'A telihold hatása az éteri kristályok oldódási sebességére és a mana tartósságára.'
-  },
-  {
-    id: 2,
-    cim: 'Sárkánypikkely olajozás: Az acélvért karbantartása',
-    kivonat: 'Tűzállóság és tartósság fokozása különleges olajakkal kovácsolás után.'
-  },
-  {
-    id: 3,
-    cim: 'Éjjellátó füvek gyűjtése a Ködhegységben',
-    kivonat: 'Melyik növény adja a legtisztább látást a legsötétebb kriptákban.'
-  }
-];
+const { searchPublished } = require('../db/blog');
 
 // GET /api/search?q=... - Élő keresés
 router.get('/', async (req, res) => {
@@ -31,10 +13,8 @@ router.get('/', async (req, res) => {
 
   try {
     const products = await searchProducts(q);
-    const lowerQuery = q.toLowerCase();
-    const blogs = DEMO_BLOGS.filter(b => 
-      b.cim.toLowerCase().includes(lowerQuery) || b.kivonat.toLowerCase().includes(lowerQuery)
-    );
+    // Blog bejegyzések keresése az adatbázisban (csak a közzétettek)
+    const blogs = await searchPublished(q);
 
     res.json({ products, blogs });
   } catch (err) {

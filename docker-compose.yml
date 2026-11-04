@@ -49,6 +49,9 @@ services:
       CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
     ports:
       - "5000:5000"
+    # A feltöltött blog képek a konténer újraindítása után is megmaradnak
+    volumes:
+      - potion_uploads:/app/uploads
     depends_on:
       potion_mysql:
         condition: service_healthy
@@ -74,6 +77,7 @@ services:
 
 volumes:
   potion_mysql_data:
+  potion_uploads:
 
 networks:
   potion_net:
