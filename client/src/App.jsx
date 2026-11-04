@@ -80,8 +80,8 @@ function MainShop() {
               <Route path="/admin/uj-termek" element={<AdminLayout><AdminAddProduct /></AdminLayout>} />
               <Route path="/admin/rendelesek" element={<AdminLayout><AdminOrders /></AdminLayout>} />
               <Route path="/admin/blog" element={<AdminLayout><AdminBlogList /></AdminLayout>} />
-              <Route path="/admin/blog/uj" element={<AdminLayout><AdminBlogEditor /></AdminLayout>} />
-              <Route path="/admin/blog/:id/szerkesztes" element={<AdminLayout><AdminBlogEditor /></AdminLayout>} />
+              <Route path="/admin/blog/uj" element={<AdminLayout><AdminBlogEditor key="uj" /></AdminLayout>} />
+              <Route path="/admin/blog/:id/szerkesztes" element={<AdminLayout><AdminBlogEditor key="szerkesztes" /></AdminLayout>} />
             </Routes>
           </Layout>
 
