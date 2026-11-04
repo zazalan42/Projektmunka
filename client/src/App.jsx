@@ -28,6 +28,8 @@ import AdminLayout from './components/AdminLayout';
 import AdminProducts from './pages/AdminProducts';
 import AdminAddProduct from './pages/AdminAddProduct';
 import AdminOrders from './pages/AdminOrders';
+import AdminBlogList from './pages/AdminBlogList';
+import AdminBlogEditor from './pages/AdminBlogEditor';
 
 function MainShop() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,6 +79,9 @@ function MainShop() {
               <Route path="/admin/termekek" element={<AdminLayout><AdminProducts /></AdminLayout>} />
               <Route path="/admin/uj-termek" element={<AdminLayout><AdminAddProduct /></AdminLayout>} />
               <Route path="/admin/rendelesek" element={<AdminLayout><AdminOrders /></AdminLayout>} />
+              <Route path="/admin/blog" element={<AdminLayout><AdminBlogList /></AdminLayout>} />
+              <Route path="/admin/blog/uj" element={<AdminLayout><AdminBlogEditor /></AdminLayout>} />
+              <Route path="/admin/blog/:id/szerkesztes" element={<AdminLayout><AdminBlogEditor /></AdminLayout>} />
             </Routes>
           </Layout>
 

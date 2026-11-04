@@ -1,0 +1,19 @@
+/* Admin blog lista: a státusz kis címkéje */
+.blog-status {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.blog-status.published {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--verdigris-dark);
+}
+
+.blog-status.draft {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
