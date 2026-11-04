@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, X, Sparkles } from 'lucide-react';
 import ProductCard from './ProductCard';
 import './SearchModal.css';
@@ -78,10 +79,16 @@ function SearchModal({ isOpen, onClose, onAddToCart }) {
               <h4 className="results-title">Kapcsolódó Alkimista Cikkek ({results.blogs.length})</h4>
               <div className="results-blogs-list">
                 {results.blogs.map(blog => (
-                  <div key={blog.id} className="search-blog-item">
+                  // A találatra kattintva megnyílik a cikk, és a keresőablak bezárul
+                  <Link
+                    key={blog.id}
+                    to={`/blog/${blog.slug}`}
+                    className="search-blog-item"
+                    onClick={onClose}
+                  >
                     <h5>{blog.cim}</h5>
                     <p>{blog.kivonat}</p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>
