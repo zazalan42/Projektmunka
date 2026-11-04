@@ -140,3 +140,23 @@
   background-color: var(--bg-card-hover);
   color: var(--text-gold);
 }
+
+/* Bezáró X gomb a kártya jobb felső sarkában */
+.profile-close-btn {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 50%;
+}
+
+.profile-close-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--ink);
+}
