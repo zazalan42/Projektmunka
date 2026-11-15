@@ -2,14 +2,23 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  /* Nagyon halvány, légies háttér: ettől látszik az üveghatás, de a termékek mögött tiszta marad */
+  background:
+    radial-gradient(60rem 38rem at 88% -8%, rgba(124, 92, 255, 0.07), transparent 62%),
+    radial-gradient(48rem 34rem at -8% 22%, rgba(255, 95, 162, 0.05), transparent 62%),
+    #fafafc;
 }
 
 .layout-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: var(--nav-bg);
-  border-bottom: 1px solid var(--line);
+  /* Üvegszerű (glassmorphism) fejléc: áttetsző, elmosott háttér */
+  background-color: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 8px 32px -14px rgba(30, 27, 75, 0.14);
+  border-bottom: 1px solid rgba(228, 230, 236, 0.7);
 }
 
 .layout-main {
