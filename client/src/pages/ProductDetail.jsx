@@ -74,7 +74,7 @@ function ProductDetail({ onAddToCart }) {
       </Link>
 
       <div className="detail-grid">
-        <div className="detail-image" style={{ backgroundColor: `${look.color}14` }}>
+        <div className="detail-image" style={{ '--potion-soft': `${look.color}59` }}>
           <PotionBottle categoryName={product.kategoria_nev} size={190} animate />
         </div>
 

@@ -16,3 +16,65 @@
   transform-box: view-box;
   transform-origin: 50px 120px;
 }
+
+/* Hullámzó folyadék: a hullám periódusa 40 egység, így a ciklus zökkenőmentes */
+.potion-wave {
+  animation: potion-wave 5s linear infinite;
+}
+
+.potion-wave-back {
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+
+@keyframes potion-wave {
+  to { transform: translateX(-40px); }
+}
+
+/* A folyadék egész teste finoman ringatózik */
+.potion-bob {
+  animation: potion-bob 4s ease-in-out infinite;
+}
+
+@keyframes potion-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.5px); }
+}
+
+/* Felszálló buborékok */
+.potion-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: potion-bubble 4s ease-in infinite;
+  opacity: 0;
+}
+
+@keyframes potion-bubble {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(var(--rise, -40px)) scale(1); opacity: 0; }
+}
+
+/* Csillogó, felvillanó szikrák */
+.potion-glitter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: potion-twinkle 2.6s ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes potion-twinkle {
+  0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+
+/* Lassan átsiklő fénycsík */
+.potion-sheen {
+  animation: potion-sheen 5s ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes potion-sheen {
+  0%, 100% { transform: translateX(-30px); opacity: 0; }
+  50% { transform: translateX(30px); opacity: 0.7; }
+}

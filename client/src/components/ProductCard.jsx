@@ -19,12 +19,22 @@ function ProductCard({ product, onAddToCart }) {
     setTimeout(() => setAdded(false), 1500);
   };
 
+  // A kártya a folyadék színével világít: --potion-glow az árnyékhoz, --potion-soft a fénykörhöz
+  const potionVars = {
+    '--potion': look.color,
+    '--potion-dark': look.dark,
+    '--potion-glow': `${look.color}80`,
+    '--potion-soft': `${look.color}59`,
+  };
+
   return (
-    <article className="potion-card">
+    <article className="potion-card" style={potionVars}>
       <Link to={`/termekek/${product.id}`} className="potion-card-link">
-        {/* A panel háttere a folyadék színének halvány árnyalata */}
-        <div className="potion-card-image-wrapper" style={{ backgroundColor: `${look.color}14` }}>
-          <PotionBottle categoryName={product.kategoria_nev} size={92} />
+        {/* Tiszta, világos háttér: az üveg mögött halvány, elmosott fénykör */}
+        <div className="potion-card-image-wrapper">
+          <div className="potion-card-float">
+            <PotionBottle categoryName={product.kategoria_nev} size={112} />
+          </div>
         </div>
 
         <div className="potion-card-body">
