@@ -6,8 +6,9 @@ const { searchPublished } = require('../db/blog');
 
 // GET /api/search?q=... - Élő keresés
 router.get('/', async (req, res) => {
-  const q = req.query.q || '';
-  if (!q.trim()) {
+  // ?q[]=x esetén a q tömb lenne: csak szöveget fogadunk el, legfeljebb 100 karaktert
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+  if (!q) {
     return res.json({ products: [], blogs: [] });
   }
 

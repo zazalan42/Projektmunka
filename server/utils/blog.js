@@ -7,15 +7,16 @@ function makeSlug(cim) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/, '');
+    .replace(/^-+|-+$/g, '');
 
-  slug = slug.slice(0, 80).replace(/-+$/, '');
+  slug = slug.slice(0, 80).replace(/-+$/g, '');
 
   if (slug === '') return 'bejegyzes';
   return slug;
 }
 
 // Rövid kivonat automatikus generálása a Markdown szövegből, ha a szerző üresen hagyta
+// (a mentéskor hívjuk, lásd db/blog.js)
 function generateExcerpt(tartalom, maxLen = 165) {
   const plain = String(tartalom || '')
     .replace(/^#+\s+/gm, '')
@@ -35,16 +36,17 @@ function validateBlogPost(body) {
   }
 
   const cim = typeof body.cim === 'string' ? body.cim.trim() : '';
-  const rawKivonat = typeof body.kivonat === 'string' ? body.kivonat.trim() : '';
+  const kivonat = typeof body.kivonat === 'string' ? body.kivonat.trim() : '';
   const tartalom = typeof body.tartalom === 'string' ? body.tartalom.trim() : '';
-  const statusz = body.statusz === undefined || body.statusz === null ? 'kozzetett' : body.statusz;
+  // Alapból piszkozat, így véletlenül semmi nem kerül nyilvánosságra
+  const statusz = body.statusz === undefined || body.statusz === null ? 'piszkozat' : body.statusz;
   const boritokep = typeof body.boritokep_url === 'string' ? body.boritokep_url.trim() : '';
   const rawDate = typeof body.kozzetetel_ideje === 'string' ? body.kozzetetel_ideje.trim() : '';
 
   if (cim.length < 1 || cim.length > 150) {
     return { ok: false, error: 'A cím 1 és 150 karakter közötti legyen.' };
   }
-  if (rawKivonat.length > 300) {
+  if (kivonat.length > 300) {
     return { ok: false, error: 'A kivonat legfeljebb 300 karakter lehet.' };
   }
   if (tartalom.length < 1 || tartalom.length > 100000) {
@@ -56,13 +58,9 @@ function validateBlogPost(body) {
   if (boritokep.length > 500) {
     return { ok: false, error: 'A borítókép címe legfeljebb 500 karakter lehet.' };
   }
-  if (
-    boritokep !== '' &&
-    !boritokep.startsWith('/uploads/') &&
-    !boritokep.startsWith('https://') &&
-    !boritokep.startsWith('http://')
-  ) {
-    return { ok: false, error: 'A borítókép csak feltöltött kép vagy http(s):// cím lehet.' };
+  // Csak saját feltöltés vagy https cím engedett (pl. javascript: és a titkosítatlan http: nem)
+  if (boritokep !== '' && !boritokep.startsWith('/uploads/') && !boritokep.startsWith('https://')) {
+    return { ok: false, error: 'A borítókép csak feltöltött kép vagy https:// cím lehet.' };
   }
 
   let kozzetetelIdeje = null;
@@ -72,8 +70,6 @@ function validateBlogPost(body) {
       kozzetetelIdeje = parsed.toISOString();
     }
   }
-
-  const kivonat = rawKivonat || generateExcerpt(tartalom);
 
   return {
     ok: true,

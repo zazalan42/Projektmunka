@@ -1,6 +1,7 @@
 // Blog adatbázis modul - MySQL + Helyi JSON tároló tartalékkal
 const pool = require('../db');
-const { makeSlug } = require('../utils/blog');
+const { isDbDown } = pool;
+const { makeSlug, generateExcerpt } = require('../utils/blog');
 const mintaBejegyzesek = require('./blog-seed-posts');
 const { readLocalStore, writeLocalStore } = require('./seed-products');
 
@@ -62,7 +63,8 @@ async function createUniqueSlug(cim, kiveveId) {
       slug = alapSlug + '-' + szamlalo;
       szamlalo++;
     }
-  } catch (_) {
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const blogs = ensureLocalBlogs(store);
     while (blogs.some((b) => b.slug === slug && Number(b.id) !== Number(kiveveId))) {
@@ -84,7 +86,8 @@ async function listPublished() {
       ORDER BY b.kozzetetel_ideje DESC, b.id DESC
     `);
     return rows;
-  } catch (_) {
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const blogs = ensureLocalBlogs(store);
     return blogs
@@ -104,7 +107,8 @@ async function getPublishedBySlug(slug) {
       [slug]
     );
     return rows[0];
-  } catch (_) {
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const blogs = ensureLocalBlogs(store);
     return blogs.find((b) => b.slug === slug && b.statusz === 'kozzetett') || null;
@@ -125,7 +129,8 @@ async function searchPublished(q) {
       [minta, minta]
     );
     return rows;
-  } catch (_) {
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
     const needle = String(q || '').toLowerCase();
     const store = readLocalStore();
     const blogs = ensureLocalBlogs(store);
@@ -149,7 +154,8 @@ async function listAll() {
       ORDER BY b.modositva DESC, b.id DESC
     `);
     return rows;
-  } catch (_) {
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const blogs = ensureLocalBlogs(store);
     return [...blogs].sort((a, b) => new Date(b.modositva || b.letrehozva) - new Date(a.modositva || a.letrehozva));
@@ -161,7 +167,8 @@ async function getById(id) {
   try {
     const [rows] = await pool.query('SELECT * FROM blog_bejegyzesek WHERE id = ?', [id]);
     return rows[0];
-  } catch (_) {
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const blogs = ensureLocalBlogs(store);
     return blogs.find((b) => Number(b.id) === Number(id)) || null;
@@ -174,29 +181,8 @@ async function createPost(data, szerzoId) {
   const nowIso = new Date().toISOString();
   const publishDate =
     data.kozzetetel_ideje || (data.statusz === 'kozzetett' ? nowIso : null);
-
-  // Mindig elmentjük a helyi tárolóba is
-  const store = readLocalStore();
-  const blogs = ensureLocalBlogs(store);
-  const maxId = blogs.reduce((max, b) => Math.max(max, Number(b.id) || 0), 0);
-  const localId = maxId + 1;
-
-  const newPost = {
-    id: localId,
-    cim: data.cim,
-    slug,
-    kivonat: data.kivonat || '',
-    tartalom: data.tartalom,
-    boritokep_url: data.boritokep_url || null,
-    szerzo_id: szerzoId || 1,
-    szerzo_nev: 'Zalán Főfőző (Admin)',
-    statusz: data.statusz || 'kozzetett',
-    letrehozva: nowIso,
-    modositva: nowIso,
-    kozzetetel_ideje: publishDate,
-  };
-  store.blogs = [newPost, ...blogs];
-  writeLocalStore(store);
+  // Ha a szerző üresen hagyta a kivonatot, a szövegből készítünk egyet
+  const kivonat = data.kivonat || generateExcerpt(data.tartalom);
 
   try {
     const [result] = await pool.query(
@@ -205,43 +191,49 @@ async function createPost(data, szerzoId) {
       [
         data.cim,
         slug,
-        data.kivonat || '',
+        kivonat,
         data.tartalom,
         data.boritokep_url || null,
-        szerzoId || 1,
-        data.statusz || 'kozzetett',
+        szerzoId || null,
+        data.statusz,
         publishDate ? new Date(publishDate) : null,
       ]
     );
     return result.insertId;
-  } catch (_) {
-    return localId;
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
   }
+
+  // Ha a MySQL nem fut, a helyi tárolóba mentünk
+  const store = readLocalStore();
+  const blogs = ensureLocalBlogs(store);
+  const maxId = blogs.reduce((max, b) => Math.max(max, Number(b.id) || 0), 0);
+  const localId = maxId + 1;
+
+  store.blogs = [
+    {
+      id: localId,
+      cim: data.cim,
+      slug,
+      kivonat,
+      tartalom: data.tartalom,
+      boritokep_url: data.boritokep_url || null,
+      szerzo_id: szerzoId || null,
+      szerzo_nev: 'Zalán Főfőző (Admin)',
+      statusz: data.statusz,
+      letrehozva: nowIso,
+      modositva: nowIso,
+      kozzetetel_ideje: publishDate,
+    },
+    ...blogs,
+  ];
+  writeLocalStore(store);
+  return localId;
 }
 
 // Bejegyzés módosítása
 async function updatePost(id, data) {
-  const nowIso = new Date().toISOString();
-  const store = readLocalStore();
-  const blogs = ensureLocalBlogs(store);
-
-  store.blogs = blogs.map((b) => {
-    if (Number(b.id) !== Number(id)) return b;
-    const kozzetetel =
-      data.kozzetetel_ideje ||
-      (data.statusz === 'kozzetett' && !b.kozzetetel_ideje ? nowIso : b.kozzetetel_ideje);
-    return {
-      ...b,
-      cim: data.cim,
-      kivonat: data.kivonat,
-      tartalom: data.tartalom,
-      boritokep_url: data.boritokep_url,
-      statusz: data.statusz,
-      kozzetetel_ideje: kozzetetel,
-      modositva: nowIso,
-    };
-  });
-  writeLocalStore(store);
+  const kivonat = data.kivonat || generateExcerpt(data.tartalom);
 
   try {
     await pool.query(
@@ -255,7 +247,7 @@ async function updatePost(id, data) {
        WHERE id = ?`,
       [
         data.cim,
-        data.kivonat,
+        kivonat,
         data.tartalom,
         data.boritokep_url,
         data.kozzetetel_ideje ? new Date(data.kozzetetel_ideje) : null,
@@ -264,19 +256,48 @@ async function updatePost(id, data) {
         id,
       ]
     );
-  } catch (_) {}
+    return;
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
+  }
+
+  // Ha a MySQL nem fut, a helyi tárolót módosítjuk
+  const nowIso = new Date().toISOString();
+  const store = readLocalStore();
+  const blogs = ensureLocalBlogs(store);
+  store.blogs = blogs.map((b) => {
+    if (Number(b.id) !== Number(id)) return b;
+    const kozzetetel =
+      data.kozzetetel_ideje ||
+      (data.statusz === 'kozzetett' && !b.kozzetetel_ideje ? nowIso : b.kozzetetel_ideje);
+    return {
+      ...b,
+      cim: data.cim,
+      kivonat,
+      tartalom: data.tartalom,
+      boritokep_url: data.boritokep_url,
+      statusz: data.statusz,
+      kozzetetel_ideje: kozzetetel,
+      modositva: nowIso,
+    };
+  });
+  writeLocalStore(store);
 }
 
-// Bejegyzés törlése
+// Bejegyzés törlése. Igaz, ha a bejegyzés létezett.
 async function deletePost(id) {
+  try {
+    const [result] = await pool.query('DELETE FROM blog_bejegyzesek WHERE id = ?', [id]);
+    return result.affectedRows > 0;
+  } catch (err) {
+    if (!isDbDown(err)) throw err;
+  }
+
   const store = readLocalStore();
   const blogs = ensureLocalBlogs(store);
   store.blogs = blogs.filter((b) => Number(b.id) !== Number(id));
   writeLocalStore(store);
-
-  try {
-    await pool.query('DELETE FROM blog_bejegyzesek WHERE id = ?', [id]);
-  } catch (_) {}
+  return store.blogs.length < blogs.length;
 }
 
 module.exports = {

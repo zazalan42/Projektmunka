@@ -1,6 +1,7 @@
 // Felhasználói adatbázis lekérdezések (Boti) - MySQL + helyi tartalékkal
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
+const { isDbDown } = pool;
 const { readLocalStore, writeLocalStore } = require('./seed-products');
 
 // Alapértelmezett felhasználók (admin123 és titok123 jelszavakkal)
@@ -41,6 +42,7 @@ async function findUserByEmail(email) {
     const [rows] = await pool.query('SELECT * FROM felhasznalok WHERE LOWER(email) = ?', [cleanEmail]);
     return rows[0] || null;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const users = getLocalUsersList();
     return users.find((u) => u.email.toLowerCase() === cleanEmail) || null;
   }
@@ -55,6 +57,7 @@ async function findUserById(id) {
     );
     return rows[0] || null;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const users = getLocalUsersList();
     const found = users.find((u) => Number(u.id) === Number(id));
     if (!found) return null;
@@ -72,6 +75,7 @@ async function createUser(nev, email, jelszoHash, telefon = null, szerepkor = 'f
     );
     return result.insertId;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const users = getLocalUsersList();
     const maxId = users.reduce((max, u) => Math.max(max, Number(u.id) || 0), 0);

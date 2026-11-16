@@ -76,7 +76,9 @@ CREATE TABLE IF NOT EXISTS kosar_tetelek (
 -- Vásárlói rendelések fejléce
 CREATE TABLE IF NOT EXISTS rendelesek (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  felhasznalo_id INT NOT NULL,
+  felhasznalo_id INT NULL, -- vendég rendelésnél NULL
+  vasarlo_nev VARCHAR(100) NULL,
+  vasarlo_email VARCHAR(150) NULL,
   statusz VARCHAR(50) NOT NULL DEFAULT 'Feldolgozás alatt',
   letrehozva TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   szallitasi_cim TEXT NOT NULL,
@@ -92,7 +94,8 @@ CREATE TABLE IF NOT EXISTS rendelesek (
 CREATE TABLE IF NOT EXISTS rendeles_tetelek (
   id INT AUTO_INCREMENT PRIMARY KEY,
   rendeles_id INT NOT NULL,
-  termek_id INT NOT NULL,
+  termek_id INT NULL,
+  egyedi_nev VARCHAR(100) NULL,
   darabszam INT NOT NULL,
   egysegar INT NOT NULL,
   FOREIGN KEY (rendeles_id) REFERENCES rendelesek(id) ON DELETE CASCADE,

@@ -1,68 +1,73 @@
 // Egyszerű JWT token hitelesítő middleware (Boti)
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'potion_brewery_secret_jwt_key_2026';
+// Nincs beégetett titok: ha hiányzik a JWT_SECRET, indulásonként véletlen kulcsot generálunk
+// (ilyenkor a szerver újraindítása után mindenkinek újra be kell jelentkeznie)
+let JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.warn('[Auth] Hiányzik a JWT_SECRET környezeti változó, ideiglenes véletlen kulcs készül.');
+  JWT_SECRET = crypto.randomBytes(48).toString('hex');
+}
 
-// Helyi fallback token feloldása (ha a kliens a szerver indulása előtt jelentkezett be)
-function parseLocalToken(token) {
-  if (!token || !token.startsWith('local-token-')) return null;
-  const parts = token.split('-');
-  const id = parseInt(parts[2], 10) || 2;
-  if (id === 1) {
-    return { id: 1, nev: 'Zalán Főfőző (Admin)', email: 'admin@potionbrewery.hu', szerepkor: 'admin' };
+const JWT_ALGORITMUS = 'HS256';
+const JWT_LEJARAT = '7d';
+
+// Token készítése a bejelentkezett felhasználónak
+function signToken(payload) {
+  return jwt.sign(payload, JWT_SECRET, { algorithm: JWT_ALGORITMUS, expiresIn: JWT_LEJARAT });
+}
+
+// Token ellenőrzése: csak a saját algoritmusunkat fogadjuk el, és kell benne felhasználó azonosító
+function verifyToken(token) {
+  const user = jwt.verify(token, JWT_SECRET, { algorithms: [JWT_ALGORITMUS] });
+  if (!user || !Number.isInteger(user.id)) {
+    throw new Error('Hiányzó felhasználó azonosító a tokenben');
   }
-  return { id, nev: 'Kalandor Béla', email: 'bela@kalandozok.hu', szerepkor: 'felhasznalo' };
+  return user;
+}
+
+function getBearerToken(req) {
+  const authHeader = req.headers['authorization'];
+  if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) return null;
+  return authHeader.slice(7).trim() || null;
 }
 
 function authenticateToken(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const token = getBearerToken(req);
 
   if (!token) {
     return res.status(401).json({ error: 'Nincs hozzáférési token mellékelve' });
   }
 
-  const localUser = parseLocalToken(token);
-  if (localUser) {
-    req.user = localUser;
-    return next();
-  }
-
-  jwt.verify(token, JWT_SECRET, (err, user) => {
-    if (err) {
-      console.error('[Auth Middleware] Érvénytelen token:', err.message);
-      return res.status(403).json({ error: 'Érvénytelen vagy lejárt token' });
-    }
-    req.user = user;
+  try {
+    req.user = verifyToken(token);
     next();
-  });
+  } catch (err) {
+    return res.status(401).json({ error: 'Érvénytelen vagy lejárt token' });
+  }
 }
 
 // Opcionális hitelesítés: ha van érvényes token, beállítja a req.user-t,
 // ha nincs, vendégként is továbbengedi a kérést (pl. rendelés leadásakor)
 function optionalAuthenticateToken(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const token = getBearerToken(req);
 
   if (!token) {
     req.user = null;
     return next();
   }
 
-  const localUser = parseLocalToken(token);
-  if (localUser) {
-    req.user = localUser;
-    return next();
+  try {
+    req.user = verifyToken(token);
+  } catch (err) {
+    req.user = null;
   }
-
-  jwt.verify(token, JWT_SECRET, (err, user) => {
-    req.user = err ? null : user;
-    next();
-  });
+  next();
 }
 
 module.exports = {
   authenticateToken,
   optionalAuthenticateToken,
-  JWT_SECRET,
+  signToken,
 };

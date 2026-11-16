@@ -11,6 +11,7 @@ const { getAllOrdersAdmin, updateOrderStatus } = require('../db/orders');
 const { listAll, getById, createPost, updatePost, deletePost } = require('../db/blog');
 const { seedProducts } = require('../db/seed-products');
 const { validateBlogPost, isAllowedImage, detectImageType } = require('../utils/blog');
+const { parseId } = require('../utils/validate');
 
 // Feltöltött képek mappája (a szerver indulásakor jön létre)
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
@@ -49,19 +50,26 @@ router.get('/orders', async (req, res) => {
   }
 });
 
-// PUT /api/admin/orders/:id/status - Rendelés státusz módosítása
+// PUT /api/admin/orders/:id/status - Rendelés státusz módosítása (törléskor a készlet visszakerül)
 router.put('/orders/:id/status', async (req, res) => {
-  const { statusz } = req.body;
-  if (!statusz) {
+  const orderId = parseId(req.params.id);
+  const { statusz } = req.body || {};
+  if (!orderId) {
+    return res.status(404).json({ error: 'A rendelés nem található.' });
+  }
+  if (!statusz || typeof statusz !== 'string') {
     return res.status(400).json({ error: 'Státusz megadása kötelező!' });
   }
 
   try {
-    await updateOrderStatus(req.params.id, statusz);
-    res.json({ message: `Rendelés #${req.params.id} státusza sikeresen módosítva: ${statusz}` });
+    const saved = await updateOrderStatus(orderId, statusz);
+    res.json({ message: `Rendelés #${orderId} státusza sikeresen módosítva: ${saved}`, statusz: saved });
   } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ error: err.message });
+    }
     console.error('[Hiba - PUT /api/admin/orders/:id/status]:', err);
-    res.status(400).json({ error: err.message || 'Hiba a státusz módosításakor' });
+    res.status(500).json({ error: 'Hiba a státusz módosításakor' });
   }
 });
 
@@ -123,7 +131,8 @@ router.post('/blog/upload', (req, res) => {
 // GET /api/admin/blog/:id - Egy bejegyzés szerkesztéshez
 router.get('/blog/:id', async (req, res) => {
   try {
-    const post = await getById(parseInt(req.params.id, 10));
+    const id = parseId(req.params.id);
+    const post = id ? await getById(id) : null;
     if (!post) {
       return res.status(404).json({ error: 'A bejegyzés nem található.' });
     }
@@ -157,10 +166,10 @@ router.post('/blog', async (req, res) => {
 
 // PUT /api/admin/blog/:id - Bejegyzés módosítása
 router.put('/blog/:id', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
+  const id = parseId(req.params.id);
 
   try {
-    const letezo = await getById(id);
+    const letezo = id ? await getById(id) : null;
     if (!letezo) {
       return res.status(404).json({ error: 'A bejegyzés nem található.' });
     }
@@ -180,8 +189,12 @@ router.put('/blog/:id', async (req, res) => {
 
 // DELETE /api/admin/blog/:id - Bejegyzés törlése
 router.delete('/blog/:id', async (req, res) => {
+  const id = parseId(req.params.id);
   try {
-    await deletePost(parseInt(req.params.id, 10));
+    const talalt = id ? await deletePost(id) : false;
+    if (!talalt) {
+      return res.status(404).json({ error: 'A bejegyzés nem található.' });
+    }
     res.json({ message: 'A bejegyzés törölve.' });
   } catch (err) {
     console.error('[Hiba - DELETE /api/admin/blog/:id]:', err);

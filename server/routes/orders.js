@@ -15,6 +15,8 @@ const {
   markOrderPaid,
 } = require('../db/orders');
 const { buildStripeLineItems, isSessionPaidForOrder, isTestKey } = require('../utils/payment');
+const { parseId, parseIntInRange, cleanString, isValidEmail } = require('../utils/validate');
+const { priceCustomPotion } = require('../utils/potionPricing');
 
 function getStripe() {
   if (!process.env.STRIPE_API_KEY) {
@@ -26,8 +28,44 @@ function getStripe() {
   return new Stripe(process.env.STRIPE_API_KEY);
 }
 
+// Egy rendelésben legfeljebb ennyi féle tétel és tételenként ennyi darab lehet
+const MAX_TETEL = 50;
+const MAX_DARAB = 999;
+
+// A kliens által küldött tétellista ellenőrzése: csak termék azonosító és darabszám számít,
+// az árat a szerver az adatbázisból veszi. Az azonos termékek darabszáma összeadódik.
+// Az egyedi főzetek (egyedi: true) árát a hozzávalókból a szerver számolja ki.
+function normalizeOrderItems(items) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > MAX_TETEL) return null;
+  const osszesitett = new Map();
+  const egyediTetelek = [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object') return null;
+    const darabszam = parseIntInRange(item.darabszam ?? item.mennyiseg ?? 1, 1, MAX_DARAB);
+    if (!darabszam) return null;
+
+    if (item.egyedi === true) {
+      const nev = cleanString(item.nev, 100);
+      const egysegar = priceCustomPotion(item.osszetevok);
+      if (!nev || !egysegar) return null;
+      egyediTetelek.push({ egyedi_nev: nev, darabszam, egysegar });
+      continue;
+    }
+
+    const termekId = parseId(item.termek_id ?? item.id);
+    if (!termekId) return null;
+    osszesitett.set(termekId, (osszesitett.get(termekId) || 0) + darabszam);
+  }
+  const lista = [];
+  for (const [termek_id, darabszam] of osszesitett) {
+    if (darabszam > MAX_DARAB) return null;
+    lista.push({ termek_id, darabszam });
+  }
+  return [...lista, ...egyediTetelek];
+}
+
 // GET /api/orders - Összes beérkezett rendelés lekérése (Admin táblázathoz)
-router.get('/', optionalAuthenticateToken, async (req, res) => {
+router.get('/', authenticateToken, requireAdmin, async (req, res) => {
   try {
     const orders = await getAllOrdersAdmin();
     res.json(orders);
@@ -39,97 +77,127 @@ router.get('/', optionalAuthenticateToken, async (req, res) => {
 
 // POST /api/orders - Új rendelés biztonságos mentése az adatbázisba
 router.post('/', optionalAuthenticateToken, async (req, res) => {
-  const {
-    szallitasiCim,
-    szamlazasiCim,
-    items,
-    vegosszeg,
-    fizetesiMod = 'utanvet',
-    vasarloNev,
-    vasarloEmail,
-  } = req.body;
+  const body = req.body || {};
+  const fizetesiMod = body.fizetesiMod ?? 'utanvet';
+  const szallitasiCim = cleanString(body.szallitasiCim, 500);
+  const szamlazasiCim = cleanString(body.szamlazasiCim, 500, { kotelezo: false });
+  const vasarloNev = cleanString(body.vasarloNev, 100, { kotelezo: false });
+  const vasarloEmail = cleanString(body.vasarloEmail, 150, { kotelezo: false });
+  const items = normalizeOrderItems(body.items);
 
-  if (!szallitasiCim || !Array.isArray(items) || items.length === 0) {
+  if (!szallitasiCim || !Array.isArray(body.items) || body.items.length === 0) {
     return res.status(400).json({ error: 'Szállítási cím és legalább egy tétel megadása szükséges!' });
   }
-
+  if (!items) {
+    return res.status(400).json({
+      error: `Érvénytelen tétel a rendelésben! Tételenként 1-${MAX_DARAB} db rendelhető, egyedi főzetben 1-3 hozzávaló lehet.`,
+    });
+  }
+  if (szamlazasiCim === null || vasarloNev === null || vasarloEmail === null) {
+    return res.status(400).json({ error: 'Túl hosszú vagy hibás vásárlói adat!' });
+  }
+  if (vasarloEmail && !isValidEmail(vasarloEmail)) {
+    return res.status(400).json({ error: 'Érvénytelen email cím!' });
+  }
   if (fizetesiMod !== 'utanvet' && fizetesiMod !== 'bankkartya') {
     return res.status(400).json({ error: 'Ismeretlen fizetési mód.' });
   }
 
-  const userId = req.user ? req.user.id : 2;
+  // Bankkártyás fizetésnél előre ellenőrizzük, hogy a Stripe be van-e állítva, így nem marad fizetetlen rendelés
+  let stripe = null;
+  if (fizetesiMod === 'bankkartya') {
+    try {
+      stripe = getStripe();
+    } catch (stripeErr) {
+      console.warn('[Stripe nincs beállítva]:', stripeErr.message);
+      return res.status(503).json({ error: 'A bankkártyás fizetés jelenleg nem elérhető, válassz utánvétet!' });
+    }
+  }
+
+  const userId = req.user ? req.user.id : null;
   const customerMeta = {
-    vasarloNev: (vasarloNev && vasarloNev.trim()) || req.user?.nev || 'Kalandor Béla',
-    vasarloEmail: (vasarloEmail && vasarloEmail.trim()) || req.user?.email || 'bela@kalandozok.hu',
+    vasarloNev: vasarloNev || req.user?.nev || null,
+    vasarloEmail: vasarloEmail || req.user?.email || null,
   };
 
+  let orderId;
+  let vegosszeg;
   try {
-    const orderId = await createOrderTransaction(
+    ({ orderId, vegosszeg } = await createOrderTransaction(
       userId,
-      szallitasiCim.trim(),
-      (szamlazasiCim && szamlazasiCim.trim()) || szallitasiCim.trim(),
+      szallitasiCim,
+      szamlazasiCim || szallitasiCim,
       items,
-      vegosszeg,
       fizetesiMod,
       customerMeta
-    );
-
-    if (fizetesiMod === 'utanvet' || !process.env.STRIPE_API_KEY) {
-      return res.status(201).json({
-        message: 'Rendelés sikeresen rögzítve!',
-        orderId,
-      });
-    }
-
-    // Bankkártyás fizetés: ha van beállított Stripe tesztkulcs, átirányítunk a Stripe fizetőoldalra
-    try {
-      const stripe = getStripe();
-      const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
-      const tetelek = await getOrderItemsWithPrices(orderId);
-
-      const session = await stripe.checkout.sessions.create({
-        mode: 'payment',
-        line_items: buildStripeLineItems(tetelek),
-        success_url: `${clientUrl}/rendeles-sikeres?order=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${clientUrl}/checkout`,
-        client_reference_id: String(orderId),
-        metadata: { order_id: String(orderId) },
-      });
-
-      await setStripeSession(orderId, session.id);
-      return res.status(201).json({ orderId, checkoutUrl: session.url });
-    } catch (stripeErr) {
-      console.warn('[Stripe nem elérhető, rendelés közvetlenül rögzítve]:', stripeErr.message);
-      return res.status(201).json({
-        message: 'Rendelés sikeresen rögzítve!',
-        orderId,
-      });
-    }
+    ));
   } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ error: err.message });
+    }
     console.error('[Hiba - POST /api/orders]:', err);
-    res.status(500).json({ error: 'Hiba a rendelés mentése során.' });
+    return res.status(500).json({ error: 'Hiba a rendelés mentése során.' });
+  }
+
+  if (fizetesiMod === 'utanvet') {
+    return res.status(201).json({ message: 'Rendelés sikeresen rögzítve!', orderId, vegosszeg });
+  }
+
+  // Bankkártyás fizetés: átirányítunk a Stripe fizetőoldalra
+  try {
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const tetelek = await getOrderItemsWithPrices(orderId);
+
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      line_items: buildStripeLineItems(tetelek),
+      success_url: `${clientUrl}/rendeles-sikeres?order=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${clientUrl}/checkout`,
+      client_reference_id: String(orderId),
+      metadata: { order_id: String(orderId) },
+    });
+
+    await setStripeSession(orderId, session.id);
+    return res.status(201).json({ orderId, vegosszeg, checkoutUrl: session.url });
+  } catch (stripeErr) {
+    // A fizetés nem indítható: a rendelést töröljük, így a készlet is visszakerül
+    console.error('[Hiba - Stripe munkamenet]:', stripeErr.message);
+    try {
+      await updateOrderStatus(orderId, 'Törölve');
+    } catch (cancelErr) {
+      console.error('[Hiba - Rendelés visszavonása]:', cancelErr.message);
+    }
+    return res.status(502).json({ error: 'A bankkártyás fizetés indítása nem sikerült, próbáld újra később!' });
   }
 });
 
 // PUT /api/orders/:id/status - Rendelés státuszának módosítása
 router.put('/:id/status', authenticateToken, requireAdmin, async (req, res) => {
-  const { statusz } = req.body;
-  if (!statusz) {
+  const orderId = parseId(req.params.id);
+  const { statusz } = req.body || {};
+  if (!orderId) {
+    return res.status(404).json({ error: 'A rendelés nem található.' });
+  }
+  if (!statusz || typeof statusz !== 'string') {
     return res.status(400).json({ error: 'Státusz megadása kötelező!' });
   }
 
   try {
-    const saved = await updateOrderStatus(req.params.id, statusz);
-    res.json({ message: `Rendelés #${req.params.id} státusza frissítve: ${saved}`, statusz: saved });
+    const saved = await updateOrderStatus(orderId, statusz);
+    res.json({ message: `Rendelés #${orderId} státusza frissítve: ${saved}`, statusz: saved });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Hiba a státusz módosításakor' });
+    if (err.status) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('[Hiba - PUT /api/orders/:id/status]:', err);
+    res.status(500).json({ error: 'Hiba a státusz módosításakor' });
   }
 });
 
 // GET /api/orders/my-orders - Saját korábbi rendelések listázása
-router.get('/my-orders', optionalAuthenticateToken, async (req, res) => {
+router.get('/my-orders', authenticateToken, async (req, res) => {
   try {
-    const orders = await getOrdersByUserId(req.user ? req.user.id : null);
+    const orders = await getOrdersByUserId(req.user.id);
     res.json(orders);
   } catch (err) {
     console.error('[Hiba - GET /api/orders/my-orders]:', err);
@@ -139,8 +207,11 @@ router.get('/my-orders', optionalAuthenticateToken, async (req, res) => {
 
 // POST /api/orders/:id/confirm-payment - Kártyás fizetés ellenőrzése a Stripe-nál
 router.post('/:id/confirm-payment', optionalAuthenticateToken, async (req, res) => {
-  const orderId = parseInt(req.params.id, 10);
-  const { sessionId } = req.body;
+  const orderId = parseId(req.params.id);
+  const { sessionId } = req.body || {};
+  if (!orderId) {
+    return res.status(404).json({ error: 'A rendelés nem található.' });
+  }
 
   try {
     const order = await getOrderById(orderId);
@@ -152,7 +223,7 @@ router.post('/:id/confirm-payment', optionalAuthenticateToken, async (req, res) 
       return res.json({ message: 'A fizetés sikeres.', orderId });
     }
 
-    if (!sessionId || sessionId !== order.stripe_session_id) {
+    if (typeof sessionId !== 'string' || !order.stripe_session_id || sessionId !== order.stripe_session_id) {
       return res.status(400).json({ error: 'Érvénytelen fizetési azonosító.' });
     }
 

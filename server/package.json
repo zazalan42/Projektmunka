@@ -8,6 +8,7 @@
     "dev": "node --watch server.js",
     "init-db": "node db/init-db.js",
     "seed": "node db/seed-products.js",
+    "seed-blog": "node db/seed-blog.js",
     "test": "node --test"
   },
   "dependencies": {

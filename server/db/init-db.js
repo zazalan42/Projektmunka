@@ -8,10 +8,17 @@ require('dotenv').config({ path: path.join(__dirname, '../.env') });
 async function initDatabase() {
   console.log('[Init-DB] Kezdődik a Potion Brewery adatbázis felállítása...');
 
+  // A jelszónak nincs beégetett alapértéke: a .env fájlban kell megadni
+  if (!process.env.DB_PASSWORD) {
+    console.error('[Init-DB Hiba]: Hiányzik a DB_PASSWORD környezeti változó!');
+    process.exitCode = 1;
+    return;
+  }
+
   const connection = await mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'potion_user',
-    password: process.env.DB_PASSWORD || 'potion_secret_password_2026',
+    password: process.env.DB_PASSWORD,
     port: parseInt(process.env.DB_PORT, 10) || 3306,
     multipleStatements: true
   });
@@ -28,6 +35,7 @@ async function initDatabase() {
     console.log('[Init-DB] Az adatbázis sikeresen inicializálva!');
   } catch (error) {
     console.error('[Init-DB Hiba]:', error);
+    process.exitCode = 1;
   } finally {
     await connection.end();
   }
