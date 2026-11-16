@@ -39,6 +39,9 @@ function SideMenu({ isOpen, onClose }) {
           <Link to="/kapcsolat" className="nav-item main-link" onClick={onClose}>
             Kapcsolat
           </Link>
+          <Link to="/bejelentkezes" className="nav-item main-link" onClick={onClose}>
+            Belépés / Regisztráció
+          </Link>
         </nav>
       </aside>
     </>
