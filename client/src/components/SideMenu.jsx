@@ -33,8 +33,8 @@ function SideMenu({ isOpen, onClose }) {
           <Link to="/blog" className="nav-item main-link" onClick={onClose}>
             Blog
           </Link>
-          <Link to="/hamarosan" className="nav-item main-link" onClick={onClose}>
-            Új funkció
+          <Link to="/sajat-fozet" className="nav-item main-link" onClick={onClose}>
+            Főzetkeverő
           </Link>
           <Link to="/kapcsolat" className="nav-item main-link" onClick={onClose}>
             Kapcsolat

@@ -1,0 +1,239 @@
+.cauldron {
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 400 / 380;
+  margin: 0 auto;
+}
+
+/* ---------- Háttérfény és gőz ---------- */
+
+/* A fény színe a folyadékból / húzott hozzávalóból jön; a mask kerek, lágy foltot csinál belőle */
+.cauldron-glow {
+  position: absolute;
+  inset: 4% 2% 8%;
+  border-radius: 50%;
+  opacity: 0.22;
+  filter: blur(28px);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out, background-color 0.9s ease-in-out;
+}
+
+.cauldron-over .cauldron-glow {
+  opacity: 0.85;
+  transform: scale(1.12);
+  /* Húzás közben gyorsabb a színváltás, hogy az üst azonnal reagáljon */
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out, background-color 0.3s ease-in-out;
+}
+
+.cauldron-embers {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 2%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 150, 60, 0.45), transparent 70%);
+  filter: blur(10px);
+  animation: cauldron-flicker 2.4s ease-in-out infinite;
+}
+
+@keyframes cauldron-flicker {
+  0%, 100% { opacity: 0.55; transform: scaleX(1); }
+  35% { opacity: 0.9; transform: scaleX(1.06); }
+  70% { opacity: 0.65; transform: scaleX(0.97); }
+}
+
+.cauldron-steam {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  right: 0;
+  height: 30%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cauldron-steam span {
+  position: absolute;
+  bottom: 0;
+  margin-left: -32px;
+  border-radius: 50%;
+  opacity: 0;
+  filter: blur(14px);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 70%);
+  animation: cauldron-steam 4.8s ease-out infinite;
+  transition: background-color 0.9s ease-in-out;
+}
+
+@keyframes cauldron-steam {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  20% { opacity: 0.5; }
+  100% { transform: translateY(-110px) scale(1.5); opacity: 0; }
+}
+
+/* ---------- Az üst teste ---------- */
+
+.cauldron-body {
+  position: absolute;
+  inset: 0;
+}
+
+.cauldron-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
+  transition: filter 0.3s ease-in-out;
+}
+
+/* Húzás közben az üst a hozzávaló színében világít */
+.cauldron-over .cauldron-svg {
+  filter: drop-shadow(0 0 26px var(--glow));
+}
+
+.cauldron-shadow {
+  fill: rgba(30, 27, 75, 0.2);
+  filter: blur(6px);
+}
+
+/* A folyadék színe finoman átúszik az új hozzávaló színére */
+.cauldron-liquid {
+  transition: fill 0.9s ease-in-out;
+}
+
+/* Lüktetés bedobáskor (két azonos animáció, hogy újraindulhasson) */
+.cauldron-pulse-a { animation: cauldron-pulse-a 0.55s ease-in-out; }
+.cauldron-pulse-b { animation: cauldron-pulse-b 0.55s ease-in-out; }
+
+@keyframes cauldron-pulse-a {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.965, 1.02); }
+  65% { transform: scale(1.02, 0.985); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cauldron-pulse-b {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.965, 1.02); }
+  65% { transform: scale(1.02, 0.985); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Folyamatos buborékolás és hullámzás ---------- */
+
+.cauldron-wave-a { animation: cauldron-wave 7s linear infinite; }
+.cauldron-wave-b { animation: cauldron-wave 11s linear infinite reverse; }
+
+@keyframes cauldron-wave {
+  to { transform: translateX(-80px); }
+}
+
+.cauldron-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cauldron-ripple 4s ease-out infinite;
+  opacity: 0;
+}
+
+@keyframes cauldron-ripple {
+  0% { transform: scale(0.2); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.cauldron-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cauldron-bubble 3s ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes cauldron-bubble {
+  0% { transform: translateY(4px) scale(0.2); opacity: 0; }
+  30% { opacity: 1; }
+  80% { transform: translateY(-9px) scale(1); opacity: 1; }
+  100% { transform: translateY(-13px) scale(1.5); opacity: 0; }
+}
+
+/* ---------- Puff / fröccsenés bedobáskor ---------- */
+
+.poof {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.poof-cloud {
+  position: absolute;
+  width: 150px;
+  height: 90px;
+  margin: -45px 0 0 -75px;
+  border-radius: 50%;
+  background-color: var(--c);
+  filter: blur(18px);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 70%);
+  animation: poof-cloud 0.95s ease-out forwards;
+}
+
+@keyframes poof-cloud {
+  0% { transform: scale(0.2); opacity: 0.9; }
+  100% { transform: scale(2) translateY(-20px); opacity: 0; }
+}
+
+.poof-ring {
+  position: absolute;
+  width: 120px;
+  height: 34px;
+  margin: -17px 0 0 -60px;
+  border-radius: 50%;
+  border: 3px solid var(--c);
+  animation: poof-ring 0.8s ease-out forwards;
+}
+
+@keyframes poof-ring {
+  0% { transform: scale(0.2); opacity: 0.95; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.poof-spark {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 2px var(--c);
+  opacity: 0;
+  animation: poof-spark 0.9s ease-out forwards;
+}
+
+@keyframes poof-spark {
+  0% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) scale(0.2); opacity: 0; }
+}
+
+/* Folyadékcseppek: felfelé szöknek, majd visszahullanak */
+.poof-drop {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background-color: var(--c);
+  opacity: 0;
+  animation: poof-drop 0.95s cubic-bezier(0.3, 0, 0.7, 1) forwards;
+}
+
+@keyframes poof-drop {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  45% { transform: translate(calc(var(--dx) * 0.7), var(--up)) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), 16px) scale(0.5); opacity: 0; }
+}

@@ -6,6 +6,15 @@ export const CartContext = createContext();
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
+
+  // Egyedi főzetek (kevergető): nincs hozzájuk termék a szerveren, ezért külön, csak a böngészőben tároljuk őket
+  const [customItems, setCustomItems] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('potion_custom_cart')) || []; } catch (e) { return []; }
+  });
+  useEffect(() => {
+    localStorage.setItem('potion_custom_cart', JSON.stringify(customItems));
+  }, [customItems]);
+  const isCustomId = (id) => typeof id === 'string' && id.startsWith('custom-');
   const { user, token } = useContext(AuthContext);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
@@ -68,7 +77,18 @@ export function CartProvider({ children }) {
     }
   };
 
+  const addCustomPotion = (potion) => {
+    setCustomItems(prev => [...prev, { ...potion, id: `custom-${Date.now()}`, mennyiseg: 1 }]);
+  };
+
   const updateQuantity = async (cartItemId, newQuantity) => {
+    if (isCustomId(cartItemId)) {
+      setCustomItems(prev => newQuantity <= 0
+        ? prev.filter(i => i.id !== cartItemId)
+        : prev.map(i => i.id === cartItemId ? { ...i, mennyiseg: newQuantity } : i));
+      return;
+    }
+
     if (newQuantity <= 0) {
       return removeFromCart(cartItemId);
     }
@@ -89,6 +109,11 @@ export function CartProvider({ children }) {
   };
 
   const removeFromCart = async (cartItemId) => {
+    if (isCustomId(cartItemId)) {
+      setCustomItems(prev => prev.filter(i => i.id !== cartItemId));
+      return;
+    }
+
     if (token) {
       await fetch(`${API_BASE_URL}/cart/${cartItemId}`, {
         method: 'DELETE',
@@ -102,17 +127,21 @@ export function CartProvider({ children }) {
 
   const clearCart = () => {
     setCartItems([]);
+    setCustomItems([]);
     if (!token) {
       localStorage.removeItem('potion_guest_cart');
     }
   };
 
   // Összes darabszám a fejléc számláló jelvényhez
-  const totalItemCount = cartItems.reduce((acc, item) => acc + item.mennyiseg, 0);
+  // A kosár tartalma: a szerveres/vendég tételek és az egyedi főzetek együtt
+  const allItems = [...cartItems, ...customItems];
+  const totalItemCount = allItems.reduce((acc, item) => acc + item.mennyiseg, 0);
 
   return (
     <CartContext.Provider value={{
-      cartItems,
+      cartItems: allItems,
+      addCustomPotion,
       addToCart,
       updateQuantity,
       removeFromCart,

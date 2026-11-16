@@ -1,0 +1,641 @@
+.builder-page {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+/* ---------- Fejléc ---------- */
+
+.builder-hero {
+  max-width: 62ch;
+}
+
+.builder-eyebrow {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--verdigris-dark);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(109, 74, 255, 0.18);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.builder-hero h1 {
+  font-size: clamp(2.6rem, 6vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.builder-hero p {
+  margin-top: 1.1rem;
+  font-size: 1.15rem;
+  color: var(--slate);
+  max-width: 48ch;
+}
+
+/* ---------- Kétoszlopos elrendezés ---------- */
+
+.builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 3.5rem;
+  align-items: start;
+}
+
+/* ---------- Bal oldal: polcok ---------- */
+
+.builder-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.shelf-card {
+  padding: 1.6rem 1.75rem 1.1rem;
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  box-shadow:
+    0 12px 40px -18px rgba(30, 27, 75, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  animation: builder-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes builder-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+.shelf-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.3rem;
+}
+
+.shelf-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: var(--verdigris-dark);
+  background: var(--verdigris-tint);
+}
+
+.shelf-card-head h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.shelf-card-head p {
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+.shelf-row {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* Polc deszka: az üvegek erre "támaszkodnak" */
+.shelf-board {
+  height: 6px;
+  margin: 0.25rem -0.25rem 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(30, 27, 75, 0.16), rgba(30, 27, 75, 0.06));
+}
+
+/* ---------- Hozzávaló (húzható gömb) ---------- */
+
+.ingredient {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.5rem 0.25rem 0.9rem;
+  background: transparent;
+  border-radius: 18px;
+  color: var(--ink);
+  text-align: center;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ingredient:active {
+  cursor: grabbing;
+}
+
+.ingredient-orb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.85);
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 7%, transparent 9%),
+    radial-gradient(circle at 50% 58%, var(--c-light) 0%, var(--c) 52%, var(--c-dark) 100%);
+  box-shadow:
+    inset 0 -5px 10px rgba(0, 0, 0, 0.18),
+    inset 0 3px 6px rgba(255, 255, 255, 0.35),
+    0 10px 22px -8px var(--c);
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.ingredient:hover .ingredient-orb,
+.ingredient:focus-visible .ingredient-orb {
+  transform: translateY(-8px) scale(1.06);
+  box-shadow:
+    inset 0 -5px 10px rgba(0, 0, 0, 0.18),
+    inset 0 3px 6px rgba(255, 255, 255, 0.35),
+    0 22px 30px -10px var(--c),
+    0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent);
+}
+
+.ingredient-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.ingredient-price {
+  font-size: 0.72rem;
+  color: var(--slate);
+  font-variant-numeric: tabular-nums;
+}
+
+.ingredient.is-dragging {
+  opacity: 0.45;
+}
+
+.ingredient.is-locked {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ingredient.is-locked:hover .ingredient-orb {
+  transform: none;
+}
+
+/* ---------- Jobb oldal: színpad ---------- */
+
+.builder-stage-col {
+  position: sticky;
+  top: 6.5rem;
+}
+
+/* Mindkét állapot ugyanabban a rácscellában van, így egyenletesen lehet átúsztatni őket */
+.builder-stage {
+  display: grid;
+}
+
+.stage-pane {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  transition: opacity 0.6s ease-in-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-complete {
+  opacity: 0;
+  transform: translateY(28px) scale(0.96);
+  pointer-events: none;
+}
+
+.is-complete .stage-cauldron {
+  opacity: 0;
+  transform: translateY(-24px) scale(0.88);
+  pointer-events: none;
+}
+
+.is-complete .stage-complete {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* ---------- Üst alatti jelzők ---------- */
+
+.slots {
+  list-style: none;
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+
+.slot-empty {
+  font-weight: 700;
+  color: rgba(95, 91, 140, 0.55);
+  border: 2px dashed rgba(95, 91, 140, 0.3);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.slot-filled {
+  color: transparent;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 7%, transparent 9%),
+    radial-gradient(circle at 50% 58%, var(--c-light) 0%, var(--c) 52%, var(--c-dark) 100%);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.18), 0 8px 18px -6px var(--c);
+  animation: slot-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.slot-filled:hover {
+  color: #fff;
+  transform: scale(1.08);
+}
+
+@keyframes slot-pop {
+  from { transform: scale(0.2); opacity: 0; }
+}
+
+.stage-status {
+  margin-top: 1.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stage-price {
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  color: var(--slate);
+}
+
+.stage-price strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--slate);
+  background: transparent;
+}
+
+.text-btn:hover {
+  color: var(--ink);
+}
+
+/* ---------- Kész főzet ---------- */
+
+.complete-bottle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 300px;
+}
+
+/* Elmosott fénykör az üveg mögött */
+.complete-spotlight {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  opacity: 0.4;
+  filter: blur(26px);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  transition: background-color 0.6s ease-in-out, opacity 0.4s ease-in-out;
+}
+
+.complete-float {
+  position: relative;
+  z-index: 1;
+  animation: complete-float 5s ease-in-out infinite;
+  filter: drop-shadow(0 22px 22px rgba(30, 27, 75, 0.16));
+}
+
+@keyframes complete-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-16px) rotate(1deg); }
+}
+
+.complete-shadow {
+  position: absolute;
+  bottom: 18px;
+  width: 110px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(30, 27, 75, 0.2);
+  filter: blur(7px);
+  animation: complete-shadow 5s ease-in-out infinite;
+}
+
+@keyframes complete-shadow {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(0.75); opacity: 0.5; }
+}
+
+/* Főzés közben az üveg izzik és remeg, a végén egy ugrással "megérkezik" */
+.complete-bottle.is-brewing .complete-spotlight {
+  opacity: 0.95;
+}
+
+.complete-bottle.is-brewing .complete-float {
+  animation: complete-shake 0.18s ease-in-out infinite;
+}
+
+@keyframes complete-shake {
+  0%, 100% { transform: translateX(-2px) rotate(-1.5deg); }
+  50% { transform: translateX(2px) rotate(1.5deg); }
+}
+
+.complete-bottle.is-done .complete-float {
+  animation: complete-float 5s ease-in-out infinite, complete-hop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes complete-hop {
+  from { scale: 0.85; }
+}
+
+.complete-title {
+  margin-top: 0.5rem;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.complete-ingredients {
+  margin-top: 0.5rem;
+  max-width: 36ch;
+  font-size: 0.95rem;
+  color: var(--slate);
+}
+
+.complete-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 2rem;
+}
+
+/* ---------- Apple-stílusú név mező ---------- */
+
+.name-label {
+  align-self: flex-start;
+  margin: 0 0 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--slate);
+}
+
+.name-field {
+  position: relative;
+  width: 100%;
+}
+
+.name-input {
+  width: 100%;
+  padding: 1.05rem 3.2rem 1.05rem 1.35rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(30, 27, 75, 0.1);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 2px rgba(30, 27, 75, 0.05);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out, background-color 0.3s ease-in-out;
+}
+
+.name-input::placeholder {
+  color: rgba(95, 91, 140, 0.5);
+  font-weight: 400;
+}
+
+.name-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--potion);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--potion) 22%, transparent);
+}
+
+.name-suggest {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  color: var(--slate);
+  background: transparent;
+  border-radius: 50%;
+}
+
+.name-suggest:hover {
+  color: var(--potion);
+  background: color-mix(in srgb, var(--potion) 12%, transparent);
+}
+
+.complete-price {
+  margin: 1.4rem 0 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.done-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.done-name svg {
+  padding: 3px;
+  border-radius: 50%;
+  color: #fff;
+  background: #16a34a;
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Főzés gomb ---------- */
+
+.brew-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1.05rem 1.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: linear-gradient(135deg, var(--potion), color-mix(in srgb, var(--potion) 60%, #1e1b4b));
+  border-radius: 999px;
+  box-shadow: 0 18px 34px -14px var(--potion);
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+/* Átsiklő fény a gombon */
+.brew-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease-in-out;
+}
+
+.brew-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 40px -14px var(--potion);
+}
+
+.brew-btn:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+.brew-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.brew-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.brew-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: brew-spin 0.7s linear infinite;
+}
+
+@keyframes brew-spin {
+  to { transform: rotate(360deg); }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Reszponzív ---------- */
+
+@media (max-width: 960px) {
+  .builder-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  /* Telefonon az üst kerül előre, és ragad a képernyő tetején, hogy mindig látszódjon */
+  .builder-stage-col {
+    order: -1;
+    top: 4.5rem;
+    z-index: 5;
+    scroll-margin-top: 5rem;
+  }
+
+  /* A magas, kész főzet panelje nem ragad, különben a képernyőn kívül maradna az alja */
+  .builder-stage-col.is-complete-col {
+    position: static;
+  }
+
+  .builder-stage {
+    background: rgba(250, 250, 252, 0.8);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+  }
+
+  .stage-pane {
+    padding: 1rem;
+  }
+
+  .cauldron {
+    width: min(100%, 300px);
+  }
+}
+
+/* Alacsonyabb kijelzőn kompaktabb a kész panel, hogy a ragadó oszlop alja is látszódjon */
+@media (min-width: 961px) and (max-height: 820px) {
+  .stage-pane {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .complete-bottle {
+    height: 230px;
+  }
+
+  .complete-bottle .potion-bottle {
+    width: 150px;
+    height: auto;
+  }
+
+  .complete-form {
+    margin-top: 1.1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .shelf-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
