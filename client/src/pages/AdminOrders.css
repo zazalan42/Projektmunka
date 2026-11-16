@@ -4,21 +4,320 @@
   gap: 1.5rem;
 }
 
-.order-sub-email {
-  color: var(--text-muted);
-  font-size: 0.8rem;
+.admin-orders-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
 }
+
+.admin-orders-header h3 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.admin-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+}
+
+.admin-refresh-btn:hover {
+  border-color: var(--verdigris);
+  color: var(--verdigris-dark);
+}
+
+.spin-icon {
+  animation: admin-spin 0.8s linear infinite;
+}
+
+@keyframes admin-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Összesítő KPI kártyák ---------- */
+
+.admin-orders-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.admin-stat-card {
+  padding: 1.15rem 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px -16px rgba(30, 27, 75, 0.12);
+}
+
+.admin-stat-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.admin-stat-value {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-stat-value.tone-pending { color: #d97706; }
+.admin-stat-value.tone-shipped { color: #059669; }
+.admin-stat-value.tone-gold { color: var(--verdigris-dark); }
+
+/* ---------- Szűrő kapszulák ---------- */
+
+.admin-orders-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.admin-filter-pill {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--slate);
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+}
+
+.admin-filter-pill:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.admin-filter-pill.active {
+  background: var(--ink);
+  color: var(--glass);
+  border-color: var(--ink);
+}
+
+/* ---------- Táblázat kártya ---------- */
+
+.admin-orders-table-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 22px;
+  overflow-x: auto;
+  box-shadow: 0 14px 36px -20px rgba(30, 27, 75, 0.12);
+}
+
+.admin-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.admin-orders-table th {
+  padding: 1rem 1.15rem;
+  text-align: left;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+  background: rgba(124, 92, 255, 0.04);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.admin-orders-table td {
+  padding: 1.1rem 1.15rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.admin-orders-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-orders-table tbody tr:hover {
+  background: rgba(124, 92, 255, 0.025);
+}
+
+.order-id-cell {
+  white-space: nowrap;
+}
+
+.order-id-pill {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--verdigris-dark);
+  background: var(--verdigris-tint);
+  border-radius: 8px;
+}
+
+.order-date-meta {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--slate);
+}
+
+.customer-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.customer-email {
+  font-size: 0.8rem;
+  color: var(--slate);
+}
+
+.customer-address {
+  margin-top: 0.25rem;
+  max-width: 240px;
+  font-size: 0.8rem;
+  color: var(--slate);
+  line-height: 1.35;
+}
+
+/* ---------- Rendelt tételek (Items) ---------- */
+
+.order-items-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.order-item-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  background: rgba(124, 92, 255, 0.06);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 0.83rem;
+}
+
+.item-chip-qty {
+  font-weight: 800;
+  color: var(--verdigris-dark);
+}
+
+.item-chip-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.item-chip-price {
+  font-size: 0.76rem;
+  color: var(--slate);
+}
+
+/* ---------- Végösszeg ---------- */
+
+.order-total-cell {
+  white-space: nowrap;
+}
+
+.order-total-primary {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.order-total-sub {
+  margin-top: 0.2rem;
+  font-size: 0.76rem;
+  color: var(--slate);
+}
+
+/* ---------- Státusz jelvény és legördülő ---------- */
+
+.order-status-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.order-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.order-status-badge.tone-pending {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.order-status-badge.tone-shipped {
+  background: rgba(59, 130, 246, 0.14);
+  color: #1d4ed8;
+}
+
+.order-status-badge.tone-completed {
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+}
+
+.order-status-badge.tone-cancelled {
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+}
+
+html.dark .order-status-badge.tone-pending { color: #fcd34d; }
+html.dark .order-status-badge.tone-shipped { color: #93c5fd; }
+html.dark .order-status-badge.tone-completed { color: #6ee7b7; }
+html.dark .order-status-badge.tone-cancelled { color: #fca5a5; }
 
 .status-selector {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   color: var(--text-main);
-  padding: 0.4rem 0.7rem;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  padding: 0.38rem 0.65rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .status-selector:focus {
   outline: none;
-  border-color: var(--accent-gold);
+  border-color: var(--verdigris);
+}
+
+.admin-orders-empty {
+  text-align: center;
+  padding: 3rem 1rem !important;
+  color: var(--slate);
+}
+
+.admin-orders-empty p {
+  margin-top: 0.5rem;
 }

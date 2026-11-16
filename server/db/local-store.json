@@ -104,7 +104,7 @@
       "nev": "Árnyfátyol Láthatatlanság Főzet",
       "leiras": "Ködgomba spórából és hajnal előtti árnyékból kevert elixír. 5 percen keresztül teljesen átlátszóvá és hangtalanná teszi a viselőjét.",
       "ar": 72,
-      "keszlet_db": 15,
+      "keszlet_db": 14,
       "aktiv": 1,
       "kategoria_id": 1,
       "kategoria_nev": "Elixírek",
@@ -181,12 +181,182 @@
       "nev": "Csillaghullás Kívánságfiola",
       "leiras": "Hullócsillag-szilánkokat és folyékony ezüstfényt rejtő ritka fiola. Felbontáskor szerencsét hoz a kockadobásokhoz és a kincskereséshez.",
       "ar": 95,
-      "keszlet_db": 9,
+      "keszlet_db": 8,
       "aktiv": 1,
       "kategoria_id": 4,
       "kategoria_nev": "Minden Egyéb",
       "kep_url": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80"
     }
   ],
-  "seededAt": "2026-11-16T15:00:19.378Z"
+  "seededAt": "2026-11-16T15:00:19.378Z",
+  "orders": [
+    {
+      "id": 1004,
+      "felhasznalo_id": 1,
+      "vasarlo_nev": "Zalán Főfőző (Admin)",
+      "vasarlo_email": "admin@potionbrewery.hu",
+      "statusz": "Kiszállítva",
+      "fizetesi_mod": "bankkartya",
+      "fizetes_statusz": "kifizetve",
+      "szallitasi_cim": "Központi Hercegség, arany utca 5 (kérlek ne hagyd az ajto elott mert megissza a mcsakám)",
+      "szamlazasi_cim": "Központi Hercegség, arany utca 5 (kérlek ne hagyd az ajto elott mert megissza a mcsakám)",
+      "vegosszeg": 167,
+      "letrehozva": "2026-11-16T15:18:59.492Z",
+      "tetelek": [
+        {
+          "id": 1794842339492,
+          "termek_id": 8,
+          "nev": "Árnyfátyol Láthatatlanság Főzet",
+          "darabszam": 1,
+          "egysegar": 72
+        },
+        {
+          "id": 1794842339493,
+          "termek_id": 15,
+          "nev": "Csillaghullás Kívánságfiola",
+          "darabszam": 1,
+          "egysegar": 95
+        }
+      ]
+    },
+    {
+      "id": 1001,
+      "felhasznalo_id": 2,
+      "vasarlo_nev": "Kalandor Béla",
+      "vasarlo_email": "bela@kalandozok.hu",
+      "statusz": "Feldolgozás alatt",
+      "fizetesi_mod": "utanvet",
+      "fizetes_statusz": "nincs",
+      "szallitasi_cim": "Központi Hercegség, Alkímia utca 12., 2. emelet (Dobd be a toronyablakon)",
+      "szamlazasi_cim": "Központi Hercegség, Alkímia utca 12., 2. emelet",
+      "vegosszeg": 101,
+      "letrehozva": "2026-11-15T14:20:00.000Z",
+      "tetelek": [
+        {
+          "id": 1,
+          "termek_id": 2,
+          "nev": "Nagyobb Életerő Nektár",
+          "darabszam": 1,
+          "egysegar": 45
+        },
+        {
+          "id": 2,
+          "termek_id": 3,
+          "nev": "Csillagfény Mana Elixír",
+          "darabszam": 2,
+          "egysegar": 28
+        }
+      ]
+    },
+    {
+      "id": 1002,
+      "felhasznalo_id": 2,
+      "vasarlo_nev": "Holdfény Lilla",
+      "vasarlo_email": "lilla@ezusterdo.hu",
+      "statusz": "Kiszállítva",
+      "fizetesi_mod": "bankkartya",
+      "fizetes_statusz": "kifizetve",
+      "szallitasi_cim": "Nyugati Erdővidék, Tölgyfa liget 7. (Bagolypostával)",
+      "szamlazasi_cim": "Nyugati Erdővidék, Tölgyfa liget 7.",
+      "vegosszeg": 124,
+      "letrehozva": "2026-11-14T18:05:00.000Z",
+      "tetelek": [
+        {
+          "id": 3,
+          "termek_id": 8,
+          "nev": "Árnyfátyol Láthatatlanság Főzet",
+          "darabszam": 1,
+          "egysegar": 72
+        },
+        {
+          "id": 4,
+          "termek_id": 7,
+          "nev": "Bagolyszem Éjjellátó Elixír",
+          "darabszam": 2,
+          "egysegar": 26
+        }
+      ]
+    },
+    {
+      "id": 1003,
+      "felhasznalo_id": 1,
+      "vasarlo_nev": "Viharlovag Gergő",
+      "vasarlo_email": "gergo@eszakivar.hu",
+      "statusz": "Teljesítve",
+      "fizetesi_mod": "utanvet",
+      "fizetes_statusz": "kifizetve",
+      "szallitasi_cim": "Északi Királyság, Fagyos Bérc Erőd 1.",
+      "szamlazasi_cim": "Északi Királyság, Fagyos Bérc Erőd 1.",
+      "vegosszeg": 173,
+      "letrehozva": "2026-11-12T09:45:00.000Z",
+      "tetelek": [
+        {
+          "id": 5,
+          "termek_id": 4,
+          "nev": "Ősi Sárkányvér Nektár",
+          "darabszam": 1,
+          "egysegar": 85
+        },
+        {
+          "id": 6,
+          "termek_id": 11,
+          "nev": "Északi Zúzmara Fagyolaj",
+          "darabszam": 1,
+          "egysegar": 42
+        },
+        {
+          "id": 7,
+          "termek_id": 14,
+          "nev": "Titánbőr Kőpajzs Főzet",
+          "darabszam": 1,
+          "egysegar": 46
+        }
+      ]
+    }
+  ],
+  "cart": [],
+  "blogs": [
+    {
+      "id": 1,
+      "cim": "A manafőzet mestersége: teljes útmutató teliholdkor",
+      "slug": "a-manafozet-mestersege-teljes-utmutato-teliholdkor",
+      "kivonat": "Hozzávalók, eszközök, lépésről lépésre haladó főzés és a leggyakoribb hibák: minden, amit egy kezdő alkimistának tudnia kell az első mana-üstjéhez.",
+      "tartalom": "Minden alkimista emlékszik az első manafőzetére. Az enyémtől a műhely egyik fala kékre színeződött, a macskám pedig három napig a levegőben lebegett, és közben sértődötten nézett rám. Ezért írtam ezt az útmutatót: hogy neked már az első üst is sikerüljön, és a falaid megmaradjanak olyan színűnek, amilyennek szánták őket.\n\n> *\"A manafőzet olyan, mint a jó barátság: türelem kell hozzá, és sosem szabad sietni vele.\"*\n> — egy öreg alkimista a Ködös-hegyekből\n\n## Miért teliholdkor főzzünk?\n\nA holdfény nem babona, hanem a műhelyek legrégebbi szabálya. Teliholdkor a levegő **természetes mana-telítettsége** a legmagasabb, ezért a főzet könnyebben \"megfogja\" az energiát. Újholdkor a keverék gyakran lapos és vizenyős marad, mintha egy kimerült varázsló sóhajtana bele egy üvegbe. Ha nem tudod kivárni a telihold éjszakáját, az előtte és utána következő egy-egy éjszaka még elfogadható, de a végeredmény egy kicsit halványabb lesz.\n\n## Amire szükséged lesz\n\nMielőtt tüzet raksz az üst alá, készíts elő mindent. Egy alkimista legnagyobb ellensége a rohanás, és az a pillanat, amikor a lángon lévő főzetből kiderül, hogy elfogyott a szárított holdfű.\n\n**Hozzávalók egy üstnyi (kb. tíz üveg) főzethez:**\n\n- három marék szárított *holdfű*\n- két csepp *csillagpor-kivonat*\n- egy üveg forrásvíz (hegyi patakból, nem a városi kútból)\n- egy darab *kék kvarc*, legfeljebb tenyérnyi\n- egy csipet tengeri só\n- fél maroknyi *ezüstlevél*, apróra vágva\n\n**Eszközök:**\n\n- rézüst (vasból ne legyen, az elnyeli a manát)\n- hosszú nyelű fakanál, lehetőleg körtefából\n- finom szövésű szűrőkendő\n- tiszta üvegek parafa dugóval\n- homokóra vagy egy megbízható segéd, aki számolja az időt\n\n## Lépésről lépésre\n\n### 1. A víz felmelegítése\n\nTöltsd az üstbe a forrásvizet, és melegítsd **közepes lángon**, amíg apró gyöngyök nem jelennek meg az üst alján. Forrásig ne vidd, mert a forró víz elűzi a holdfű finom illatanyagait.\n\n### 2. A holdfű hozzáadása\n\nSzórd bele a szárított holdfüvet, és keverd az óramutató járásával megegyező irányban, **kilencszer**. A kilenc nem véletlen szám. Régi alkimista szokás, és a tapasztalatom szerint tényleg számít.\n\n### 3. A kvarc és az ezüstlevél\n\nÓvatosan engedd az üstbe a kék kvarcot, utána szórd rá az ezüstlevelet. A folyadék ilyenkor halványkék fénnyel kezd világítani. Ez jó jel: azt jelenti, hogy a mana kezd megkötődni.\n\n### 4. A csillagpor-kivonat\n\nCseppentsd bele a két csepp csillagpor-kivonatot, de **egyesével**, és közben mindig várj egy lélegzetvételnyit. Ha egyszerre öntöd bele, a főzet felforrhat, és az üst fölött kis, haragos felhő keletkezik.\n\n### 5. Pihentetés és szűrés\n\nVedd le az üstöt a tűzről, és hagyd állni egy teljes homokóráig. Ezután szűrd át a kendőn az üvegekbe, a végén pedig tedd rájuk a dugót. A frissen főzött manafőzetet sötét, hűvös helyen tárold, különben elveszíti a ragyogását.\n\n## Gyakori hibák\n\nA kezdők leggyakrabban ugyanazokba a csapdákba esnek bele. Itt egy táblázat a legismertebbekről:\n\n| Hiba | Mi történik? | Megoldás |\n|------|--------------|----------|\n| Túl forró víz | A főzet zavaros, szürke lesz | Csökkentsd a lángot, és kezdd újra |\n| Rossz keverési irány | A mana \"szétszalad\" az üstben | Mindig az óramutató járásával megegyezően keverj |\n| Vasüst használata | A főzet semmilyen hatást nem mutat | Használj rézüstöt |\n| Gyorsan beadott csillagpor | Haragos felhő az üst felett | Egyesével, türelemmel cseppentsd |\n| Nem szűrt főzet | A mana-üledék az üveg alján marad | Mindig használj szűrőkendőt |\n\n## Hogyan ismered fel a jó főzetet?\n\nA kész manafőzet **mélykék, enyhén opálos**, és ha az üveget a sötétben tartod, halványan világít. Ha a színe zöldesbe vagy lilába hajlik, valami elromlott a főzés közben. Ez nem feltétlenül baj, hiszen a lila főzet néha különös, de ártalmatlan hatású, ám ilyenkor ne add oda senkinek, amíg nem próbáltad ki magad egy kis adaggal.\n\nEgy jó próba: tegyél egy csepp főzetet egy tál tiszta vízbe. Ha a csepp **egy pillanatra szétterül, majd összeáll**, mint egy kis kék csillag, akkor a főzeted rendben van.\n\n## Tárolás és felhasználás\n\nA kész üvegeket tartsd hűvös, sötét polcon, a napfénytől távol. A főzet nagyjából egy holdhónapig őrzi meg az erejét, utána fokozatosan elhalványul. Ha túl sok készült belőle, és nem tudod mind felhasználni, az üvegeket hűvös pincében akár két holdhónapig is eltarthatod.\n\nHa mégsem lenne kedved vagy időd főzni, vagy csak szeretnéd megnézni, hogyan néz ki egy hibátlan, profin elkészített főzet, nézz be a [termékeink közé](/termekek). Műhelyünk Mana Elixírje pontosan ezzel a recepttel készül, csak mi már több száz üstnyit megfőztünk belőle.\n\n## Záró gondolatok\n\nA manafőzet mestersége nem a tökéletességről szól, hanem a gyakorlásról. Az első üstöd valószínűleg nem lesz hibátlan, és ez teljesen rendben van. A harmadik után már érezni fogod, mikor kell lejjebb venni a lángot, a tizedik után pedig a szemed sarkából is látod majd, mikor kezd el világítani a főzet.\n\nJó főzést kívánunk, és ne feledd: a legjobb varázslók is egyszer kékre festették a műhelyük falát.",
+      "boritokep_url": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80",
+      "szerzo_id": 1,
+      "szerzo_nev": "Zalán Főfőző (Admin)",
+      "statusz": "kozzetett",
+      "letrehozva": "2026-11-14T10:00:00.000Z",
+      "modositva": "2026-11-14T10:00:00.000Z",
+      "kozzetetel_ideje": "2026-11-14T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "cim": "Sárkánypikkely-olaj: a lovagi vért ápolásának kézikönyve",
+      "slug": "sarkanypikkely-olaj-a-lovagi-vert-apolasanak-kezikonyve",
+      "kivonat": "Egy jó vért rendszeresen ápolni kell, hogy évekig kitartson. Megmutatjuk, hogyan használd a sárkánypikkely-olajat, mire figyelj, és mit ne csinálj soha.",
+      "tartalom": "Egy lovag vértje több, mint puszta védelem. Ez a társad, a második bőröd. Ha jól bánsz vele, évtizedekig szolgál, ha viszont elhanyagolod, egy esős őszi hadjárat alatt úgy beindul rajta a rozsda, hogy a saját kovácsod sem ismer rá. Ebben a kézikönyvben végigmegyünk mindenen, amit a sárkánypikkely-olajról és a vért ápolásáról tudni érdemes.\n\n> *\"Aki a vértjét ápolja, annak a vért is ápolja őt.\"*\n> — a lovagi iskola régi mondása\n\n## Mi az a sárkánypikkely-olaj?\n\nA sárkánypikkely-olaj egy sűrű, borostyánszínű **védőolaj**, amelyet a kovácsok finomra őrölt sárkánypikkely-porból, hidegen sajtolt mogyoróolajból és néhány titkos alkímiai fűszerből készítenek. A pikkelypor adja az olaj különleges tulajdonságát: vékony, szinte észrevehetetlen védőréteget képez a fémen, amely taszítja a nedvességet, a sarat és a lángok perzselő hőjét is.\n\nAz olajat nemcsak vértekhez használhatod. Kiválóan alkalmas:\n\n- pajzsok és sisakok ápolására\n- kardok pengéjének védelmére\n- bőrszíjak és csatok karbantartására\n- csizmák és kesztyűk puhítására\n- sőt, még a nyeregkápa kopásának lassítására is\n\n## Mielőtt hozzákezdesz\n\nAz ápolás nem kezdődhet az olajjal. Először a vért **alapos tisztítására** van szükség, különben a szennyeződést is bezárod a védőréteg alá. Ehhez a következőkre lesz szükséged:\n\n1. puha, szöszmentes ruha (lenvászon a legjobb)\n2. egy tál meleg víz egy kevés szappannal\n3. finom drótkefe a nehezen elérhető sarkokhoz\n4. száraz törlőruha\n5. és persze az olaj\n\nFontos, hogy a vértet ápolás előtt teljesen **szárazra töröld**. Egy csepp bennmaradt víz is elég ahhoz, hogy a rozsda három nap alatt megjelenjen alatta.\n\n## Az ápolás lépései\n\n### Tisztítás\n\nMosd le a vértet langyos szappanos vízzel, és közben figyelj a csuklópántokra és az illesztékekre, mert ott gyűlik a legtöbb sár és verejték. A makacs foltokat finom drótkefével dörzsöld le, de **sose erőlködj**, mert megkarcolhatod a fém felületét.\n\n### Szárítás\n\nTöröld szárazra egy tiszta ruhával, majd hagyd még negyedóráig a levegőn állni. Ha teheted, a vértet a nap melegében szárítsd, de ne közvetlenül a tűz mellett. A túl gyors felmelegítés megviseli a fémet.\n\n### Az olaj felvitele\n\nÖnts egy kevés sárkánypikkely-olajat a ruhára (közvetlenül a vértre ne!), és **vékony, egyenletes rétegben** dörzsöld el a fémen. Kevesebb is elég, mint gondolnád: ha a felület csillog és tapad, túl sokat használtál. Az olaj akkor jó, ha a fém enyhén fénylik, de az ujjad nem ragad meg rajta.\n\n### Beivódás\n\nHagyd a vértet **egy éjszakán át** pihenni, hogy az olaj befolyjon az apró repedésekbe is. Reggel töröld át egy száraz ruhával a felesleget.\n\n## Milyen gyakran ápoljunk?\n\nEz nagyban függ attól, hogy hol és hogyan használod a vértet. Az alábbi táblázat segít eligazodni:\n\n| Környezet | Ajánlott gyakoriság | Megjegyzés |\n|-----------|---------------------|------------|\n| Száraz, városi szolgálat | havonta egyszer | Elég egy könnyű átdörzsölés |\n| Esős hadjárat | hetente egyszer | A nedvesség a legnagyobb ellenség |\n| Sivatagi út | kéthetente | A homok koptatja a védőréteget |\n| Tengerparti vidék | hetente kétszer | A sós levegő gyorsan támadja a fémet |\n| Sárkányvadászat | minden vadászat után | A láng lerombolja az előző réteget |\n\n## Tipikus hibák\n\nSok lovag azt hiszi, hogy minél több olaj, annál jobb. Ez tévedés, a **túl vastag réteg** magához vonzza a port és a szennyeződést, és néhány nap alatt ragacsos, csúnya kéreggé szárad. Ha ez történt, tisztítsd meg a vértet újra, és kezdd elölről.\n\nEgy másik gyakori hiba, hogy az olajat **nedves felületre** viszik fel. Ilyenkor az olaj bezárja a vizet a fém és a védőréteg közé, a rozsda pedig csendben, láthatatlanul kezd dolgozni alatta. Mindig ellenőrizd, hogy a felület száraz-e.\n\nVégül ne feledkezz meg a **szíjakról és csatokról** sem. Hiába csillog a vért, ha a szíj elszakad az első csatánál. A bőrrészeket is érdemes átkenni, de ott még vékonyabb réteg elég.\n\n## Tárolás\n\nA vértet ne tartsd nedves pincében vagy zárt ládában, ahol nincs légmozgás. A legjobb hely egy **száraz, szellős állvány**, ahol a vért a saját súlyától sem deformálódik. Ha hosszú útra indulsz, és hónapokig nem fogod használni, kend át egy kicsit vastagabb olajréteggel, és csomagold be vászonba.\n\n## Mit válassz a webáruházból?\n\nHa most készülsz először a vérted ápolására, vagy a lángok ellen is védeni szeretnéd, nézz be a [webáruházunk](/termekek) Olajak kategóriájába. Ott találod a Tűzállóság Olaját, amely páncélra kenve véd a perzselő lángok ellen, fegyverre kenve pedig tűzsebzést okoz. A használata ugyanúgy a fenti szabályokat követi: tiszta, száraz felületre, vékony rétegben vidd fel, és hagyd egy éjszakán át pihenni.\n\n## Zárszó\n\nA vért ápolása nem teher, hanem rituálé. Az a negyedóra, amit az olajozással töltesz, nyugalmat ad a hadjárat előtt, és egyben megerősít abban, hogy mindent megtettél. Ha pedig a vérted csillog a reggeli fényben, még a sárkány is tiszteletteljesen hátrál.",
+      "boritokep_url": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1000&q=80",
+      "szerzo_id": 1,
+      "szerzo_nev": "Zalán Főfőző (Admin)",
+      "statusz": "kozzetett",
+      "letrehozva": "2026-11-10T15:30:00.000Z",
+      "modositva": "2026-11-10T15:30:00.000Z",
+      "kozzetetel_ideje": "2026-11-10T15:30:00.000Z"
+    },
+    {
+      "id": 3,
+      "cim": "A kalandozó italtáskája: mit pakolj, és mikor melyiket idd",
+      "slug": "a-kalandozo-italtaskaja-mit-pakolj-es-mikor-melyiket-idd",
+      "kivonat": "Gyógyital, manafőzet, gyorsasági ital: egy jó italtáska összeállítása több, mint öt üveg bedobása. Íme a tapasztalt kalandozók csomagolási szabályai.",
+      "tartalom": "Minden kalandozó ismeri azt a pillanatot, amikor a harc kellős közepén kinyúl az italtáskájáért, és kiderül, hogy a gyógyital helyett három üveg ködös hegyi vizet fogott meg. Ez nemcsak kellemetlen, hanem nagyon is veszélyes. Egy jól összeállított italtáska életet menthet, egy rosszul csomagolt pedig a legrosszabbkor hagy cserben. Itt jön az útmutató, amellyel soha többé nem fogod összetéveszteni az üvegeidet.\n\n> *\"A hős nem attól hős, hogy sosem esik el, hanem attól, hogy mindig van nála gyógyital.\"*\n> — egy fogadósok körében közkedvelt mondás\n\n## Az italtáska alapszabályai\n\nMielőtt belemerülnénk a konkrét üvegekbe, nézzük meg, milyen **három alapszabályt** követ minden tapasztalt kalandozó:\n\n1. **Mindennek megvan a helye.** A gyógyital mindig a jobb oldalon, a manaital a bal oldalon van. Így a sötétben, a lángok fényében is megtalálod a megfelelőt.\n2. **Jelöld meg az üvegeket.** Egy színes szalag vagy bevésett jel segít, ha a címke elázik vagy lekopik.\n3. **Soha ne vigyél többet, mint amit használni tudsz.** Egy túlterhelt táska lelassít, a törött üvegek pedig összekeverednek.\n\n## Az alapfelszerelés\n\nA következő üvegek nélkül ne indulj el semmilyen útra:\n\n- **Kisebb Gyógyító Főzet (2-3 db):** a kisebb sebek gyors ellátására, harc közben is bevethető\n- **Nagyobb Életerő Nektár (1 db):** vészhelyzetekre, amikor már tényleg minden elveszni látszik\n- **Mana Elixír (2 db):** a varázslóknak kötelező, a többieknek is hasznos tartalék\n- **Gyorsaság Itala (1 db):** meneküléshez és üldözéshez, mert rövid időre megduplázza a futási sebességet\n- **Éjjellátó Elixír (1 db):** sötét barlangokhoz és kriptákhoz, hogy a koromsötétben se tapogatózz\n\n## Melyiket mikor idd?\n\nEz a legfontosabb kérdés, és itt szoktak a kezdők hibázni. Az alábbi táblázat segít eligazodni a leggyakoribb helyzetekben:\n\n| Helyzet | Melyik üveget vedd elő? | Miért? |\n|---------|--------------------------|--------|\n| Harc közben, kisebb sebek | Kisebb Gyógyító Főzet | Gyors, és nem veszel el sok időt |\n| Súlyos sérülés | Nagyobb Életerő Nektár | Teljesen regenerálja a sebesüléseket |\n| A varázsláshoz fogytán a mana | Mana Elixír | Gyorsan visszatölt |\n| Menekülés, üldözés | Gyorsaság Itala | Rövid időre megduplázza a futási sebességet |\n| Sötét barlang | Éjjellátó Elixír | Látni fogsz a koromsötétben |\n\n## Gyakori kombinációk\n\nNéha egy üveg nem elég, és érdemes tudni, melyik párosítás működik jól együtt.\n\n### A varázsló párosa\n\nA varázslók általában manafőzetből viszik a legtöbbet. Érdemes mellé egy **Kisebb Gyógyító Főzetet** is vinni, mert ők a csatában gyakran védtelenek. Egy jól időzített manafőzet után a varázsló újra tud tüzet szórni, a gyógyital pedig megóvja, ha elkapja egy ellenséges kard.\n\n### A lovag párosa\n\nA lovagoknak elsősorban **Nagyobb Életerő Nektár** és **Sárkányvér Nektár** kell. A nehéz vért miatt hamar elfáradnak, ezért a tíz percre 50%-kal növelt fizikai erő gyakran többet ér, mint egy kard.\n\n### A tolvaj párosa\n\nA tolvajok italtáskájában az **Éjjellátó Elixír** és a **Gyorsaság Itala** a nélkülözhetetlen. A sötétben végzett munka megköveteli a jó látást, a menekülés pedig a gyors lábakat.\n\n## Tárolási tippek\n\nAz italok érzékenyek a hőre és a fényre, ezért érdemes néhány egyszerű szabályt betartani:\n\n- Az üvegeket tartsd **puha bőrzsebben**, hogy ne koccanjanak össze.\n- Kerüld a közvetlen napfényt, és ne hagyd az italokat a tábortűz mellett.\n- Fagyos helyen tartsd az italokat a ruhád alatt, hogy ne fagyjanak be.\n- Minden hadjárat előtt **ellenőrizd a dugókat**. A szivárgó üveg nemcsak elveszett ital, hanem a táska többi tartalmát is tönkreteheti.\n\n## Mit ne csinálj soha?\n\nNéhány dolog, ami minden kalandozóval előfordult, de te megúszhatod:\n\n1. **Ne idd meg ismeretlen üveg tartalmát.** Ha nem te készítetted, és nem a bizalmas alkimistád adta, hagyd békén.\n2. **Ne keverd az italokat az üvegben.** A gyógyital és a manafőzet külön-külön remek, együtt pedig meglepően rossz ízű és kiszámíthatatlan hatású.\n3. **Ne spórolj a minőségen.** Egy olcsó, hígított gyógyital pont akkor mondja fel a szolgálatot, amikor a legnagyobb szükséged van rá.\n\n## Hol töltsd fel az italtáskád?\n\nA tapasztalt kalandozók mindig a megbízható műhelyekből vásárolnak. A cikkben említett italok közül nálunk megtalálod a Kisebb Gyógyító Főzetet, a Nagyobb Életerő Nektárt, a Mana Elixírt, a Gyorsaság Italát és az Éjjellátó Elixírt is. Nézz szét a [termékeink között](/termekek), és állítsd össze a saját csomagodat.\n\n## Végszó\n\nAz italtáska nem egy egyszerű tároló, hanem a legjobb biztosításod. Ha jól csomagolsz, minden helyzetre felkészülsz, és a legnagyobb bajban sem esel pánikba. A szabály egyszerű: **ismerd az üvegeidet, tartsd rendben őket, és mindig legyen nálad egy tartalék.** A többit majd megoldja a bátorságod és egy jó adag szerencse.",
+      "boritokep_url": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1000&q=80",
+      "szerzo_id": 1,
+      "szerzo_nev": "Zalán Főfőző (Admin)",
+      "statusz": "kozzetett",
+      "letrehozva": "2026-11-04T09:15:00.000Z",
+      "modositva": "2026-11-04T09:15:00.000Z",
+      "kozzetetel_ideje": "2026-11-04T09:15:00.000Z"
+    }
+  ]
 }

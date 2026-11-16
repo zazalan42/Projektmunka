@@ -5,75 +5,91 @@ import { AuthContext } from './AuthContext';
 export const CartContext = createContext();
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([]);
-
-  // Egyedi főzetek (kevergető): nincs hozzájuk termék a szerveren, ezért külön, csak a böngészőben tároljuk őket
-  const [customItems, setCustomItems] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('potion_custom_cart')) || []; } catch (e) { return []; }
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('potion_guest_cart')) || [];
+    } catch (_) {
+      return [];
+    }
   });
+
+  // Egyedi főzetek (kevergető): külön tároljuk őket a böngészőben
+  const [customItems, setCustomItems] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('potion_custom_cart')) || [];
+    } catch (_) {
+      return [];
+    }
+  });
+
+  const { token } = useContext(AuthContext);
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+
   useEffect(() => {
     localStorage.setItem('potion_custom_cart', JSON.stringify(customItems));
   }, [customItems]);
+
+  useEffect(() => {
+    localStorage.setItem('potion_guest_cart', JSON.stringify(cartItems));
+  }, [cartItems]);
+
   const isCustomId = (id) => typeof id === 'string' && id.startsWith('custom-');
-  const { user, token } = useContext(AuthContext);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
-  // Ha a felhasználó bejelentkezik, betöltjük a kosarát a szerverről
+  // Ha a felhasználó bejelentkezik, összefésüljük vagy betöltjük a szerveres kosarat
   useEffect(() => {
     if (token) {
       fetch(`${API_BASE_URL}/cart`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
-        .then(res => res.ok ? res.json() : [])
-        .then(items => setCartItems(items))
-        .catch(err => console.error('Kosár lekérési hiba:', err));
-    } else {
-      // Vendég felhasználó: lokális localStorage kosár
-      const local = localStorage.getItem('potion_guest_cart');
-      if (local) {
-        try { setCartItems(JSON.parse(local)); } catch (e) {}
-      }
+        .then(res => (res.ok ? res.json() : null))
+        .then(items => {
+          if (Array.isArray(items) && items.length > 0) {
+            setCartItems(items);
+          }
+        })
+        .catch(() => {});
     }
   }, [token]);
 
-  // Mentés vendég kosárba
-  useEffect(() => {
-    if (!token) {
-      localStorage.setItem('potion_guest_cart', JSON.stringify(cartItems));
-    }
-  }, [cartItems, token]);
+  const updateLocalCartAdd = (product, quantity) => {
+    setCartItems(prev => {
+      const targetId = product.termek_id || product.id;
+      const exist = prev.find(i => Number(i.termek_id || i.id) === Number(targetId));
+      if (exist) {
+        return prev.map(i =>
+          Number(i.termek_id || i.id) === Number(targetId)
+            ? { ...i, mennyiseg: i.mennyiseg + quantity }
+            : i
+        );
+      }
+      return [...prev, { ...product, id: targetId, termek_id: targetId, mennyiseg: quantity }];
+    });
+  };
 
   const addToCart = async (product, quantity = 1) => {
+    // Azonnali lokális frissítés a gyors visszajelzésért
+    updateLocalCartAdd(product, quantity);
+
     if (token) {
       try {
         await fetch(`${API_BASE_URL}/cart`, {
           method: 'POST',
-          headers: { 
+          headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}` 
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({ termekId: product.id, mennyiseg: quantity })
         });
-        // Újratöltjük a kosarat
         const res = await fetch(`${API_BASE_URL}/cart`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        const updated = await res.json();
-        setCartItems(updated);
-      } catch (err) {
-        console.error('Hiba kosárba tételkor:', err);
-      }
-    } else {
-      // Lokális kosár frissítés
-      setCartItems(prev => {
-        const exist = prev.find(i => i.id === product.id);
-        if (exist) {
-          return prev.map(i => i.id === product.id ? { ...i, mennyiseg: i.mennyiseg + quantity } : i);
-        } else {
-          return [...prev, { ...product, termek_id: product.id, mennyiseg: quantity }];
+        if (res.ok) {
+          const updated = await res.json();
+          if (Array.isArray(updated) && updated.length > 0) {
+            setCartItems(updated);
+          }
         }
-      });
+      } catch (_) {}
     }
   };
 
@@ -83,9 +99,11 @@ export function CartProvider({ children }) {
 
   const updateQuantity = async (cartItemId, newQuantity) => {
     if (isCustomId(cartItemId)) {
-      setCustomItems(prev => newQuantity <= 0
-        ? prev.filter(i => i.id !== cartItemId)
-        : prev.map(i => i.id === cartItemId ? { ...i, mennyiseg: newQuantity } : i));
+      setCustomItems(prev =>
+        newQuantity <= 0
+          ? prev.filter(i => i.id !== cartItemId)
+          : prev.map(i => (i.id === cartItemId ? { ...i, mennyiseg: newQuantity } : i))
+      );
       return;
     }
 
@@ -93,18 +111,19 @@ export function CartProvider({ children }) {
       return removeFromCart(cartItemId);
     }
 
+    setCartItems(prev => prev.map(i => (i.id === cartItemId ? { ...i, mennyiseg: newQuantity } : i)));
+
     if (token) {
-      await fetch(`${API_BASE_URL}/cart/${cartItemId}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ mennyiseg: newQuantity })
-      });
-      setCartItems(prev => prev.map(i => i.id === cartItemId ? { ...i, mennyiseg: newQuantity } : i));
-    } else {
-      setCartItems(prev => prev.map(i => i.id === cartItemId ? { ...i, mennyiseg: newQuantity } : i));
+      try {
+        await fetch(`${API_BASE_URL}/cart/${cartItemId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ mennyiseg: newQuantity })
+        });
+      } catch (_) {}
     }
   };
 
@@ -114,40 +133,48 @@ export function CartProvider({ children }) {
       return;
     }
 
+    setCartItems(prev => prev.filter(i => i.id !== cartItemId));
+
     if (token) {
-      await fetch(`${API_BASE_URL}/cart/${cartItemId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      setCartItems(prev => prev.filter(i => i.id !== cartItemId));
-    } else {
-      setCartItems(prev => prev.filter(i => i.id !== cartItemId));
+      try {
+        await fetch(`${API_BASE_URL}/cart/${cartItemId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+      } catch (_) {}
     }
   };
 
-  const clearCart = () => {
+  const clearCart = async () => {
     setCartItems([]);
     setCustomItems([]);
-    if (!token) {
-      localStorage.removeItem('potion_guest_cart');
+    localStorage.removeItem('potion_guest_cart');
+    localStorage.removeItem('potion_custom_cart');
+    if (token) {
+      try {
+        await fetch(`${API_BASE_URL}/cart`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+      } catch (_) {}
     }
   };
 
-  // Összes darabszám a fejléc számláló jelvényhez
-  // A kosár tartalma: a szerveres/vendég tételek és az egyedi főzetek együtt
   const allItems = [...cartItems, ...customItems];
   const totalItemCount = allItems.reduce((acc, item) => acc + item.mennyiseg, 0);
 
   return (
-    <CartContext.Provider value={{
-      cartItems: allItems,
-      addCustomPotion,
-      addToCart,
-      updateQuantity,
-      removeFromCart,
-      clearCart,
-      totalItemCount
-    }}>
+    <CartContext.Provider
+      value={{
+        cartItems: allItems,
+        addToCart,
+        addCustomPotion,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+        totalItemCount
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
