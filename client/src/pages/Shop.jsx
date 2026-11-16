@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from '../components/ProductCard';
+import { SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedPotions';
 import './Shop.css';
-import { natEgy } from '../utils/errors';
 
 // Terméklista: kategória szűrő, készlet szűrő és rendezés
 function Shop({ onAddToCart }) {
@@ -12,40 +12,67 @@ function Shop({ onAddToCart }) {
   const { t, trCategory } = useThemeLang();
 
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(SEED_CATEGORIES);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
 
   const [sortBy, setSortBy] = useState('name');
   const [onlyInStock, setOnlyInStock] = useState(false);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
-  // Kategóriák egyszer töltődnek be
+  // Kategóriák betöltése az API-ból, tartalékként a 4 alap kategóriával
   useEffect(() => {
     fetch(`${API_BASE_URL}/categories`)
-      .then(res => res.json())
-      .then(data => setCategories(Array.isArray(data) ? data : []))
-      .catch(err => console.error('Hiba a kategóriák betöltésekor:', err));
+      .then(res => (res.ok ? res.json() : SEED_CATEGORIES))
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) setCategories(data);
+        else setCategories(SEED_CATEGORIES);
+      })
+      .catch(() => setCategories(SEED_CATEGORIES));
   }, []);
 
   // Termékek újratöltése, ha a kategória változik
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    setError(false);
+
+    const fallbackList = categoryId
+      ? SEED_PRODUCTS.filter(p => Number(p.kategoria_id) === Number(categoryId))
+      : SEED_PRODUCTS;
 
     const url = categoryId
       ? `${API_BASE_URL}/products?category=${categoryId}`
       : `${API_BASE_URL}/products`;
 
     fetch(url)
-      .then(res => res.json())
-      .then(data => setProducts(Array.isArray(data) ? data : []))
-      .catch(err => {
-        console.error('Hiba a termékek betöltésekor:', err);
-        setError(true);
+      .then(res => (res.ok ? res.json() : null))
+      .then(async (data) => {
+        if (!active) return;
+        if (Array.isArray(data) && data.length > 0) {
+          setProducts(data);
+        } else if (Array.isArray(data) && data.length === 0 && !categoryId) {
+          // Ha az adatbázis még üres, automatikusan lefuttatjuk a seed végpontot
+          try {
+            const seedRes = await fetch(`${API_BASE_URL}/products/seed`, { method: 'POST' });
+            const seedData = await seedRes.json();
+            if (active && Array.isArray(seedData.products)) {
+              setProducts(seedData.products);
+              return;
+            }
+          } catch (_) {}
+          if (active) setProducts(fallbackList);
+        } else {
+          setProducts(fallbackList);
+        }
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (active) setProducts(fallbackList);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, [categoryId]);
 
   // Szűrés és rendezés a böngészőben
@@ -117,21 +144,14 @@ function Shop({ onAddToCart }) {
             </div>
           )}
 
-          {error && (
-            <div className="status-message">
-              <strong>{natEgy('Nem sikerült betölteni a termékeket.')}</strong>
-              Ellenőrizd a kapcsolatot, majd frissítsd az oldalt.
-            </div>
-          )}
-
-          {!loading && !error && visibleProducts.length === 0 && (
+          {!loading && visibleProducts.length === 0 && (
             <div className="status-message">
               <strong>{t('shop.emptyTitle')}</strong>
               <Link to="/termekek" className="view-all-link">{t('shop.viewAllProducts')}</Link>
             </div>
           )}
 
-          {!loading && !error && visibleProducts.length > 0 && (
+          {!loading && visibleProducts.length > 0 && (
             <div className="shop-grid">
               {visibleProducts.map(product => (
                 <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />

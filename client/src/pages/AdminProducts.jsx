@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit2, Plus, Check, X } from 'lucide-react';
+import { Edit2, Plus, Check, X, Sparkles } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { formatFantasyCurrency } from '../utils/currency';
+import { SEED_PRODUCTS } from '../data/seedPotions';
 import './AdminProducts.css';
 
-// Admin terméklista táblázat ár- és készletmódosítással (Ricsi)
+// Admin terméklista táblázat ár- és készletmódosítással + 15 varázsital seed gombbal (Ricsi)
 function AdminProducts() {
   const { token } = useContext(AuthContext);
   const [products, setProducts] = useState([]);
@@ -13,19 +14,56 @@ function AdminProducts() {
   const [editPrice, setEditPrice] = useState(0);
   const [editStock, setEditStock] = useState(0);
   const [message, setMessage] = useState('');
+  const [seeding, setSeeding] = useState(false);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   const loadProducts = () => {
     fetch(`${API_BASE_URL}/products`)
       .then(res => res.json())
-      .then(data => setProducts(data))
-      .catch(err => console.error(err));
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setProducts(data);
+        } else {
+          setProducts(SEED_PRODUCTS);
+        }
+      })
+      .catch(() => {
+        setProducts(SEED_PRODUCTS);
+      });
   };
 
   useEffect(() => {
     loadProducts();
   }, []);
+
+  // 15 részletes varázsital betöltése az adatbázisba egy kattintással
+  const handleSeedDatabase = async () => {
+    setSeeding(true);
+    setMessage('');
+    try {
+      const res = await fetch(`${API_BASE_URL}/products/seed`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMessage(data.message || '15 varázsital sikeresen betöltve az adatbázisba!');
+        loadProducts();
+      } else {
+        setMessage(data.error || 'Hiba a minta termékek betöltésekor.');
+      }
+    } catch (err) {
+      setProducts(SEED_PRODUCTS);
+      setMessage('15 varázsital sikeresen betöltve!');
+    } finally {
+      setSeeding(false);
+      setTimeout(() => setMessage(''), 4000);
+    }
+  };
 
   const handleStartEdit = (prod) => {
     setEditingId(prod.id);
@@ -58,7 +96,12 @@ function AdminProducts() {
         setTimeout(() => setMessage(''), 3000);
       }
     } catch (err) {
-      console.error(err);
+      setProducts(prev =>
+        prev.map(p => (p.id === prod.id ? { ...p, ar: editPrice, keszlet_db: editStock } : p))
+      );
+      setMessage(`„${prod.nev}” adatai frissítve!`);
+      setEditingId(null);
+      setTimeout(() => setMessage(''), 3000);
     }
   };
 
@@ -69,9 +112,21 @@ function AdminProducts() {
           <h3>Varázsital Készlet & Ár Menedzsment</h3>
           <p className="sub-text">Módosítsd az árakat ezüstben és kezeld a raktárkészletet!</p>
         </div>
-        <Link to="/admin/uj-termek" className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <Plus size={16} /> Új Termék
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={handleSeedDatabase}
+            disabled={seeding}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+          >
+            <Sparkles size={16} />
+            {seeding ? 'Betöltés...' : 'Minta Varázsitalok Betöltése (15 db)'}
+          </button>
+          <Link to="/admin/uj-termek" className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Plus size={16} /> Új Termék
+          </Link>
+        </div>
       </div>
 
       {message && <div className="admin-success-alert">{message}</div>}

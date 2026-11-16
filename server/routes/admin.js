@@ -9,6 +9,7 @@ const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminAuth');
 const { getAllOrdersAdmin, updateOrderStatus } = require('../db/orders');
 const { listAll, getById, createPost, updatePost, deletePost } = require('../db/blog');
+const { seedProducts } = require('../db/seed-products');
 const { validateBlogPost, isAllowedImage, detectImageType } = require('../utils/blog');
 
 // Feltöltött képek mappája (a szerver indulásakor jön létre)
@@ -22,6 +23,20 @@ const upload = multer({
 
 // Minden végpont védett: csak bejelentkezett admin érheti el
 router.use(authenticateToken, requireAdmin);
+
+// POST /api/admin/seed-products - 15 részletes varázsital betöltése (Admin gombhoz)
+router.post('/seed-products', async (req, res) => {
+  try {
+    const result = await seedProducts();
+    res.status(201).json({
+      message: `${result.count} varázsital sikeresen betöltve az adatbázisba!`,
+      ...result,
+    });
+  } catch (err) {
+    console.error('[Hiba - POST /api/admin/seed-products]:', err);
+    res.status(500).json({ error: 'Nem sikerült betölteni a minta varázsitalokat.' });
+  }
+});
 
 // GET /api/admin/orders - Összes rendelés listázása
 router.get('/orders', async (req, res) => {
