@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useContext, lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import { CartProvider, CartContext } from './context/CartContext';
-import { ThemeLangProvider } from './context/ThemeLangContext';
+import { ThemeLangProvider, useThemeLang } from './context/ThemeLangContext';
 
 import Layout from './components/Layout';
 import Navbar from './components/Navbar';
@@ -25,11 +25,24 @@ import Contact from './pages/Contact';
 import PotionBuilder from './pages/PotionBuilder';
 
 import AdminLayout from './components/AdminLayout';
-import AdminProducts from './pages/AdminProducts';
-import AdminAddProduct from './pages/AdminAddProduct';
-import AdminOrders from './pages/AdminOrders';
-import AdminBlogList from './pages/AdminBlogList';
-import AdminBlogEditor from './pages/AdminBlogEditor';
+
+// Az admin oldalakat csak megnyitáskor töltjük be, így a vásárlók kisebb csomagot kapnak
+const AdminProducts = lazy(() => import('./pages/AdminProducts'));
+const AdminAddProduct = lazy(() => import('./pages/AdminAddProduct'));
+const AdminOrders = lazy(() => import('./pages/AdminOrders'));
+const AdminBlogList = lazy(() => import('./pages/AdminBlogList'));
+const AdminBlogEditor = lazy(() => import('./pages/AdminBlogEditor'));
+
+// Ismeretlen útvonal: rövid üzenet és link a főoldalra
+function NotFound() {
+  const { t } = useThemeLang();
+  return (
+    <div className="status-message">
+      <strong>{t('notFound.title')}</strong>
+      <Link to="/" className="view-all-link">{t('notFound.back')}</Link>
+    </div>
+  );
+}
 
 function MainShop() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -90,6 +103,7 @@ function MainShop() {
             }
             footer={<Footer />}
           >
+            <Suspense fallback={<div className="skeleton detail-skeleton" />}>
             <Routes>
               <Route path="/" element={<Home onAddToCart={addToCart} />} />
               <Route path="/termekek" element={<Shop onAddToCart={addToCart} />} />
@@ -113,7 +127,15 @@ function MainShop() {
               <Route path="/admin/blog" element={<AdminLayout><AdminBlogList /></AdminLayout>} />
               <Route path="/admin/blog/uj" element={<AdminLayout><AdminBlogEditor key="uj" /></AdminLayout>} />
               <Route path="/admin/blog/:id/szerkesztes" element={<AdminLayout><AdminBlogEditor key="szerkesztes" /></AdminLayout>} />
+
+              {/* A régi belépő címek: a fenti effect megnyitja a modált és átirányít */}
+              {['/bejelentkezes', '/login', '/regisztracio', '/register'].map((p) => (
+                <Route key={p} path={p} element={null} />
+              ))}
+
+              <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </Layout>
 
           {/* Slide Drawerek és Modálok */}
@@ -153,7 +175,7 @@ function App() {
     <ThemeLangProvider>
       <AuthProvider>
         <CartProvider>
-          <BrowserRouter>
+          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <MainShop />
           </BrowserRouter>
         </CartProvider>

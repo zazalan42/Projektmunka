@@ -25,12 +25,14 @@
 .summary-item-line {
   display: flex;
   justify-content: space-between;
+  gap: 0.75rem;
   font-size: 0.95rem;
   color: var(--text-silver);
 }
 
 .summary-line-price {
   font-weight: 600;
+  white-space: nowrap;
   color: var(--text-gold);
 }
 

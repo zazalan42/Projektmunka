@@ -287,7 +287,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
           )}
 
           {/* Segmented Control (Belépés / Regisztráció váltó) */}
-          <div className="auth-segmented" role="tablist" aria-label="Authentication mode">
+          <div className="auth-segmented" role="tablist" aria-label={t('auth.modeAria')}>
             <div
               className="auth-segment-indicator"
               style={{ transform: mode === 'register' ? 'translateX(100%)' : 'translateX(0%)' }}
@@ -314,7 +314,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
 
           {/* Címsor és rövid leírás */}
           <header className="auth-card-header">
-            <h2 className="auth-title font-bold text-3xl tracking-tight">
+            <h2 id={isModal ? 'auth-modal-title' : undefined} className="auth-title font-bold text-3xl tracking-tight">
               {mode === 'login' ? t('auth.titleLogin') : t('auth.titleRegister')}
             </h2>
             <p className="auth-subtitle">
@@ -398,7 +398,8 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
                   type="button"
                   className="auth-eye-btn"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                  aria-pressed={showPassword}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -465,7 +466,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
                 <Sparkles size={13} /> {t('auth.demoFill')}
               </button>
 
-              <div className="auth-mood-pills" aria-label="Cat state preview">
+              <div className="auth-mood-pills" role="group" aria-label={t('auth.moodAria')}>
                 <button
                   type="button"
                   className={`auth-mood-btn ${catState === 'idle' ? 'is-active' : ''}`}

@@ -224,3 +224,42 @@
     display: none;
   }
 }
+
+/* Keskeny telefonokon (pl. 375px) a jobb oldali ikonok kilógtak a képernyőről:
+   kisebb ikongombok és rések, a logó szövege helyett csak az üveg látszik */
+@media (max-width: 480px) {
+  .potion-navbar {
+    gap: 0.25rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .navbar-left {
+    gap: 0.25rem;
+  }
+
+  .navbar-right {
+    gap: 0.1rem;
+  }
+
+  .nav-icon-btn,
+  .nav-search {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav-lang-switch {
+    height: 34px;
+    padding: 2px;
+  }
+
+  .lang-pill {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 0.4rem;
+  }
+
+  .brand-text {
+    display: none;
+  }
+}

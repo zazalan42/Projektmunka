@@ -1,13 +1,15 @@
 import React, { useContext } from 'react';
-import { Navigate, Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Package, ShoppingBag, PlusCircle, ShieldAlert, Home, FileText, PenSquare } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { useThemeLang } from '../context/ThemeLangContext';
 import './AdminLayout.css';
 
 // Védett Admin Elrendezés és Navigáció (Hanna)
 function AdminLayout({ children }) {
   const { user, loading, isAdmin } = useContext(AuthContext);
   const location = useLocation();
+  const { t } = useThemeLang();
 
   // Blog menü: az "Új bejegyzés" csak az /admin/blog/uj címen aktív,
   // a "Blogbejegyzések" a listán és a szerkesztésen (/admin/blog/:id/szerkesztes)
@@ -15,18 +17,19 @@ function AdminLayout({ children }) {
   const blogListaAktiv = location.pathname.includes('/admin/blog') && !blogUjAktiv;
 
   if (loading) {
-    return <div className="admin-loading">Adminisztrációs jogosultságok vizsgálata...</div>;
+    return <div className="admin-loading">{t('admin.checking')}</div>;
   }
 
-  // Csak admin jogosultsággal engedjük be
+  // Csak admin jogosultsággal engedjük be.
+  // Ez csak a felületet rejti el: a valódi védelmet a szerver adja (minden admin végpont admin tokent kér).
   if (!user || !isAdmin) {
     return (
       <div className="admin-forbidden-card">
-        <ShieldAlert size={48} className="forbidden-icon" />
-        <h2>Hozzáférés Megtagadva!</h2>
-        <p>Csak az Alkimista Mesterek (Adminisztrátorok) léphetnek be a titkos laboratóriumba.</p>
+        <ShieldAlert size={48} className="forbidden-icon" aria-hidden="true" />
+        <h2>{t('admin.forbiddenTitle')}</h2>
+        <p>{t('admin.forbiddenText')}</p>
         <Link to="/" className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-          Vissza a Vásárlói Térbe
+          {t('admin.backToShop')}
         </Link>
       </div>
     );
@@ -41,54 +44,54 @@ function AdminLayout({ children }) {
           <span className="admin-user-name">{user.nev}</span>
         </div>
 
-        <nav className="admin-nav-menu">
+        <nav className="admin-nav-menu" aria-label={t('admin.menuAria')}>
           <Link 
             to="/admin/termekek" 
-            className={`admin-nav-link ${location.pathname.includes('termekek') ? 'active' : ''}`}
+            className={`admin-nav-link ${location.pathname === '/admin/termekek' ? 'active' : ''}`}
           >
-            <Package size={18} /> Varázsitalok Kezelése
+            <Package size={18} /> {t('admin.navProducts')}
           </Link>
 
           <Link 
             to="/admin/uj-termek" 
             className={`admin-nav-link ${location.pathname.includes('uj-termek') ? 'active' : ''}`}
           >
-            <PlusCircle size={18} /> Új Főzet Hozzáadása
+            <PlusCircle size={18} /> {t('admin.navAddProduct')}
           </Link>
 
           <Link 
             to="/admin/rendelesek" 
             className={`admin-nav-link ${location.pathname.includes('rendelesek') ? 'active' : ''}`}
           >
-            <ShoppingBag size={18} /> Beérkezett Rendelések
+            <ShoppingBag size={18} /> {t('admin.navOrders')}
           </Link>
 
           <Link 
             to="/admin/blog" 
             className={`admin-nav-link ${blogListaAktiv ? 'active' : ''}`}
           >
-            <FileText size={18} /> Blogbejegyzések
+            <FileText size={18} /> {t('admin.navBlog')}
           </Link>
 
           <Link 
             to="/admin/blog/uj" 
             className={`admin-nav-link ${blogUjAktiv ? 'active' : ''}`}
           >
-            <PenSquare size={18} /> Új bejegyzés
+            <PenSquare size={18} /> {t('admin.navNewPost')}
           </Link>
 
           <div className="admin-divider"></div>
 
           <Link to="/" className="admin-nav-link back-link">
-            <Home size={18} /> Vissza a Webshopba
+            <Home size={18} /> {t('admin.navBack')}
           </Link>
         </nav>
       </aside>
 
       {/* Admin Tartalom */}
-      <main className="admin-content-area">
+      <section className="admin-content-area">
         {children}
-      </main>
+      </section>
     </div>
   );
 }

@@ -79,9 +79,21 @@
   border-radius: 8px;
 }
 
+html.dark .checkout-error-banner {
+  color: #fecaca;
+}
+
 /* Fizetési mód választó */
-.payment-method-box h4 {
+.payment-method-box legend {
+  float: left;
+  width: 100%;
   margin-bottom: 0.7rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.payment-method-box legend + * {
+  clear: both;
 }
 
 .payment-option {

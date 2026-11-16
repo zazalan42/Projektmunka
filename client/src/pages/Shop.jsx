@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from '../components/ProductCard';
-import { SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedPotions';
 import './Shop.css';
 
 // Terméklista: kategória szűrő, készlet szűrő és rendezés
@@ -12,61 +11,46 @@ function Shop({ onAddToCart }) {
   const { t, trCategory } = useThemeLang();
 
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState(SEED_CATEGORIES);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const [sortBy, setSortBy] = useState('name');
   const [onlyInStock, setOnlyInStock] = useState(false);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
-  // Kategóriák betöltése az API-ból, tartalékként a 4 alap kategóriával
+  // Kategóriák betöltése az API-ból
   useEffect(() => {
     fetch(`${API_BASE_URL}/categories`)
-      .then(res => (res.ok ? res.json() : SEED_CATEGORIES))
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) setCategories(data);
-        else setCategories(SEED_CATEGORIES);
-      })
-      .catch(() => setCategories(SEED_CATEGORIES));
+      .then(res => (res.ok ? res.json() : []))
+      .then(data => setCategories(Array.isArray(data) ? data : []))
+      .catch(() => setCategories([]));
   }, []);
 
   // Termékek újratöltése, ha a kategória változik
   useEffect(() => {
     let active = true;
     setLoading(true);
-
-    const fallbackList = categoryId
-      ? SEED_PRODUCTS.filter(p => Number(p.kategoria_id) === Number(categoryId))
-      : SEED_PRODUCTS;
+    setError(false);
 
     const url = categoryId
-      ? `${API_BASE_URL}/products?category=${categoryId}`
+      ? `${API_BASE_URL}/products?category=${encodeURIComponent(categoryId)}`
       : `${API_BASE_URL}/products`;
 
     fetch(url)
-      .then(res => (res.ok ? res.json() : null))
-      .then(async (data) => {
-        if (!active) return;
-        if (Array.isArray(data) && data.length > 0) {
-          setProducts(data);
-        } else if (Array.isArray(data) && data.length === 0 && !categoryId) {
-          // Ha az adatbázis még üres, automatikusan lefuttatjuk a seed végpontot
-          try {
-            const seedRes = await fetch(`${API_BASE_URL}/products/seed`, { method: 'POST' });
-            const seedData = await seedRes.json();
-            if (active && Array.isArray(seedData.products)) {
-              setProducts(seedData.products);
-              return;
-            }
-          } catch (_) {}
-          if (active) setProducts(fallbackList);
-        } else {
-          setProducts(fallbackList);
-        }
+      .then(res => {
+        if (!res.ok) throw new Error('hibas-valasz');
+        return res.json();
+      })
+      .then(data => {
+        if (active) setProducts(Array.isArray(data) ? data : []);
       })
       .catch(() => {
-        if (active) setProducts(fallbackList);
+        if (active) {
+          setProducts([]);
+          setError(true);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -144,7 +128,13 @@ function Shop({ onAddToCart }) {
             </div>
           )}
 
-          {!loading && visibleProducts.length === 0 && (
+          {!loading && error && (
+            <div className="status-message" role="alert">
+              <strong>{t('shop.loadError')}</strong>
+            </div>
+          )}
+
+          {!loading && !error && visibleProducts.length === 0 && (
             <div className="status-message">
               <strong>{t('shop.emptyTitle')}</strong>
               <Link to="/termekek" className="view-all-link">{t('shop.viewAllProducts')}</Link>

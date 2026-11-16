@@ -20,7 +20,7 @@ function Navbar({ onOpenMenu, onOpenSearch, onOpenCart, onProfileClick, cartCoun
   };
 
   return (
-    <nav className="potion-navbar" aria-label="Főmenü">
+    <nav className="potion-navbar" aria-label={t('nav.mainMenu')}>
       <div className="navbar-left">
         {/* Hamburger menü: csak mobilon látszik */}
         <button
@@ -32,7 +32,7 @@ function Navbar({ onOpenMenu, onOpenSearch, onOpenCart, onProfileClick, cartCoun
           <Menu size={21} />
         </button>
 
-        <Link to="/" className="navbar-brand">
+        <Link to="/" className="navbar-brand" aria-label="Potion Point">
           <PotionBottle categoryName="Varázsitalok" size={22} />
           <span className="brand-text">Potion Point</span>
         </Link>
@@ -101,6 +101,7 @@ function Navbar({ onOpenMenu, onOpenSearch, onOpenCart, onProfileClick, cartCoun
           className={`nav-icon-btn profile-trigger-btn ${user ? 'is-logged-in' : ''}`}
           onClick={onProfileClick}
           aria-label={t('nav.profileAria')}
+          aria-haspopup="dialog"
           title={user ? user.nev : t('auth.tabLogin')}
         >
           <User size={21} />

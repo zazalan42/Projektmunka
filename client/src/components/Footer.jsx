@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { useThemeLang } from '../context/ThemeLangContext';
+import { AuthContext } from '../context/AuthContext';
 import './Footer.css';
 
 // Lábléc: bemutatkozás és hivatkozások
 function Footer() {
   const { t } = useThemeLang();
+  const { isAdmin } = useContext(AuthContext);
 
   return (
     <div className="potion-footer">
@@ -29,7 +31,8 @@ function Footer() {
           <h5 className="footer-subtitle">{t('footer.account')}</h5>
           <ul className="footer-links">
             <li><Link to="/rendelesek">{t('footer.myOrders')}</Link></li>
-            <li><Link to="/admin">{t('footer.admin')}</Link></li>
+            {/* Az admin felület linkje csak adminoknak látszik */}
+            {isAdmin && <li><Link to="/admin">{t('footer.admin')}</Link></li>}
           </ul>
         </div>
 

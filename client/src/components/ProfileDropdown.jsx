@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { X, User, Package, Star, LogOut, ShieldCheck, LogIn, UserPlus } from 'lucide-react';
+import { X, Package, LogOut, ShieldCheck, LogIn, UserPlus } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
 import './ProfileDropdown.css';
@@ -25,15 +25,15 @@ function ProfileDropdown({ isOpen, onClose, onOpenLogin, onOpenRegister }) {
   return (
     <>
       <div className="profile-backdrop" onClick={onClose}></div>
-      <div className="profile-dropdown-card" role="dialog" aria-label="Profil">
-        <button className="profile-close-btn" onClick={onClose} aria-label={t('nav.closeAria')}>
+      <div className="profile-dropdown-card" role="dialog" aria-modal="true" aria-label={t('nav.profileAria')}>
+        <button type="button" className="profile-close-btn" onClick={onClose} aria-label={t('nav.closeAria')} autoFocus>
           <X size={20} />
         </button>
 
         {user ? (
           <>
             <div className="dropdown-user-header">
-              <div className="dropdown-avatar">🧙‍♂️</div>
+              <div className="dropdown-avatar" aria-hidden="true">🧙‍♂️</div>
               <div className="dropdown-user-details">
                 <h4>{t('profile.greeting')}, {user.nev}!</h4>
                 <span className="dropdown-email">{user.email}</span>
@@ -44,15 +44,10 @@ function ProfileDropdown({ isOpen, onClose, onOpenLogin, onOpenRegister }) {
             <div className="dropdown-divider"></div>
 
             <div className="dropdown-links">
-              <Link to="/profil" className="dropdown-link-item" onClick={onClose}>
-                <User size={18} /> {t('profile.data')}
-              </Link>
+              {/* A korábbi "Profil adatok" és "Értékelések" pontok nem létező oldalra mutattak, ezért kikerültek */}
               <Link to="/rendelesek" className="dropdown-link-item" onClick={onClose}>
                 <Package size={18} /> {t('profile.orders')}
               </Link>
-              <a href="#ertekelesek" className="dropdown-link-item" onClick={onClose}>
-                <Star size={18} /> {t('profile.reviews')}
-              </a>
 
               {isAdmin && (
                 <Link to="/admin" className="dropdown-link-item admin-link" onClick={onClose}>
@@ -63,19 +58,21 @@ function ProfileDropdown({ isOpen, onClose, onOpenLogin, onOpenRegister }) {
 
             <div className="dropdown-divider"></div>
 
-            <button className="dropdown-logout-btn" onClick={() => { logout(); onClose(); }}>
+            <button type="button" className="dropdown-logout-btn" onClick={() => { logout(); onClose(); }}>
               <LogOut size={16} /> {t('profile.logout')}
             </button>
           </>
         ) : (
           <div className="dropdown-guest-box">
             <button
+              type="button"
               className="btn-primary guest-action-btn"
               onClick={() => { onClose(); onOpenLogin(); }}
             >
               <LogIn size={18} /> {t('auth.tabLogin')}
             </button>
             <button
+              type="button"
               className="guest-secondary-btn"
               onClick={() => { onClose(); onOpenRegister(); }}
             >

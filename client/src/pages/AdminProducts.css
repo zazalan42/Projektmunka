@@ -6,6 +6,8 @@
 
 .admin-table-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid var(--border-color);
@@ -89,4 +91,19 @@
   color: var(--verdigris-dark);
   padding: 0.7rem 1rem;
   border-radius: 6px;
+}
+
+/* Széles táblázat: kis képernyőn vízszintesen görgethető dobozban */
+.admin-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table-scroll .admin-data-table {
+  min-width: 640px;
+}
+
+.admin-error-inline {
+  color: var(--liquid-red);
+  font-weight: 600;
 }

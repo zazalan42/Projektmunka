@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
+import { formatFantasyCurrency } from '../utils/currency';
 
 export const ThemeLangContext = createContext();
 
@@ -111,9 +112,7 @@ const TRANSLATIONS = {
     // Profile & Cart & Search & Footer
     'profile.greeting': 'Szia',
     'profile.adminBadge': 'Alkimista Mester (Admin)',
-    'profile.data': 'Profil adatok',
     'profile.orders': 'Rendelések',
-    'profile.reviews': 'Értékelések',
     'profile.admin': 'Adminisztráció',
     'profile.logout': 'Kijelentkezés',
     'cart.title': 'Kosár tartalma:',
@@ -130,6 +129,137 @@ const TRANSLATIONS = {
     'footer.project': 'Projekt',
     'footer.projectInfo': 'Egyetemi féléves feladat · Csapat: Zalán, Boti, Hanna, Ricsi',
     'footer.rights': '© 2026 Potion Point. Minden jog fenntartva a varázslók tanácsa által.',
+
+    // Közös
+    'common.natOne': 'Nat 1-et dobtál!',
+    'common.decrease': 'Csökkentés',
+    'common.increase': 'Növelés',
+    'common.remove': 'Törlés',
+    'nav.mainMenu': 'Főmenü',
+    'ticker.aria': 'Hírek és kedvezmények',
+    'shop.loadError': 'Nem sikerült betölteni a termékeket. Próbáld újra később.',
+    'home.featuredError': 'A kiemelt termékek most nem érhetők el.',
+
+    // Termék részletek
+    'detail.back': 'Vissza a termékekhez',
+    'detail.notFound': 'Ez a termék nem található.',
+    'detail.loadError': 'Nem sikerült betölteni a terméket.',
+    'detail.inStock': 'Raktáron: {n} db',
+    'detail.quantity': 'Mennyiség',
+
+    // Kosár és kereső
+    'cart.empty': 'A kosarad jelenleg üres, mint egy kimerült manakristály...',
+    'cart.perUnit': '/ db',
+    'search.dialog': 'Keresés',
+    'search.productsTitle': 'Talált varázsitalok ({n})',
+    'search.blogsTitle': 'Kapcsolódó alkimista cikkek ({n})',
+    'search.error': 'A keresés most nem sikerült. Próbáld újra.',
+
+    // Pénztár
+    'checkout.title': 'Rendelés véglegesítése (Pénztár)',
+    'checkout.shippingTitle': 'Szállítási és címzési adatok',
+    'checkout.name': 'Kalandor neve',
+    'checkout.email': 'E-mail cím (Holló-értesítő)',
+    'checkout.realm': 'Birodalmi tartomány',
+    'checkout.address': 'Kunyhó / Tábor / Vár címe',
+    'checkout.addressPlaceholder': 'pl. Alkímia utca 12., 2. emelet',
+    'checkout.billing': 'Számlázási cím (opcionális)',
+    'checkout.billingPlaceholder': 'Megegyezik a szállítási címmel',
+    'checkout.note': 'Megjegyzés a Holló-postásnak',
+    'checkout.notePlaceholder': 'pl. Dobd be a toronyablakon',
+    'checkout.payment': 'Fizetési mód:',
+    'checkout.cod': 'Fizetés átvételkor (Utánvét)',
+    'checkout.codHint': 'Az összeget akkor fizeted ki aranyban vagy ezüstben a futárnak, amikor átveszed a csomagot.',
+    'checkout.card': 'Bankkártya (online)',
+    'checkout.cardHint': 'Biztonságos online fizetés teszt üzemmódban.',
+    'checkout.errEmpty': 'A kosarad üres!',
+    'checkout.errName': 'Kérlek add meg a neved!',
+    'checkout.errEmail': 'Kérlek adj meg egy érvényes e-mail címet!',
+    'checkout.errAddress': 'Kérlek add meg a szállítási címet!',
+    'checkout.errSubmit': 'Nem sikerült elküldeni a rendelést.',
+    'checkout.emptyCart': 'A kosarad üres. Válassz néhány főzetet a rendeléshez!',
+    'checkout.browse': 'Varázsitalok böngészése',
+    'summary.title': 'Rendelés összegző',
+    'summary.subtotal': 'Részösszeg:',
+    'summary.shipping': 'Holló-futár díja:',
+    'summary.free': 'Ingyenes (Mágikus)',
+    'summary.total': 'Fizetendő végösszeg:',
+    'summary.submit': 'Rendelés véglegesítése',
+    'summary.submitting': 'Rendelés rögzítése...',
+    'summary.badge': 'Mágiaügyi Minisztérium által hitelesítve',
+
+    // Sikeres rendelés
+    'success.title': 'Holló-küldemény rögzítve!',
+    'success.orderNo': 'Rendelésszám: #{id}',
+    'success.desc': 'Köszönjük a rendelésed! Az üstjeink már rotyognak, és mesteralkimistáink megkezdték a főzetek palackozását. A holló hamarosan útnak indul a megadott címre.',
+    'success.payOnDelivery': 'Fizetendő átvételkor:',
+    'success.paidByCard': 'Kifizetve bankkártyával:',
+    'success.home': 'Vissza a főoldalra',
+    'success.myOrders': 'Rendeléseim áttekintése',
+    'success.verifying': 'Fizetés ellenőrzése...',
+    'success.verifyingDesc': 'Egy pillanat, megkérdezzük a bankot.',
+    'success.verifyFailed': 'A fizetést nem sikerült megerősíteni',
+    'success.verifyFailedDesc': 'Ha levontak pénzt, jelezd nekünk a Kapcsolat oldalon.',
+    'success.backToCheckout': 'Vissza a pénztárhoz',
+    'success.noOrder': 'Nincs friss rendelés',
+    'success.noOrderDesc': 'Úgy tűnik, most nem adtál le rendelést. Nézz körül a termékek között!',
+
+    // Saját rendelések
+    'orders.title': 'Rendeléseim',
+    'orders.loading': 'Rendelések betöltése...',
+    'orders.loadError': 'Nem sikerült betölteni a rendeléseidet.',
+    'orders.empty': 'Még nem adtál le egyetlen rendelést sem a főzdénkben.',
+    'orders.browse': 'Varázsitalok böngészése',
+    'orders.loginNeeded': 'A rendeléseid megtekintéséhez jelentkezz be.',
+    'orders.order': 'Rendelés #{id}',
+    'orders.address': 'Cím:',
+    'orders.total': 'Végösszeg:',
+
+    // Admin keret
+    'admin.checking': 'Adminisztrációs jogosultságok vizsgálata...',
+    'admin.forbiddenTitle': 'Hozzáférés megtagadva!',
+    'admin.forbiddenText': 'Csak az Alkimista Mesterek (Adminisztrátorok) léphetnek be a titkos laboratóriumba.',
+    'admin.backToShop': 'Vissza a vásárlói térbe',
+    'admin.navProducts': 'Varázsitalok kezelése',
+    'admin.navAddProduct': 'Új főzet hozzáadása',
+    'admin.navOrders': 'Beérkezett rendelések',
+    'admin.navBlog': 'Blogbejegyzések',
+    'admin.navNewPost': 'Új bejegyzés',
+    'admin.navBack': 'Vissza a webshopba',
+    'admin.menuAria': 'Admin menü',
+
+    // Kapcsolat
+    'contact.title': 'Kapcsolat',
+    'contact.intro': 'Kérdésed van egy italról, vagy csak mesélnél egy kalandról? Itt megtalálsz minket.',
+    'contact.team': 'A csapat',
+    'contact.reach': 'Elérhetőségek',
+    'contact.address': 'Varázslótorony, 7. emelet, Alkimista utca 1.',
+    'contact.hours': 'Nyitva: hétfőtől péntekig, napkeltétől napnyugtáig',
+    'contact.faq': 'Gyakori kérdések',
+    'contact.formTitle': 'Üzenet a varázsmadárnak',
+    'contact.formName': 'Neved',
+    'contact.formNamePh': 'Pl. Elf Lilla',
+    'contact.formEmail': 'Email címed',
+    'contact.formMessage': 'Üzeneted',
+    'contact.formMessagePh': 'Írd ide, miben segíthetünk',
+    'contact.formSend': 'Küldés (hamarosan)',
+    'contact.formNote': 'Az űrlap még nem küld üzenetet, hamarosan működni fog.',
+
+    // Főzetkeverő (képernyőolvasó szövegek)
+    'builder.addAria': '{name} az üstbe',
+    'builder.removeAria': '{name} kivétele az üstből',
+    'builder.removeTitle': '{name} · kattints a kivételhez',
+    'builder.slotsAria': 'Az üstbe tett hozzávalók',
+    'builder.announce': '{name} az üstben. {n} a {max} hozzávalóból.',
+    'builder.cauldronAria': 'Üst: húzd ide a hozzávalókat',
+
+    // Belépés kiegészítések
+    'auth.showPassword': 'Jelszó megjelenítése',
+    'auth.hidePassword': 'Jelszó elrejtése',
+    'auth.modeAria': 'Belépés vagy regisztráció',
+    'auth.moodAria': 'A cica hangulatának kipróbálása',
+    'notFound.title': 'Ez az oldal elveszett a ködben.',
+    'notFound.back': 'Vissza a főoldalra',
   },
   en: {
     // Navbar & Menu
@@ -238,9 +368,7 @@ const TRANSLATIONS = {
     // Profile & Cart & Search & Footer
     'profile.greeting': 'Hi',
     'profile.adminBadge': 'Master Alchemist (Admin)',
-    'profile.data': 'Profile Details',
     'profile.orders': 'My Orders',
-    'profile.reviews': 'Reviews',
     'profile.admin': 'Administration',
     'profile.logout': 'Sign Out',
     'cart.title': 'Your Cart:',
@@ -257,6 +385,137 @@ const TRANSLATIONS = {
     'footer.project': 'Project',
     'footer.projectInfo': 'University Semester Project · Team: Zalán, Boti, Hanna, Ricsi',
     'footer.rights': '© 2026 Potion Point. All rights reserved by the Grand Council of Wizards.',
+
+    // Common
+    'common.natOne': 'You rolled a natural 1!',
+    'common.decrease': 'Decrease',
+    'common.increase': 'Increase',
+    'common.remove': 'Remove',
+    'nav.mainMenu': 'Main menu',
+    'ticker.aria': 'News and offers',
+    'shop.loadError': 'Could not load the products. Please try again later.',
+    'home.featuredError': 'Featured products are unavailable right now.',
+
+    // Product detail
+    'detail.back': 'Back to products',
+    'detail.notFound': 'This product could not be found.',
+    'detail.loadError': 'Could not load the product.',
+    'detail.inStock': 'In stock: {n}',
+    'detail.quantity': 'Quantity',
+
+    // Cart & search
+    'cart.empty': 'Your cart is as empty as a drained mana crystal...',
+    'cart.perUnit': '/ pc',
+    'search.dialog': 'Search',
+    'search.productsTitle': 'Potions found ({n})',
+    'search.blogsTitle': 'Related alchemy articles ({n})',
+    'search.error': 'Search failed. Please try again.',
+
+    // Checkout
+    'checkout.title': 'Checkout',
+    'checkout.shippingTitle': 'Shipping details',
+    'checkout.name': 'Adventurer name',
+    'checkout.email': 'Email (raven notifications)',
+    'checkout.realm': 'Realm',
+    'checkout.address': 'Hut / Camp / Castle address',
+    'checkout.addressPlaceholder': 'e.g. 12 Alchemy Street, 2nd floor',
+    'checkout.billing': 'Billing address (optional)',
+    'checkout.billingPlaceholder': 'Same as shipping address',
+    'checkout.note': 'Note for the raven courier',
+    'checkout.notePlaceholder': 'e.g. Drop it through the tower window',
+    'checkout.payment': 'Payment method:',
+    'checkout.cod': 'Cash on delivery',
+    'checkout.codHint': 'Pay the courier in gold or silver when you receive the package.',
+    'checkout.card': 'Card (online)',
+    'checkout.cardHint': 'Secure online payment in test mode.',
+    'checkout.errEmpty': 'Your cart is empty!',
+    'checkout.errName': 'Please enter your name!',
+    'checkout.errEmail': 'Please enter a valid email address!',
+    'checkout.errAddress': 'Please enter a shipping address!',
+    'checkout.errSubmit': 'Could not place the order.',
+    'checkout.emptyCart': 'Your cart is empty. Pick a few potions first!',
+    'checkout.browse': 'Browse potions',
+    'summary.title': 'Order summary',
+    'summary.subtotal': 'Subtotal:',
+    'summary.shipping': 'Raven courier:',
+    'summary.free': 'Free (magical)',
+    'summary.total': 'Total due:',
+    'summary.submit': 'Place order',
+    'summary.submitting': 'Placing order...',
+    'summary.badge': 'Certified by the Ministry of Magic',
+
+    // Order success
+    'success.title': 'Raven dispatched!',
+    'success.orderNo': 'Order number: #{id}',
+    'success.desc': 'Thank you for your order! Our cauldrons are bubbling and our master alchemists have started bottling your potions. The raven will be on its way soon.',
+    'success.payOnDelivery': 'Due on delivery:',
+    'success.paidByCard': 'Paid by card:',
+    'success.home': 'Back to home',
+    'success.myOrders': 'View my orders',
+    'success.verifying': 'Verifying payment...',
+    'success.verifyingDesc': 'One moment, we are asking the bank.',
+    'success.verifyFailed': 'The payment could not be confirmed',
+    'success.verifyFailedDesc': 'If you were charged, let us know on the Contact page.',
+    'success.backToCheckout': 'Back to checkout',
+    'success.noOrder': 'No recent order',
+    'success.noOrderDesc': 'Looks like you have not placed an order just now. Have a look around the shop!',
+
+    // My orders
+    'orders.title': 'My Orders',
+    'orders.loading': 'Loading orders...',
+    'orders.loadError': 'Could not load your orders.',
+    'orders.empty': 'You have not placed any orders at our brewery yet.',
+    'orders.browse': 'Browse potions',
+    'orders.loginNeeded': 'Sign in to see your orders.',
+    'orders.order': 'Order #{id}',
+    'orders.address': 'Address:',
+    'orders.total': 'Total:',
+
+    // Admin shell
+    'admin.checking': 'Checking admin permissions...',
+    'admin.forbiddenTitle': 'Access denied!',
+    'admin.forbiddenText': 'Only Master Alchemists (administrators) may enter the secret laboratory.',
+    'admin.backToShop': 'Back to the shop',
+    'admin.navProducts': 'Manage potions',
+    'admin.navAddProduct': 'Add new potion',
+    'admin.navOrders': 'Incoming orders',
+    'admin.navBlog': 'Blog posts',
+    'admin.navNewPost': 'New post',
+    'admin.navBack': 'Back to the webshop',
+    'admin.menuAria': 'Admin menu',
+
+    // Contact
+    'contact.title': 'Contact',
+    'contact.intro': 'Got a question about a potion, or just want to tell us about an adventure? Here is where to find us.',
+    'contact.team': 'The team',
+    'contact.reach': 'Get in touch',
+    'contact.address': 'Wizard Tower, 7th floor, 1 Alchemist Street',
+    'contact.hours': 'Open Monday to Friday, sunrise to sunset',
+    'contact.faq': 'Frequently asked questions',
+    'contact.formTitle': 'Message the magic bird',
+    'contact.formName': 'Your name',
+    'contact.formNamePh': 'e.g. Elf Lilla',
+    'contact.formEmail': 'Your email',
+    'contact.formMessage': 'Your message',
+    'contact.formMessagePh': 'Tell us how we can help',
+    'contact.formSend': 'Send (coming soon)',
+    'contact.formNote': 'The form does not send messages yet; it will work soon.',
+
+    // Potion builder (screen reader texts)
+    'builder.addAria': 'Add {name} to the cauldron',
+    'builder.removeAria': 'Remove {name} from the cauldron',
+    'builder.removeTitle': '{name} · click to remove',
+    'builder.slotsAria': 'Ingredients in the cauldron',
+    'builder.announce': '{name} is in the cauldron. {n} of {max} ingredients.',
+    'builder.cauldronAria': 'Cauldron: drop ingredients here',
+
+    // Auth extras
+    'auth.showPassword': 'Show password',
+    'auth.hidePassword': 'Hide password',
+    'auth.modeAria': 'Sign in or register',
+    'auth.moodAria': 'Try the cat moods',
+    'notFound.title': 'This page got lost in the mist.',
+    'notFound.back': 'Back to home',
   },
 };
 
@@ -311,9 +570,15 @@ export function ThemeLangProvider({ children }) {
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   const toggleLang = () => setLang((prev) => (prev === 'hu' ? 'en' : 'hu'));
 
-  const t = (key, fallback = key) => {
-    return TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.hu[key] ?? fallback;
+  // vars: a szövegben lévő {nev} helyőrzők értékei, pl. t('detail.inStock', { n: 5 })
+  const t = (key, vars) => {
+    const text = TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.hu[key] ?? key;
+    if (!vars) return text;
+    return text.replace(/\{(\w+)\}/g, (m, name) => (vars[name] !== undefined ? String(vars[name]) : m));
   };
+
+  // Ár formázása az aktuális nyelven (arany/ezüst vagy gold/silver)
+  const fmt = (ezust) => formatFantasyCurrency(ezust, lang);
 
   const trCategory = (catName) => {
     if (!catName) return t('card.defaultCategory');
@@ -332,6 +597,7 @@ export function ThemeLangProvider({ children }) {
         setLang,
         toggleLang,
         t,
+        fmt,
         trCategory,
       }}
     >

@@ -94,6 +94,15 @@
   gap: 1rem;
 }
 
+/* A kártya kitölti a rács celláját */
+.search-product-slot {
+  display: flex;
+}
+
+.search-product-slot > * {
+  flex: 1;
+}
+
 .results-blogs-list {
   display: flex;
   flex-direction: column;

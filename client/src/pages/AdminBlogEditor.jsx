@@ -51,7 +51,7 @@ function todayIsoDate() {
 
 // Admin blog szerkesztő: Cím, Dátum, Borítókép URL, Kivonat és Formázott Szöveg (Rich Text / Markdown) + Élő előnézet
 function AdminBlogEditor() {
-  const { token } = useContext(AuthContext);
+  const { token, logout } = useContext(AuthContext);
   const { lang } = useThemeLang();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -85,6 +85,7 @@ function AdminBlogEditor() {
     })
       .then(async (res) => {
         const data = await res.json();
+        if (res.status === 401) logout();
         if (!res.ok) throw new Error(data.error || 'Nem sikerült betölteni a bejegyzést.');
         setCim(data.cim || '');
         setKivonat(data.kivonat || '');
@@ -129,6 +130,7 @@ function AdminBlogEditor() {
       body: formData,
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) logout();
     if (!res.ok) throw new Error(data.error || 'Nem sikerült feltölteni a képet.');
     return data.url;
   };
@@ -223,13 +225,13 @@ function AdminBlogEditor() {
       return;
     }
     const kep = boritokep.trim();
-    if (
-      kep !== '' &&
-      !kep.startsWith('/uploads/') &&
-      !kep.startsWith('https://') &&
-      !kep.startsWith('http://')
-    ) {
-      setError('A borítókép csak feltöltött kép vagy http(s):// cím lehet.');
+    // A szerverrel egyezően csak feltöltött kép (/uploads/) vagy https:// cím fogadható el
+    if (kep !== '' && !kep.startsWith('/uploads/') && !kep.startsWith('https://')) {
+      setError(
+        lang === 'en'
+          ? 'The cover image must be an uploaded image or an https:// address.'
+          : 'A borítókép csak feltöltött kép vagy https:// cím lehet.'
+      );
       return;
     }
 
@@ -252,6 +254,7 @@ function AdminBlogEditor() {
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 401) logout();
       if (!res.ok) throw new Error(data.error || 'Hiba a bejegyzés mentésekor.');
 
       navigate('/admin/blog');
@@ -302,7 +305,7 @@ function AdminBlogEditor() {
         </div>
       </div>
 
-      {error && <div className="admin-error-box">{natEgy(error)}</div>}
+      {error && <div className="admin-error-box" role="alert">{natEgy(error, lang)}</div>}
 
       <form onSubmit={handlePublishSubmit} className="blog-editor-form">
         {/* 1. sor: Cím + Dátum */}
