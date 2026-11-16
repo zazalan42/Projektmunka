@@ -20,7 +20,7 @@ function Footer() {
           <ul className="footer-links">
             <li><Link to="/termekek">Termékek</Link></li>
             <li><Link to="/blog">Blog</Link></li>
-            <li><Link to="/hamarosan">Új funkció</Link></li>
+            <li><Link to="/sajat-fozet">Főzetkeverő</Link></li>
             <li><Link to="/kapcsolat">Kapcsolat</Link></li>
           </ul>
         </div>

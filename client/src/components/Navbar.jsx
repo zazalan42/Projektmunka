@@ -36,7 +36,7 @@ function Navbar({ onOpenMenu, onOpenSearch, onOpenCart, onToggleProfile, cartCou
       <div className="navbar-links">
         <Link to="/termekek" className={linkClass('/termekek')}>Termékek</Link>
         <Link to="/blog" className={linkClass('/blog')}>Blog</Link>
-        <Link to="/hamarosan" className={linkClass('/hamarosan')}>Új funkció</Link>
+        <Link to="/sajat-fozet" className={linkClass('/sajat-fozet')}>Főzetkeverő</Link>
         <Link to="/kapcsolat" className={linkClass('/kapcsolat')}>Kapcsolat</Link>
       </div>
 

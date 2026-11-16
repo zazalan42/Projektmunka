@@ -22,7 +22,7 @@ import MyOrders from './pages/MyOrders';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
 import Contact from './pages/Contact';
-import ComingSoon from './pages/ComingSoon';
+import PotionBuilder from './pages/PotionBuilder';
 
 import AdminLayout from './components/AdminLayout';
 import AdminProducts from './pages/AdminProducts';
@@ -47,7 +47,7 @@ function MainShop() {
 
   return (
     <CartContext.Consumer>
-      {({ cartItems, addToCart, updateQuantity, removeFromCart, totalItemCount }) => (
+      {({ cartItems, addToCart, addCustomPotion, updateQuantity, removeFromCart, totalItemCount }) => (
         <>
           <Layout
             header={
@@ -67,7 +67,9 @@ function MainShop() {
               <Route path="/termekek/:id" element={<ProductDetail onAddToCart={addToCart} />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
-              <Route path="/hamarosan" element={<ComingSoon />} />
+              <Route path="/sajat-fozet" element={<PotionBuilder onAddCustomPotion={addCustomPotion} onOpenCart={() => setCartOpen(true)} />} />
+              {/* A régi "Hamarosan" cím átirányít az új főzetkeverőre */}
+              <Route path="/hamarosan" element={<Navigate to="/sajat-fozet" replace />} />
               <Route path="/kapcsolat" element={<Contact />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/rendeles-sikeres" element={<OrderSuccess />} />

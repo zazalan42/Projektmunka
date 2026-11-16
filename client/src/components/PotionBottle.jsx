@@ -81,8 +81,9 @@ const GLITTER = [
 // Egy varázsital üveg SVG-ben. A folyadék színe és az üveg formája a kategóriától függ.
 // animate: ha igaz, a folyadék betöltéskor felfelé tölt (egyszer)
 // A nagyobb üvegeken hullámzó folyadék, buborékok és csillogás is van; a kis ikonok egyszerűek maradnak.
-function PotionBottle({ categoryName, size = 120, animate = false, level = 1 }) {
-  const look = potionLook(categoryName);
+// look: opcionális színfelülírás ({ color, light, dark }), pl. az egyedi főzetek keverék színéhez
+function PotionBottle({ categoryName, size = 120, animate = false, level = 1, look: lookOverride }) {
+  const look = lookOverride ? { ...potionLook(categoryName), ...lookOverride } : potionLook(categoryName);
   const shape = SHAPES[look.shape];
   const uid = useId().replace(/:/g, '');
   const id = (name) => `${name}-${uid}`;
