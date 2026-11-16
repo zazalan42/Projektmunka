@@ -1,8 +1,14 @@
 // Termékek lekérdezése és CRUD útvonalak (Zalán & Boti)
 const express = require('express');
 const router = express.Router();
-const pool = require('../db');
-const { getAllProducts, getProductById } = require('../db/products');
+const {
+  getAllProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deactivateProduct,
+} = require('../db/products');
+const { seedProducts } = require('../db/seed-products');
 const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminAuth');
 
@@ -15,6 +21,20 @@ router.get('/', async (req, res) => {
   } catch (err) {
     console.error('[Hiba - GET /api/products]:', err);
     res.status(500).json({ error: 'Nem sikerült lekérni a termékeket' });
+  }
+});
+
+// POST /api/products/seed - 15 részletes varázsital betöltése az adatbázisba
+router.post('/seed', async (req, res) => {
+  try {
+    const result = await seedProducts();
+    res.status(201).json({
+      message: `${result.count} varázsital sikeresen betöltve az adatbázisba!`,
+      ...result,
+    });
+  } catch (err) {
+    console.error('[Hiba - POST /api/products/seed]:', err);
+    res.status(500).json({ error: 'Hiba a minta varázsitalok betöltésekor' });
   }
 });
 
@@ -38,16 +58,7 @@ router.post('/', authenticateToken, requireAdmin, async (req, res) => {
   }
 
   try {
-    const [result] = await pool.query(
-      'INSERT INTO termekek (nev, leiras, ar, keszlet_db, kategoria_id, aktiv) VALUES (?, ?, ?, ?, ?, 1)',
-      [nev, leiras || '', parseInt(ar, 10), parseInt(keszlet_db, 10) || 0, kategoria_id || null]
-    );
-    const newId = result.insertId;
-
-    if (kep_url) {
-      await pool.query('INSERT INTO termekkepek (termek_id, kep_url, sorrend) VALUES (?, ?, 1)', [newId, kep_url]);
-    }
-
+    const newId = await createProduct({ nev, leiras, ar, keszlet_db, kategoria_id, kep_url });
     res.status(201).json({ message: 'Új varázsital sikeresen rögzítve!', id: newId });
   } catch (err) {
     console.error('[Hiba - POST /api/products]:', err);
@@ -59,10 +70,7 @@ router.post('/', authenticateToken, requireAdmin, async (req, res) => {
 router.put('/:id', authenticateToken, requireAdmin, async (req, res) => {
   const { nev, leiras, ar, keszlet_db, aktiv, kategoria_id } = req.body;
   try {
-    await pool.query(
-      'UPDATE termekek SET nev = ?, leiras = ?, ar = ?, keszlet_db = ?, aktiv = ?, kategoria_id = ? WHERE id = ?',
-      [nev, leiras, ar, keszlet_db, aktiv !== undefined ? aktiv : 1, kategoria_id, req.params.id]
-    );
+    await updateProduct(req.params.id, { nev, leiras, ar, keszlet_db, aktiv, kategoria_id });
     res.json({ message: 'Termék sikeresen frissítve!' });
   } catch (err) {
     console.error('[Hiba - PUT /api/products/:id]:', err);
@@ -73,7 +81,7 @@ router.put('/:id', authenticateToken, requireAdmin, async (req, res) => {
 // DELETE /api/products/:id - Termék deaktiválása (Soft delete)
 router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
   try {
-    await pool.query('UPDATE termekek SET aktiv = 0 WHERE id = ?', [req.params.id]);
+    await deactivateProduct(req.params.id);
     res.json({ message: 'Termék sikeresen inaktiválva!' });
   } catch (err) {
     console.error('[Hiba - DELETE /api/products/:id]:', err);

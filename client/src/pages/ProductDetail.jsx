@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Check } from 'lucide-react';
 import PotionBottle, { potionLook } from '../components/PotionBottle';
 import { formatFantasyCurrency } from '../utils/currency';
+import { SEED_PRODUCTS } from '../data/seedPotions';
 import './ProductDetail.css';
 import { natEgy } from '../utils/errors';
 
@@ -38,9 +39,10 @@ function ProductDetail({ onAddToCart }) {
       .then(data => {
         if (data) setProduct(data);
       })
-      .catch(err => {
-        console.error('Hiba a termék betöltésekor:', err);
-        setError(true);
+      .catch(() => {
+        const localProd = SEED_PRODUCTS.find(p => Number(p.id) === Number(id));
+        if (localProd) setProduct(localProd);
+        else setError(true);
       })
       .finally(() => setLoading(false));
   }, [id]);
