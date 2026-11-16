@@ -55,6 +55,33 @@
   --shadow-pop: 0 12px 40px rgba(30, 27, 75, 0.16);
 }
 
+/* Sötét mód (Tailwind .dark osztály a <html> elemen) */
+html.dark {
+  color-scheme: dark;
+  --glass: #0d0c18;
+  --surface: #171528;
+  --line: rgba(167, 139, 250, 0.16);
+  --ink: #f3f1ff;
+  --slate: #a5a0c8;
+  --verdigris: #8b6eff;
+  --verdigris-dark: #b49cff;
+  --verdigris-tint: rgba(124, 92, 255, 0.18);
+
+  --bg-primary: var(--glass);
+  --bg-secondary: var(--surface);
+  --bg-card: var(--surface);
+  --bg-card-hover: #221f3a;
+  --border-color: var(--line);
+
+  --text-main: var(--ink);
+  --text-muted: var(--slate);
+  --text-gold: #c4b5fd;
+  --text-silver: #b5b0d6;
+
+  --nav-bg: rgba(17, 15, 31, 0.72);
+  --shadow-pop: 0 20px 55px rgba(0, 0, 0, 0.55);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -73,6 +100,7 @@ body {
   min-height: 100vh;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 }
 
 h1, h2, h3, h4, .brand-title {
@@ -209,3 +237,76 @@ input, select, textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Sötét mód (.dark) kiegészítő finomhangolások ---------- */
+
+html.dark .layout-wrapper {
+  background:
+    radial-gradient(60rem 38rem at 88% -8%, rgba(124, 92, 255, 0.14), transparent 62%),
+    radial-gradient(48rem 34rem at -8% 22%, rgba(255, 95, 162, 0.09), transparent 62%),
+    #0d0c18;
+}
+
+html.dark .layout-header {
+  background-color: rgba(18, 16, 34, 0.68);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px -14px rgba(0, 0, 0, 0.55);
+}
+
+html.dark .potion-card {
+  background: rgba(24, 22, 43, 0.85);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .potion-card-image-wrapper {
+  background: linear-gradient(180deg, #1c1932 0%, #131124 100%);
+}
+
+html.dark .potion-card-category {
+  color: var(--potion);
+}
+
+html.dark .add-to-cart-btn {
+  background: #6d4aff;
+  color: #ffffff;
+}
+
+html.dark .add-to-cart-btn:hover:not(:disabled) {
+  background: #8b6eff;
+}
+
+html.dark .shop-filters,
+html.dark .shelf-card {
+  background: rgba(24, 22, 43, 0.65);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 14px 40px -18px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html.dark .detail-image {
+  background:
+    radial-gradient(circle at 50% 52%, var(--potion-soft, transparent) 0%, transparent 52%),
+    linear-gradient(180deg, #1c1932 0%, #131124 100%);
+}
+
+html.dark .skeleton {
+  background: linear-gradient(90deg, #18162b 25%, #24213e 50%, #18162b 75%);
+  background-size: 200% 100%;
+}
+
+html.dark .name-input {
+  background: rgba(24, 22, 43, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+}
+
+html.dark .name-input:focus {
+  background: #1f1c38;
+}
+
+html.dark .builder-eyebrow {
+  background: rgba(24, 22, 43, 0.75);
+  border-color: rgba(167, 139, 250, 0.28);
+}
+
