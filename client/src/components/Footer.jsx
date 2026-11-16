@@ -1,49 +1,46 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useThemeLang } from '../context/ThemeLangContext';
 import './Footer.css';
 
 // Lábléc: bemutatkozás és hivatkozások
 function Footer() {
+  const { t } = useThemeLang();
+
   return (
     <div className="potion-footer">
       <div className="footer-content">
         <div className="footer-col footer-about">
           <h4 className="footer-title">Potion Point</h4>
-          <p>
-            Gyógyitalok, manaitalok, elixírek és olajok kalandoroknak.
-            Az alkimista üstjéből egyenesen a kunyhód elé visszük.
-          </p>
+          <p>{t('footer.about')}</p>
         </div>
 
         <div className="footer-col">
-          <h5 className="footer-subtitle">Felfedezés</h5>
+          <h5 className="footer-subtitle">{t('footer.explore')}</h5>
           <ul className="footer-links">
-            <li><Link to="/termekek">Termékek</Link></li>
-            <li><Link to="/blog">Blog</Link></li>
-            <li><Link to="/sajat-fozet">Főzetkeverő</Link></li>
-            <li><Link to="/kapcsolat">Kapcsolat</Link></li>
+            <li><Link to="/termekek">{t('nav.products')}</Link></li>
+            <li><Link to="/blog">{t('nav.blog')}</Link></li>
+            <li><Link to="/sajat-fozet">{t('nav.builder')}</Link></li>
+            <li><Link to="/kapcsolat">{t('nav.contact')}</Link></li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h5 className="footer-subtitle">Fiók</h5>
+          <h5 className="footer-subtitle">{t('footer.account')}</h5>
           <ul className="footer-links">
-            <li><Link to="/rendelesek">Rendeléseim</Link></li>
-            <li><Link to="/admin">Alkimista pult (admin)</Link></li>
+            <li><Link to="/rendelesek">{t('footer.myOrders')}</Link></li>
+            <li><Link to="/admin">{t('footer.admin')}</Link></li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h5 className="footer-subtitle">Projekt</h5>
-          <p className="footer-info">
-            Egyetemi féléves feladat<br />
-            Csapat: Zalán, Boti, Hanna, Ricsi
-          </p>
+          <h5 className="footer-subtitle">{t('footer.project')}</h5>
+          <p className="footer-info">{t('footer.projectInfo')}</p>
         </div>
       </div>
 
       <div className="footer-bottom">
-        <p>© 2026 Potion Point. Minden jog fenntartva a varázslók tanácsa által.</p>
+        <p>{t('footer.rights')}</p>
       </div>
     </div>
   );

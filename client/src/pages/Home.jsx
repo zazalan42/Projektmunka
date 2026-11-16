@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useThemeLang } from '../context/ThemeLangContext';
 import PotionBottle from '../components/PotionBottle';
 import BlogCard from '../components/BlogCard';
 import FeaturedProducts from '../components/FeaturedProducts';
@@ -16,6 +17,7 @@ const DEFAULT_SHELF = [
 // Főoldal: hero a polccal, kiemelt termékek, garancia és blog
 function Home({ onAddToCart }) {
   const [shelf, setShelf] = useState(DEFAULT_SHELF);
+  const { t, trCategory } = useThemeLang();
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
@@ -33,16 +35,13 @@ function Home({ onAddToCart }) {
     <div className="home-page-container">
       <section className="hero">
         <div className="hero-text">
-          <h1>Készülj fel a következő bossfightra.</h1>
-          <p>
-            Gyógyitalok, elixírek és olajok kalandoroknak.
-            Az alkimista üstjéből egyenesen a kunyhód elé visszük.
-          </p>
-          <Link to="/termekek" className="btn-primary hero-cta">Vásárlás</Link>
+          <h1>{t('home.heroTitle')}</h1>
+          <p>{t('home.heroSub')}</p>
+          <Link to="/termekek" className="btn-primary hero-cta">{t('home.heroCta')}</Link>
         </div>
 
         {/* A polc egyben a kategóriák menüje: minden üveg a saját kategóriájára mutat */}
-        <nav className="shelf" aria-label="Kategóriák">
+        <nav className="shelf" aria-label={t('shop.categories')}>
           <ul className="shelf-items">
             {shelf.map((cat, index) => (
               <li key={cat.id}>
@@ -50,7 +49,7 @@ function Home({ onAddToCart }) {
                   <span className="shelf-bottle" style={{ animationDelay: `${index * 0.12}s` }}>
                     <PotionBottle categoryName={cat.nev} size={116} animate />
                   </span>
-                  <span className="shelf-label">{cat.nev}</span>
+                  <span className="shelf-label">{trCategory(cat.nev)}</span>
                 </Link>
               </li>
             ))}
@@ -61,11 +60,8 @@ function Home({ onAddToCart }) {
       <FeaturedProducts onAddToCart={onAddToCart} />
 
       <section className="home-extra-section">
-        <h3>Garanciánk kalandoroknak</h3>
-        <p>
-          Minden nálunk vásárolt poti 100%-ig természetes trollkönnyből és holdfényvirágból készül.
-          Ha a főzet mégsem mentené meg az életed egy sárkányharc során, örököseid visszakapják az árát.
-        </p>
+        <h3>{t('home.guaranteeTitle')}</h3>
+        <p>{t('home.guaranteeText')}</p>
       </section>
 
       <BlogCard />

@@ -1,11 +1,13 @@
 import React, { useEffect } from 'react';
 import { X, ArrowRight, ShoppingBag } from 'lucide-react';
+import { useThemeLang } from '../context/ThemeLangContext';
 import CartItemList from './CartItemList';
 import { formatFantasyCurrency } from '../utils/currency';
 import './CartDrawer.css';
 
 // Kosár Drawer ablak (Hanna és Ricsi vázlata: "Kosár tartalma:")
 function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem, onProceedToCheckout }) {
+  const { t } = useThemeLang();
   // Esc gombra bezárjuk a kosarat
   useEffect(() => {
     if (!isOpen) return;
@@ -29,9 +31,9 @@ function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem
         <div className="cart-drawer-header">
           <div className="cart-header-title">
             <ShoppingBag size={20} className="gold-icon" />
-            <h3>Kosár tartalma:</h3>
+            <h3>{t('cart.title')}</h3>
           </div>
-          <button className="close-btn" onClick={onClose} aria-label="Bezárás">
+          <button className="close-btn" onClick={onClose} aria-label={t('nav.closeAria')}>
             <X size={22} />
           </button>
         </div>
@@ -47,7 +49,7 @@ function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem
         {cartItems.length > 0 && (
           <div className="cart-drawer-footer">
             <div className="cart-total-row">
-              <span className="total-label">Végösszeg:</span>
+              <span className="total-label">{t('cart.total')}</span>
               <span className="total-fantasy-value">
                 {formatFantasyCurrency(totalSilver)}
               </span>
@@ -60,7 +62,7 @@ function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem
                 if (onProceedToCheckout) onProceedToCheckout();
               }}
             >
-              <span>Tovább a rendeléshez</span>
+              <span>{t('cart.checkout')}</span>
               <ArrowRight size={18} />
             </button>
           </div>

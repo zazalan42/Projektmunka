@@ -1,25 +1,27 @@
 import React, { useState, useContext, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, User, Phone, Eye, EyeOff, ArrowRight, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, User, Phone, Eye, EyeOff, ArrowRight, Sparkles, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { useThemeLang } from '../context/ThemeLangContext';
 import BlackCat from '../components/BlackCat';
 import './AuthPage.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Interaktív Bejelentkezés és Regisztráció oldal (Apple / Nike letisztult üveghatás + animált fekete macska)
+ * Interaktív Bejelentkezés és Regisztráció kártya (Apple / Nike letisztult üveghatás + animált fekete macska)
  * initialMode: 'login' | 'register'
- * isModal / onClose: ha felugró ablakként nyílik meg, bezárható, egyébként teljes oldalas nézet
+ * isModal / onClose: felugró ablakként jelenik meg a jobb felső profil ikonra kattintva
  */
 function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
   const { login, register } = useContext(AuthContext);
+  const { t } = useThemeLang();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Az útvonal alapján eldöntjük, melyik fül legyen aktív
+  // Az útvonal vagy a kapott initialMode alapján eldöntjük, melyik fül legyen aktív
   const routeMode =
-    location.pathname.includes('regisztr') || location.pathname.includes('register')
+    !isModal && (location.pathname.includes('regisztr') || location.pathname.includes('register'))
       ? 'register'
       : initialMode;
 
@@ -46,14 +48,12 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
   const redirectTimerRef = useRef(null);
 
   useEffect(() => {
-    if (!isModal) {
-      setMode(
-        location.pathname.includes('regisztr') || location.pathname.includes('register')
-          ? 'register'
-          : 'login'
-      );
-    }
-  }, [location.pathname, isModal]);
+    setMode(
+      !isModal && (location.pathname.includes('regisztr') || location.pathname.includes('register'))
+        ? 'register'
+        : initialMode
+    );
+  }, [initialMode, location.pathname, isModal]);
 
   useEffect(() => {
     return () => clearTimeout(redirectTimerRef.current);
@@ -136,20 +136,20 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
 
     if (mode === 'register') {
       if (!nev.trim() || nev.trim().length < 2) {
-        errs.nev = 'Kérlek add meg a neved (legalább 2 karakter).';
+        errs.nev = t('auth.errName');
       }
     }
 
     if (!email.trim()) {
-      errs.email = 'Az e-mail cím megadása kötelező.';
+      errs.email = t('auth.errEmailReq');
     } else if (!EMAIL_REGEX.test(email.trim())) {
-      errs.email = 'Kérlek adj meg egy érvényes e-mail címet.';
+      errs.email = t('auth.errEmailInvalid');
     }
 
     if (!jelszo) {
-      errs.jelszo = 'A jelszó megadása kötelező.';
+      errs.jelszo = t('auth.errPassReq');
     } else if (jelszo.length < 6) {
-      errs.jelszo = 'A jelszónak legalább 6 karakter hosszúnak kell lennie.';
+      errs.jelszo = t('auth.errPassShort');
     }
 
     if (Object.keys(errs).length > 0) {
@@ -176,28 +176,25 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
       if (mode === 'login') {
         await login(email, jelszo);
         setCatState('happy');
-        setSuccessMsg('Sikeres belépés! Üdv újra a Potion Point műhelyében.');
+        setSuccessMsg(t('auth.successLogin'));
         redirectTimerRef.current = setTimeout(() => {
           if (isModal && onClose) onClose();
           else navigate('/');
-        }, 1700);
+        }, 1650);
       } else {
         await register(nev, email, jelszo, telefon);
-        // Regisztráció után automatikusan be is léptetjük a felhasználót, ha lehetséges
         try {
           await login(email, jelszo);
-        } catch (_) {
-          // Ha az automatikus belépés nem sikerül, átváltunk a belépő fülre
-        }
+        } catch (_) {}
         setCatState('happy');
-        setSuccessMsg('Sikeres regisztráció! A varázsfiókod elkészült.');
+        setSuccessMsg(t('auth.successRegister'));
         redirectTimerRef.current = setTimeout(() => {
           if (isModal && onClose) onClose();
           else navigate('/');
-        }, 1800);
+        }, 1750);
       }
     } catch (err) {
-      triggerSadError(err.message || 'Hiba történt a hitelesítés során.');
+      triggerSadError(err.message || t('auth.errDemo'));
     } finally {
       setSubmitting(false);
     }
@@ -228,23 +225,23 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
 
   const catSpeech =
     catState === 'sad'
-      ? 'Miau… valami nem stimmel az adatokkal.'
+      ? t('auth.catSpeechSad')
       : catState === 'happy'
-        ? 'Doromb! Sikeres varázslat! ✨'
+        ? t('auth.catSpeechHappy')
         : activeField === 'jelszo'
           ? showPassword
-            ? 'Hű, micsoda titkos varázsige!'
-            : 'Pszt… becsukom fél szemem!'
+            ? t('auth.catSpeechPeekOpen')
+            : t('auth.catSpeechPeekClosed')
           : mode === 'login'
-            ? 'Üdv újra! Írd be a belépési adataid.'
-            : 'Készítsünk neked egy új alkimista fiókot!';
+            ? t('auth.catSpeechIdleLogin')
+            : t('auth.catSpeechIdleRegister');
 
   return (
     <div
       className={`auth-page-shell ${isModal ? 'auth-page-modal' : 'min-h-screen py-12 px-4'}`}
       onMouseMove={handleMouseMove}
     >
-      {/* Háttér elmosott fénygömbök a térhatásért */}
+      {/* Háttér elmosott fénygömbök a térhatásért (teljes oldalas módban) */}
       {!isModal && (
         <div className="auth-ambient-bg" aria-hidden="true">
           <span className="auth-orb auth-orb-purple" />
@@ -276,21 +273,21 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
           className={`auth-glass-card backdrop-blur-xl bg-white/70 border border-white/80 rounded-3xl transition-all duration-300 ease-in-out ${
             catState === 'sad' && shakeKey > 0 ? 'is-shaking' : ''
           } ${catState === 'happy' ? 'is-celebrating' : ''}`}
-          aria-label={mode === 'login' ? 'Bejelentkezés' : 'Regisztráció'}
+          aria-label={mode === 'login' ? t('auth.tabLogin') : t('auth.tabRegister')}
         >
-          {isModal && onClose && (
+          {onClose && (
             <button
               type="button"
               className="auth-modal-close"
               onClick={onClose}
-              aria-label="Ablak bezárása"
+              aria-label={t('nav.closeAria')}
             >
-              ✕
+              <X size={18} />
             </button>
           )}
 
           {/* Segmented Control (Belépés / Regisztráció váltó) */}
-          <div className="auth-segmented" role="tablist" aria-label="Hitelesítési mód">
+          <div className="auth-segmented" role="tablist" aria-label="Authentication mode">
             <div
               className="auth-segment-indicator"
               style={{ transform: mode === 'register' ? 'translateX(100%)' : 'translateX(0%)' }}
@@ -302,7 +299,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
               className={`auth-segment-btn ${mode === 'login' ? 'active' : ''}`}
               onClick={() => switchMode('login')}
             >
-              Bejelentkezés
+              {t('auth.tabLogin')}
             </button>
             <button
               type="button"
@@ -311,19 +308,17 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
               className={`auth-segment-btn ${mode === 'register' ? 'active' : ''}`}
               onClick={() => switchMode('register')}
             >
-              Regisztráció
+              {t('auth.tabRegister')}
             </button>
           </div>
 
           {/* Címsor és rövid leírás */}
           <header className="auth-card-header">
-            <h1 className="auth-title font-bold text-3xl tracking-tight">
-              {mode === 'login' ? 'Üdv újra a műhelyben.' : 'Új alkimista fiók.'}
-            </h1>
+            <h2 className="auth-title font-bold text-3xl tracking-tight">
+              {mode === 'login' ? t('auth.titleLogin') : t('auth.titleRegister')}
+            </h2>
             <p className="auth-subtitle">
-              {mode === 'login'
-                ? 'Jelentkezz be a főzeteidhez és a mentett rendeléseidhez.'
-                : 'Add meg az adataidat, és máris keverheted a saját bájitalaidat.'}
+              {mode === 'login' ? t('auth.subLogin') : t('auth.subRegister')}
             </p>
           </header>
 
@@ -346,13 +341,13 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
           <form onSubmit={handleSubmit} className="auth-clean-form" noValidate>
             {mode === 'register' && (
               <div className={`auth-field ${fieldErrors.nev ? 'has-error' : ''}`}>
-                <label htmlFor="auth-nev">Teljes név vagy kalandornév</label>
+                <label htmlFor="auth-nev">{t('auth.nameLabel')}</label>
                 <div className="auth-input-wrap">
                   <User size={18} className="auth-field-icon" />
                   <input
                     id="auth-nev"
                     type="text"
-                    placeholder="pl. Kalandor Zalán"
+                    placeholder={t('auth.namePlaceholder')}
                     value={nev}
                     autoComplete="name"
                     onFocus={() => handleFieldFocus('nev', nev)}
@@ -365,13 +360,13 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
             )}
 
             <div className={`auth-field ${fieldErrors.email ? 'has-error' : ''}`}>
-              <label htmlFor="auth-email">E-mail cím</label>
+              <label htmlFor="auth-email">{t('auth.emailLabel')}</label>
               <div className="auth-input-wrap">
                 <Mail size={18} className="auth-field-icon" />
                 <input
                   id="auth-email"
                   type="email"
-                  placeholder="nev@potionpoint.hu"
+                  placeholder={t('auth.emailPlaceholder')}
                   value={email}
                   autoComplete="email"
                   onFocus={() => handleFieldFocus('email', email)}
@@ -384,8 +379,8 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
 
             <div className={`auth-field ${fieldErrors.jelszo ? 'has-error' : ''}`}>
               <div className="auth-label-row">
-                <label htmlFor="auth-jelszo">Jelszó</label>
-                <span className="auth-label-meta">Min. 6 karakter</span>
+                <label htmlFor="auth-jelszo">{t('auth.passwordLabel')}</label>
+                <span className="auth-label-meta">{t('auth.passwordMeta')}</span>
               </div>
               <div className="auth-input-wrap">
                 <Lock size={18} className="auth-field-icon" />
@@ -403,7 +398,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
                   type="button"
                   className="auth-eye-btn"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -414,8 +409,8 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
             {mode === 'register' && (
               <div className="auth-field">
                 <div className="auth-label-row">
-                  <label htmlFor="auth-telefon">Telefonszám</label>
-                  <span className="auth-label-meta">Opcionális</span>
+                  <label htmlFor="auth-telefon">{t('auth.phoneLabel')}</label>
+                  <span className="auth-label-meta">{t('auth.optional')}</span>
                 </div>
                 <div className="auth-input-wrap">
                   <Phone size={18} className="auth-field-icon" />
@@ -440,12 +435,12 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
             >
               <span>
                 {submitting
-                  ? 'Varázslat folyamatban…'
+                  ? t('auth.submitting')
                   : catState === 'happy'
-                    ? 'Sikeres hitelesítés ✨'
+                    ? t('auth.successBtn')
                     : mode === 'login'
-                      ? 'Bejelentkezés'
-                      : 'Fiók létrehozása'}
+                      ? t('auth.submitLogin')
+                      : t('auth.submitRegister')}
               </span>
               <ArrowRight size={18} className="auth-cta-arrow" />
             </button>
@@ -454,43 +449,43 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
           {/* Alsó váltó és tesztfiók segédlet */}
           <footer className="auth-card-footer">
             <p className="auth-switch-prompt">
-              {mode === 'login' ? 'Még nincs fiókod?' : 'Már van fiókod?'}{' '}
+              {mode === 'login' ? t('auth.noAccount') : t('auth.hasAccount')}{' '}
               <button
                 type="button"
                 className="auth-inline-link"
                 onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
               >
-                {mode === 'login' ? 'Regisztrálj itt' : 'Jelentkezz be'}
+                {mode === 'login' ? t('auth.registerHere') : t('auth.loginHere')}
               </button>
             </p>
 
             {/* Interaktív segédsáv: demófiók és cica-állapot kipróbálás */}
             <div className="auth-helper-bar">
               <button type="button" className="auth-chip" onClick={fillDemoAccount} title="bela@kalandozok.hu / titok123">
-                <Sparkles size={13} /> Tesztfiók kitöltése
+                <Sparkles size={13} /> {t('auth.demoFill')}
               </button>
 
-              <div className="auth-mood-pills" aria-label="Cica hangulat előnézet">
+              <div className="auth-mood-pills" aria-label="Cat state preview">
                 <button
                   type="button"
                   className={`auth-mood-btn ${catState === 'idle' ? 'is-active' : ''}`}
                   onClick={() => { setCatState('idle'); setError(''); setSuccessMsg(''); }}
                 >
-                  Figyel
+                  {t('auth.moodIdle')}
                 </button>
                 <button
                   type="button"
                   className={`auth-mood-btn ${catState === 'sad' ? 'is-active' : ''}`}
-                  onClick={() => triggerSadError('Hoppá! Hibás jelszó vagy hiányzó adat.')}
+                  onClick={() => triggerSadError(t('auth.errDemo'))}
                 >
-                  Szomorú
+                  {t('auth.moodSad')}
                 </button>
                 <button
                   type="button"
                   className={`auth-mood-btn ${catState === 'happy' ? 'is-active' : ''}`}
-                  onClick={() => { setCatState('happy'); setError(''); setSuccessMsg('Hurrá! A cica örül a sikernek!'); }}
+                  onClick={() => { setCatState('happy'); setError(''); setSuccessMsg(t('auth.successDemo')); }}
                 >
-                  Boldog
+                  {t('auth.moodHappy')}
                 </button>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from './ProductCard';
 import './FeaturedProducts.css';
 import { natEgy } from '../utils/errors';
@@ -9,6 +10,7 @@ function FeaturedProducts({ onAddToCart }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const { t } = useThemeLang();
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
@@ -28,8 +30,8 @@ function FeaturedProducts({ onAddToCart }) {
   return (
     <section className="featured-box-wrapper">
       <div className="section-head">
-        <h2>Kiemelt termékek</h2>
-        <Link to="/termekek" className="view-all-link">Összes termék</Link>
+        <h2>{t('home.featuredTitle')}</h2>
+        <Link to="/termekek" className="view-all-link">{t('home.viewAll')}</Link>
       </div>
 
       {loading && (

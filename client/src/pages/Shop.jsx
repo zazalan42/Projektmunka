@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from '../components/ProductCard';
 import './Shop.css';
 import { natEgy } from '../utils/errors';
@@ -8,6 +9,7 @@ import { natEgy } from '../utils/errors';
 function Shop({ onAddToCart }) {
   const [searchParams] = useSearchParams();
   const categoryId = searchParams.get('category');
+  const { t, trCategory } = useThemeLang();
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -59,18 +61,18 @@ function Shop({ onAddToCart }) {
 
   return (
     <div className="shop-page">
-      <h1 className="shop-title">{activeCategory ? activeCategory.nev : 'Összes termék'}</h1>
+      <h1 className="shop-title">{activeCategory ? trCategory(activeCategory.nev) : t('shop.allProducts')}</h1>
       {activeCategory && activeCategory.leiras && (
         <p className="shop-subtitle">{activeCategory.leiras}</p>
       )}
 
       <div className="shop-layout">
-        <aside className="shop-filters" aria-label="Szűrők">
-          <h2>Kategóriák</h2>
+        <aside className="shop-filters" aria-label={t('shop.categories')}>
+          <h2>{t('shop.categories')}</h2>
           <ul className="filter-list">
             <li>
               <Link to="/termekek" className={!categoryId ? 'filter-link active' : 'filter-link'}>
-                Összes termék
+                {t('shop.allProducts')}
               </Link>
             </li>
             {categories.map(cat => (
@@ -79,7 +81,7 @@ function Shop({ onAddToCart }) {
                   to={`/termekek?category=${cat.id}`}
                   className={String(cat.id) === categoryId ? 'filter-link active' : 'filter-link'}
                 >
-                  {cat.nev}
+                  {trCategory(cat.nev)}
                 </Link>
               </li>
             ))}
@@ -91,20 +93,20 @@ function Shop({ onAddToCart }) {
               checked={onlyInStock}
               onChange={(e) => setOnlyInStock(e.target.checked)}
             />
-            Csak raktáron lévők
+            {t('shop.onlyInStock')}
           </label>
         </aside>
 
         <section>
           <div className="shop-toolbar">
-            <span className="result-count">{loading ? '' : `${visibleProducts.length} termék`}</span>
+            <span className="result-count">{loading ? '' : `${visibleProducts.length} ${t('shop.productCount')}`}</span>
 
             <label className="sort-select">
-              Rendezés
+              {t('shop.sortBy')}
               <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                <option value="name">Név szerint</option>
-                <option value="price-asc">Ár: növekvő</option>
-                <option value="price-desc">Ár: csökkenő</option>
+                <option value="name">{t('shop.sortName')}</option>
+                <option value="price-asc">{t('shop.sortPriceAsc')}</option>
+                <option value="price-desc">{t('shop.sortPriceDesc')}</option>
               </select>
             </label>
           </div>
@@ -124,8 +126,8 @@ function Shop({ onAddToCart }) {
 
           {!loading && !error && visibleProducts.length === 0 && (
             <div className="status-message">
-              <strong>Nincs a szűrőknek megfelelő termék.</strong>
-              <Link to="/termekek" className="view-all-link">Összes termék megtekintése</Link>
+              <strong>{t('shop.emptyTitle')}</strong>
+              <Link to="/termekek" className="view-all-link">{t('shop.viewAllProducts')}</Link>
             </div>
           )}
 

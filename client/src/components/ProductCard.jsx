@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Check } from 'lucide-react';
+import { useThemeLang } from '../context/ThemeLangContext';
 import PotionBottle, { potionLook } from './PotionBottle';
 import { formatFantasyCurrency } from '../utils/currency';
 import './ProductCard.css';
@@ -9,6 +10,7 @@ import './ProductCard.css';
 function ProductCard({ product, onAddToCart }) {
   // Ha a gombra kattintottak, rövid ideig "Kosárba téve" feliratot mutatunk
   const [added, setAdded] = useState(false);
+  const { t, trCategory } = useThemeLang();
 
   const look = potionLook(product.kategoria_nev);
   const outOfStock = product.keszlet_db === 0;
@@ -38,7 +40,7 @@ function ProductCard({ product, onAddToCart }) {
         </div>
 
         <div className="potion-card-body">
-          <span className="potion-card-category">{product.kategoria_nev || 'Főzet'}</span>
+          <span className="potion-card-category">{trCategory(product.kategoria_nev)}</span>
           <h4 className="potion-card-title">{product.nev}</h4>
           <p className="potion-card-desc">{product.leiras}</p>
         </div>
@@ -53,7 +55,7 @@ function ProductCard({ product, onAddToCart }) {
           disabled={outOfStock || added}
         >
           {added ? <Check size={16} /> : <ShoppingBag size={16} />}
-          {outOfStock ? 'Elfogyott' : added ? 'Kosárba téve' : 'Kosárba'}
+          {outOfStock ? t('card.outOfStock') : added ? t('card.added') : t('card.addToCart')}
         </button>
       </div>
     </article>

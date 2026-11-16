@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X, Sparkles } from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from './ProductCard';
 import './SearchModal.css';
 
 // Kereső modal ablak (Hanna vázlata: "írd ide mit szeretnél")
 function SearchModal({ isOpen, onClose, onAddToCart }) {
+  const { t } = useThemeLang();
   const [searchTerm, setSearchTerm] = useState('');
   const [results, setResults] = useState({ products: [], blogs: [] });
   const [loading, setLoading] = useState(false);
@@ -42,19 +44,19 @@ function SearchModal({ isOpen, onClose, onAddToCart }) {
           <input
             type="text"
             className="search-field"
-            placeholder="írd ide mit szeretnél (pl. gyógyító, mana, tűz)..."
+            placeholder={t('search.placeholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             autoFocus
           />
-          <button className="search-close-btn" onClick={onClose}><X size={22} /></button>
+          <button className="search-close-btn" onClick={onClose} aria-label={t('nav.closeAria')}><X size={22} /></button>
         </div>
 
         <div className="search-results-area">
-          {loading && <div className="search-status-text">Főzetek kutatása a könyvtárban...</div>}
+          {loading && <div className="search-status-text">{t('search.searching')}</div>}
 
           {!loading && searchTerm && results.products.length === 0 && results.blogs.length === 0 && (
-            <div className="search-status-text">Nem található ilyen varázsital vagy feljegyzés.</div>
+            <div className="search-status-text">{t('search.empty')}</div>
           )}
 
           {/* Találati termékek listája */}

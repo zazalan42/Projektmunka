@@ -3,6 +3,7 @@ import { Leaf, Gem, Droplets, Sprout, Feather, Sparkles, X, RotateCcw, Check, Sh
 import Cauldron from '../components/Cauldron';
 import PotionBottle from '../components/PotionBottle';
 import { formatFantasyCurrency } from '../utils/currency';
+import { useThemeLang } from '../context/ThemeLangContext';
 import { tint, shade, blend } from '../utils/color';
 import {
   INGREDIENT_CATEGORIES,
@@ -49,6 +50,7 @@ const orbVars = (color) => ({ '--c': color, '--c-light': tint(color, 0.55), '--c
 
 // Egyedi főzet kevergető: hozzávalók húzása az üstbe, majd elnevezés és kosárba tétel
 function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
+  const { t } = useThemeLang();
   const [picked, setPicked] = useState([]);
   const [dragging, setDragging] = useState(null);
   const [isOver, setIsOver] = useState(false);
@@ -183,17 +185,17 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
 
   const statusText =
     picked.length === 0
-      ? 'Húzz három hozzávalót az üstbe'
+      ? t('builder.statusEmpty')
       : full
-        ? 'Az üst készen áll, a főzet összeáll…'
-        : `${picked.length}/${MAX_INGREDIENTS} · még ${MAX_INGREDIENTS - picked.length} hozzávaló kell`;
+        ? t('builder.statusFull')
+        : `${picked.length}/${MAX_INGREDIENTS} · ${MAX_INGREDIENTS - picked.length} ${t('builder.statusRemaining')}`;
 
   return (
     <div className="builder-page" style={{ '--potion': potionColor }}>
       <header className="builder-hero">
-        <span className="builder-eyebrow">Új funkció</span>
-        <h1>Keverd ki a saját főzeted</h1>
-        <p>Válassz három hozzávalót a polcokról, dobd az üstbe, és nevezd el az alkotásod.</p>
+        <span className="builder-eyebrow">{t('builder.eyebrow')}</span>
+        <h1>{t('builder.title')}</h1>
+        <p>{t('builder.subtitle')}</p>
       </header>
 
       <div className="builder-layout">
@@ -278,11 +280,11 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
 
               <p className="stage-status">{statusText}</p>
               {picked.length > 0 && (
-                <p className="stage-price">Várható ár: <strong>{formatFantasyCurrency(price)}</strong></p>
+                <p className="stage-price">{t('builder.expectedPrice')} <strong>{formatFantasyCurrency(price)}</strong></p>
               )}
               {picked.length > 0 && !full && (
                 <button type="button" className="text-btn" onClick={reset}>
-                  <RotateCcw size={14} /> Újrakezdés
+                  <RotateCcw size={14} /> {t('builder.restart')}
                 </button>
               )}
             </div>
@@ -305,12 +307,12 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                 <div className="complete-shadow" />
               </div>
 
-              <h2 className="complete-title">{added ? 'A főzeted a kosárban van' : 'A főzeted elkészült'}</h2>
+              <h2 className="complete-title">{added ? t('builder.inCartTitle') : t('builder.completeTitle')}</h2>
               <p className="complete-ingredients">{picked.map((i) => i.nev).join(' · ')}</p>
 
               {!added ? (
                 <div className="complete-form">
-                  <label className="name-label" htmlFor="potion-name">A főzet neve</label>
+                  <label className="name-label" htmlFor="potion-name">{t('builder.nameLabel')}</label>
                   <div className="name-field">
                     <input
                       id="potion-name"
@@ -318,7 +320,7 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                       type="text"
                       value={name}
                       maxLength={36}
-                      placeholder="pl. Éjféli Ragyogás"
+                      placeholder={t('builder.namePlaceholder')}
                       autoComplete="off"
                       onChange={(e) => setName(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleBrew(); }}
@@ -327,8 +329,8 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                       type="button"
                       className="name-suggest"
                       onClick={() => setName(suggestName(picked))}
-                      title="Névjavaslat"
-                      aria-label="Névjavaslat kérése"
+                      title={t('builder.nameSuggest')}
+                      aria-label={t('builder.nameSuggest')}
                     >
                       <Wand2 size={16} />
                     </button>
@@ -343,24 +345,24 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                     disabled={!name.trim() || brewing}
                   >
                     {brewing ? (
-                      <><span className="brew-spinner" aria-hidden="true" /> Főzés…</>
+                      <><span className="brew-spinner" aria-hidden="true" /> {t('builder.brewing')}</>
                     ) : (
-                      <><ShoppingBag size={18} /> Megfőzöm és kosárba teszem</>
+                      <><ShoppingBag size={18} /> {t('builder.brewBtn')}</>
                     )}
                   </button>
 
                   <button type="button" className="text-btn" onClick={reset}>
-                    <RotateCcw size={14} /> Másik főzet keverése
+                    <RotateCcw size={14} /> {t('builder.brewAnother')}
                   </button>
                 </div>
               ) : (
                 <div className="complete-form">
                   <p className="done-name"><Check size={18} /> „{name.trim()}”</p>
                   <button type="button" className="brew-btn" onClick={onOpenCart}>
-                    <ShoppingBag size={18} /> Kosár megnyitása
+                    <ShoppingBag size={18} /> {t('builder.openCart')}
                   </button>
                   <button type="button" className="text-btn" onClick={reset}>
-                    <RotateCcw size={14} /> Új főzet keverése
+                    <RotateCcw size={14} /> {t('builder.brewAnother')}
                   </button>
                 </div>
               )}

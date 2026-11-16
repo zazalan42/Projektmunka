@@ -1,11 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
+import { useThemeLang } from '../context/ThemeLangContext';
 import PotionBottle from './PotionBottle';
 import './SideMenu.css';
 
-// Mobil oldalmenü: ugyanazok a pontok, mint a fejlécben
+// Mobil oldalmenü: ugyanazok a pontok, mint a fejlécben (Belépés link nélkül)
 function SideMenu({ isOpen, onClose }) {
+  const { t } = useThemeLang();
+
   if (!isOpen) return null;
 
   return (
@@ -18,29 +21,26 @@ function SideMenu({ isOpen, onClose }) {
             <PotionBottle categoryName="Varázsitalok" size={20} />
             <span className="drawer-title">Potion Point</span>
           </div>
-          <button className="close-btn" onClick={onClose} aria-label="Bezárás">
+          <button className="close-btn" onClick={onClose} aria-label={t('nav.closeAria')}>
             <X size={22} />
           </button>
         </div>
 
         <nav className="drawer-nav">
           <Link to="/" className="nav-item main-link" onClick={onClose}>
-            Főoldal
+            {t('nav.home')}
           </Link>
           <Link to="/termekek" className="nav-item main-link" onClick={onClose}>
-            Termékek
+            {t('nav.products')}
           </Link>
           <Link to="/blog" className="nav-item main-link" onClick={onClose}>
-            Blog
+            {t('nav.blog')}
           </Link>
           <Link to="/sajat-fozet" className="nav-item main-link" onClick={onClose}>
-            Főzetkeverő
+            {t('nav.builder')}
           </Link>
           <Link to="/kapcsolat" className="nav-item main-link" onClick={onClose}>
-            Kapcsolat
-          </Link>
-          <Link to="/bejelentkezes" className="nav-item main-link" onClick={onClose}>
-            Belépés / Regisztráció
+            {t('nav.contact')}
           </Link>
         </nav>
       </aside>

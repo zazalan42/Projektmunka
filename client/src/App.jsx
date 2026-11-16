@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, AuthContext } from './context/AuthContext';
 import { CartProvider, CartContext } from './context/CartContext';
+import { ThemeLangProvider } from './context/ThemeLangContext';
 
 import Layout from './components/Layout';
 import Navbar from './components/Navbar';
@@ -10,7 +11,6 @@ import SideMenu from './components/SideMenu';
 import CartDrawer from './components/CartDrawer';
 import SearchModal from './components/SearchModal';
 import LoginModal from './components/LoginModal';
-import RegisterModal from './components/RegisterModal';
 import ProfileDropdown from './components/ProfileDropdown';
 
 import Home from './pages/Home';
@@ -23,7 +23,6 @@ import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
 import Contact from './pages/Contact';
 import PotionBuilder from './pages/PotionBuilder';
-import AuthPage from './pages/AuthPage';
 
 import AdminLayout from './components/AdminLayout';
 import AdminProducts from './pages/AdminProducts';
@@ -37,15 +36,43 @@ function MainShop() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [registerOpen, setRegisterOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState('login');
 
-  // Oldalcím: a főoldalon "Potion Point - Főoldal", máshol csak "Potion Point"
+  const { user } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Oldalcím: a főoldalon "Potion Point - Főoldal", máshol csak "Potion Point"
   useEffect(() => {
     document.title = location.pathname === '/' ? 'Potion Point - Főoldal' : 'Potion Point';
   }, [location.pathname]);
+
+  // Ha valaki közvetlenül a régi /bejelentkezes vagy /regisztracio URL-re érkezik,
+  // megnyitjuk a modált és a főoldalra irányítjuk
+  useEffect(() => {
+    const p = location.pathname;
+    if (p === '/bejelentkezes' || p === '/login') {
+      setAuthModalMode('login');
+      setAuthModalOpen(true);
+      navigate('/', { replace: true });
+    } else if (p === '/regisztracio' || p === '/register') {
+      setAuthModalMode('register');
+      setAuthModalOpen(true);
+      navigate('/', { replace: true });
+    }
+  }, [location.pathname, navigate]);
+
+  // Jobb felső profil ikon: kijelentkezve azonnal az Auth Modalt nyitja meg,
+  // bejelentkezve pedig a felhasználói profil panelt
+  const handleProfileClick = () => {
+    if (!user) {
+      setAuthModalMode('login');
+      setAuthModalOpen(true);
+    } else {
+      setProfileOpen((prev) => !prev);
+    }
+  };
 
   return (
     <CartContext.Consumer>
@@ -57,7 +84,7 @@ function MainShop() {
                 onOpenMenu={() => setMenuOpen(true)}
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenCart={() => setCartOpen(true)}
-                onToggleProfile={() => setProfileOpen(!profileOpen)}
+                onProfileClick={handleProfileClick}
                 cartCount={totalItemCount}
               />
             }
@@ -73,10 +100,6 @@ function MainShop() {
               {/* A régi "Hamarosan" cím átirányít az új főzetkeverőre */}
               <Route path="/hamarosan" element={<Navigate to="/sajat-fozet" replace />} />
               <Route path="/kapcsolat" element={<Contact />} />
-              <Route path="/bejelentkezes" element={<AuthPage initialMode="login" />} />
-              <Route path="/regisztracio" element={<AuthPage initialMode="register" />} />
-              <Route path="/login" element={<AuthPage initialMode="login" />} />
-              <Route path="/register" element={<AuthPage initialMode="register" />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/rendeles-sikeres" element={<OrderSuccess />} />
               <Route path="/rendelesek" element={<MyOrders />} />
@@ -101,7 +124,7 @@ function MainShop() {
             cartItems={cartItems}
             onUpdateQuantity={updateQuantity}
             onRemoveItem={removeFromCart}
-            onProceedToCheckout={() => window.location.href = '/checkout'}
+            onProceedToCheckout={() => navigate('/checkout')}
           />
           <SearchModal 
             isOpen={searchOpen} 
@@ -111,18 +134,13 @@ function MainShop() {
           <ProfileDropdown 
             isOpen={profileOpen} 
             onClose={() => setProfileOpen(false)}
-            onOpenLogin={() => navigate('/bejelentkezes')}
-            onOpenRegister={() => navigate('/regisztracio')}
+            onOpenLogin={() => { setAuthModalMode('login'); setAuthModalOpen(true); }}
+            onOpenRegister={() => { setAuthModalMode('register'); setAuthModalOpen(true); }}
           />
           <LoginModal 
-            isOpen={loginOpen} 
-            onClose={() => setLoginOpen(false)}
-            onSwitchToRegister={() => { setLoginOpen(false); setRegisterOpen(true); }}
-          />
-          <RegisterModal 
-            isOpen={registerOpen} 
-            onClose={() => setRegisterOpen(false)}
-            onSwitchToLogin={() => { setRegisterOpen(false); setLoginOpen(true); }}
+            isOpen={authModalOpen} 
+            initialMode={authModalMode}
+            onClose={() => setAuthModalOpen(false)}
           />
         </>
       )}
@@ -132,13 +150,15 @@ function MainShop() {
 
 function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <BrowserRouter>
-          <MainShop />
-        </BrowserRouter>
-      </CartProvider>
-    </AuthProvider>
+    <ThemeLangProvider>
+      <AuthProvider>
+        <CartProvider>
+          <BrowserRouter>
+            <MainShop />
+          </BrowserRouter>
+        </CartProvider>
+      </AuthProvider>
+    </ThemeLangProvider>
   );
 }
 

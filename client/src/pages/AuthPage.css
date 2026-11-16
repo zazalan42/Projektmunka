@@ -524,3 +524,84 @@
     justify-content: center;
   }
 }
+
+/* ---------- Sötét mód (.dark) támogatás az Auth Modalhoz ---------- */
+
+html.dark .cat-speech-pill {
+  background: rgba(26, 23, 46, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6);
+}
+
+html.dark .cat-speech-pill.state-sad {
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+html.dark .cat-speech-pill.state-happy {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+html.dark .auth-glass-card {
+  background: rgba(22, 19, 40, 0.82);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 32px 80px -20px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html.dark .auth-segmented {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .auth-segment-indicator {
+  background: #2b264d;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .auth-input-wrap input {
+  background: rgba(15, 13, 28, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+}
+
+html.dark .auth-input-wrap input:focus {
+  background: #141126;
+  border-color: #8b6eff;
+  box-shadow: 0 0 0 4px rgba(139, 110, 255, 0.22);
+}
+
+html.dark .auth-banner-error {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+
+html.dark .auth-banner-success {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+html.dark .auth-mood-pills {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .auth-mood-btn.is-active {
+  background: #2b264d;
+  color: #fff;
+}
+
+html.dark .auth-modal-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--slate);
+}
+
+html.dark .auth-modal-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
