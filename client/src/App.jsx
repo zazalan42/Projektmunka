@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider, CartContext } from './context/CartContext';
 
@@ -23,6 +23,7 @@ import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
 import Contact from './pages/Contact';
 import PotionBuilder from './pages/PotionBuilder';
+import AuthPage from './pages/AuthPage';
 
 import AdminLayout from './components/AdminLayout';
 import AdminProducts from './pages/AdminProducts';
@@ -41,6 +42,7 @@ function MainShop() {
 
   // Oldalcím: a főoldalon "Potion Point - Főoldal", máshol csak "Potion Point"
   const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
     document.title = location.pathname === '/' ? 'Potion Point - Főoldal' : 'Potion Point';
   }, [location.pathname]);
@@ -71,6 +73,10 @@ function MainShop() {
               {/* A régi "Hamarosan" cím átirányít az új főzetkeverőre */}
               <Route path="/hamarosan" element={<Navigate to="/sajat-fozet" replace />} />
               <Route path="/kapcsolat" element={<Contact />} />
+              <Route path="/bejelentkezes" element={<AuthPage initialMode="login" />} />
+              <Route path="/regisztracio" element={<AuthPage initialMode="register" />} />
+              <Route path="/login" element={<AuthPage initialMode="login" />} />
+              <Route path="/register" element={<AuthPage initialMode="register" />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/rendeles-sikeres" element={<OrderSuccess />} />
               <Route path="/rendelesek" element={<MyOrders />} />
@@ -105,8 +111,8 @@ function MainShop() {
           <ProfileDropdown 
             isOpen={profileOpen} 
             onClose={() => setProfileOpen(false)}
-            onOpenLogin={() => setLoginOpen(true)}
-            onOpenRegister={() => setRegisterOpen(true)}
+            onOpenLogin={() => navigate('/bejelentkezes')}
+            onOpenRegister={() => navigate('/regisztracio')}
           />
           <LoginModal 
             isOpen={loginOpen} 

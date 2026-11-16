@@ -1,0 +1,294 @@
+.black-cat-wrapper {
+  position: relative;
+  width: 210px;
+  height: 158px;
+  margin: 0 auto -22px;
+  z-index: 10;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.black-cat-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 22px rgba(30, 27, 75, 0.14));
+}
+
+/* Hátsó finom varázsfény */
+.cat-aura {
+  fill: rgba(124, 92, 255, 0.16);
+  filter: blur(18px);
+  transition: fill 0.4s ease-in-out, transform 0.4s ease-in-out, opacity 0.4s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.state-sad .cat-aura {
+  fill: rgba(56, 189, 248, 0.18);
+  transform: scale(0.9);
+}
+
+.state-happy .cat-aura {
+  fill: rgba(255, 95, 162, 0.28);
+  transform: scale(1.22);
+}
+
+/* ---------- Fej és szem követés (kurzor / beviteli mező felé) ---------- */
+
+.cat-head-motion {
+  transform: translate(var(--head-x, 0px), var(--head-y, 0px)) rotate(var(--head-rot, 0deg));
+  transform-origin: 110px 104px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-pupil {
+  transform: translate(var(--pupil-x, 0px), var(--pupil-y, 0px));
+  transition: transform 0.18s ease-out;
+}
+
+/* ---------- Alapállapot (Idle): pislogás, farokcsóválás, lélegzés ---------- */
+
+.cat-tail-group {
+  transform-origin: 138px 142px;
+  animation: cat-tail-wag 3.2s ease-in-out infinite;
+  transition: transform 0.4s ease-in-out;
+}
+
+@keyframes cat-tail-wag {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(9deg); }
+}
+
+.cat-blink-lid {
+  transform-box: fill-box;
+  transform-origin: top center;
+  transform: scaleY(0);
+  animation: cat-blink 4.6s ease-in-out infinite;
+}
+
+@keyframes cat-blink {
+  0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(0); }
+  46%, 94% { transform: scaleY(1.05); }
+}
+
+.cat-hat-charm {
+  transform-origin: 130px 14px;
+  animation: cat-charm-sway 2.8s ease-in-out infinite;
+}
+
+@keyframes cat-charm-sway {
+  0%, 100% { transform: translate(130px, 14px) rotate(-6deg); }
+  50% { transform: translate(130px, 14px) rotate(8deg); }
+}
+
+/* Fülek és boszorkánykalap sima átmenete */
+.cat-ear-left {
+  transform-origin: 78px 72px;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-ear-right {
+  transform-origin: 142px 72px;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-witch-hat {
+  transform-origin: 110px 52px;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Jelszó gépelésekor kíváncsian előredől */
+.is-peeking .cat-head-Pose {
+  transform: translateY(2px) scale(1.02);
+}
+
+.cat-head-Pose {
+  transform-origin: 110px 92px;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Alapértelmezett láthatóságok ---------- */
+
+.cat-sad-lid {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease-in-out, transform 0.35s ease-in-out;
+}
+
+.cat-eyes-happy,
+.cat-mouth-sad,
+.cat-mouth-happy {
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.cat-eyes-standard,
+.cat-mouth-idle {
+  opacity: 1;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.cat-sad-fx,
+.cat-celebration-fx {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-in-out;
+}
+
+/* ---------- SZOMORÚ ÁLLAPOT (state-sad): lekonyuló fülek, könnycsepp, sóhaj ---------- */
+
+.state-sad .cat-ear-left {
+  transform: rotate(-28deg) translateY(5px);
+}
+
+.state-sad .cat-ear-right {
+  transform: rotate(28deg) translateY(5px);
+}
+
+.state-sad .cat-witch-hat {
+  transform: translateY(3px) rotate(-4deg);
+}
+
+.state-sad .cat-head-Pose {
+  transform: translateY(6px);
+}
+
+.state-sad .cat-sad-lid {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.state-sad .cat-mouth-idle {
+  opacity: 0;
+}
+
+.state-sad .cat-mouth-sad {
+  opacity: 1;
+}
+
+.state-sad .cat-tail-group {
+  animation: cat-tail-sad 4.5s ease-in-out infinite;
+}
+
+@keyframes cat-tail-sad {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(27deg); }
+}
+
+.state-sad .cat-sad-fx {
+  opacity: 1;
+}
+
+.state-sad .cat-tear,
+.state-sad .cat-tear-shine {
+  animation: cat-tear-drop 1.9s ease-in-out infinite;
+}
+
+@keyframes cat-tear-drop {
+  0% { transform: translateY(-3px) scale(0.5); opacity: 0; }
+  25% { transform: translateY(0) scale(1); opacity: 1; }
+  80% { transform: translateY(8px) scale(0.95); opacity: 0.9; }
+  100% { transform: translateY(13px) scale(0.4); opacity: 0; }
+}
+
+.state-sad .cat-sigh {
+  animation: cat-sigh-puff 2.2s ease-out infinite;
+  transform-origin: 120px 104px;
+}
+
+@keyframes cat-sigh-puff {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  30% { opacity: 0.85; }
+  100% { transform: translate(16px, -8px) scale(1.25); opacity: 0; }
+}
+
+/* ---------- BOLDOG ÁLLAPOT (state-happy): ugrás, mosolygó szemek, szikrák és szívek ---------- */
+
+.state-happy .cat-whole-body {
+  animation: cat-pounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+  transform-origin: 110px 150px;
+}
+
+@keyframes cat-pounce {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-11px) scale(1.04, 0.98); }
+}
+
+.state-happy .cat-ear-left {
+  transform: rotate(7deg) translateY(-2px);
+}
+
+.state-happy .cat-ear-right {
+  transform: rotate(-7deg) translateY(-2px);
+}
+
+.state-happy .cat-witch-hat {
+  animation: cat-hat-bounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}
+
+@keyframes cat-hat-bounce {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-5px) rotate(4deg); }
+}
+
+.state-happy .cat-eyes-standard,
+.state-happy .cat-mouth-idle {
+  opacity: 0;
+}
+
+.state-happy .cat-eyes-happy,
+.state-happy .cat-mouth-happy {
+  opacity: 1;
+}
+
+.state-happy .cat-tail-group {
+  animation: cat-tail-happy 0.38s ease-in-out infinite;
+}
+
+@keyframes cat-tail-happy {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(16deg); }
+}
+
+.state-happy .cat-paw-left {
+  animation: cat-paw-tap 0.45s ease-in-out infinite alternate;
+}
+
+.state-happy .cat-paw-right {
+  animation: cat-paw-tap 0.45s ease-in-out 0.22s infinite alternate;
+}
+
+@keyframes cat-paw-tap {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+
+.state-happy .cat-celebration-fx {
+  opacity: 1;
+}
+
+.state-happy .cat-spark-particle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-spark-pop 1.15s ease-out infinite;
+}
+
+@keyframes cat-spark-pop {
+  0% { transform: translateY(6px) scale(0.2) rotate(0deg); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-18px) scale(1.15) rotate(60deg); opacity: 0; }
+}
+
+.state-happy .cat-heart-particle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-heart-rise 1.35s ease-out infinite;
+}
+
+@keyframes cat-heart-rise {
+  0% { transform: translateY(8px) scale(0.3); opacity: 0; }
+  30% { opacity: 0.95; }
+  100% { transform: translateY(-24px) scale(1.1); opacity: 0; }
+}
