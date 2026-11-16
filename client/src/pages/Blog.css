@@ -1,41 +1,177 @@
-.page-intro {
-  margin-bottom: 2rem;
+.blog-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
 }
 
-.page-intro h1 {
-  font-size: clamp(2rem, 4vw, 2.8rem);
-  margin-bottom: 0.4rem;
+.blog-page-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
 }
 
-.page-intro p {
+.blog-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--verdigris-dark);
+  background: var(--verdigris-tint);
+  border-radius: 999px;
+}
+
+.blog-page-hero h1 {
+  font-size: clamp(2.5rem, 5.5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.03;
+}
+
+.blog-page-hero p {
+  margin-top: 0.75rem;
+  font-size: 1.1rem;
   color: var(--slate);
-  max-width: 60ch;
+  max-width: 54ch;
 }
+
+.blog-admin-new-btn {
+  border-radius: 999px;
+  padding: 0.8rem 1.4rem;
+}
+
+/* ---------- Kiemelt cikk kártya (Glassmorphism) ---------- */
+
+.blog-featured-card {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 60px -24px rgba(30, 27, 75, 0.16),
+    0 0 0 1px rgba(30, 27, 75, 0.05);
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, border-color 0.3s ease-in-out;
+}
+
+.blog-featured-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(124, 92, 255, 0.35);
+  box-shadow:
+    0 32px 72px -22px rgba(124, 92, 255, 0.26),
+    0 0 0 1px rgba(124, 92, 255, 0.22);
+}
+
+html.dark .blog-featured-card,
+html.dark .blog-post {
+  background: rgba(24, 22, 43, 0.78);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.blog-featured-link {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  color: inherit;
+  text-decoration: none;
+}
+
+.blog-featured-cover-wrap {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--verdigris-tint);
+}
+
+.blog-featured-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-featured-card:hover .blog-featured-cover {
+  transform: scale(1.04);
+}
+
+.blog-featured-badge {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(109, 74, 255, 0.88);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+}
+
+.blog-featured-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2.5rem;
+}
+
+.blog-featured-content h2 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.blog-featured-excerpt {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--slate);
+}
+
+/* ---------- Cikkek rácsa ---------- */
 
 .blog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 2rem;
   align-items: stretch;
 }
 
 .blog-skeleton {
-  height: 340px;
+  height: 380px;
+  border-radius: 28px;
 }
 
-/* Bejegyzés kártya: felül a borítókép, alatta a szöveg */
 .blog-post {
   display: flex;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 28px;
   overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow:
+    0 16px 40px -22px rgba(30, 27, 75, 0.14),
+    0 0 0 1px rgba(30, 27, 75, 0.05);
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, border-color 0.3s ease-in-out;
 }
 
 .blog-post:hover {
-  border-color: var(--verdigris);
-  box-shadow: var(--shadow-pop);
+  transform: translateY(-6px);
+  border-color: rgba(124, 92, 255, 0.35);
+  box-shadow:
+    0 28px 64px -20px rgba(124, 92, 255, 0.25),
+    0 0 0 1px rgba(124, 92, 255, 0.22);
 }
 
 .blog-post-link {
@@ -46,52 +182,89 @@
   text-decoration: none;
 }
 
+.blog-post-cover-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--verdigris-tint);
+}
+
 .blog-post-cover {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background: var(--verdigris-tint);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-post:hover .blog-post-cover {
+  transform: scale(1.05);
 }
 
 .blog-post-body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: 1.3rem 1.5rem 1.5rem;
+  gap: 0.75rem;
+  padding: 1.65rem 1.75rem 1.75rem;
 }
 
 .blog-post h2 {
-  font-size: 1.25rem;
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .blog-post-excerpt {
   color: var(--slate);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .blog-post-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
-  margin-top: auto;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--slate);
 }
 
 .blog-post-meta span {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
 }
 
 .blog-post-more {
-  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--verdigris-dark);
-  font-weight: 600;
-  border-bottom: 2px solid var(--sun);
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: gap 0.25s ease, color 0.25s ease;
 }
 
-.blog-post:hover .blog-post-more {
+.blog-post:hover .blog-post-more,
+.blog-featured-card:hover .blog-post-more {
+  gap: 0.65rem;
   color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .blog-featured-link {
+    grid-template-columns: 1fr;
+  }
+
+  .blog-featured-content {
+    padding: 1.75rem;
+  }
 }

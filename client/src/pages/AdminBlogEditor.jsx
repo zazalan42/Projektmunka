@@ -1,24 +1,67 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Bold, Italic, Heading, List, Quote, Code, Link as LinkIcon, Image as ImageIcon } from 'lucide-react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import {
+  Bold,
+  Italic,
+  Heading,
+  List,
+  Quote,
+  Code,
+  Link as LinkIcon,
+  Image as ImageIcon,
+  Calendar,
+  Sparkles,
+  Upload,
+  Trash2,
+  Send,
+  Save,
+  ArrowLeft,
+} from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { useThemeLang } from '../context/ThemeLangContext';
 import MarkdownView, { uploadUrl } from '../components/MarkdownView';
 import { wrapSelection, insertAtCursor, prefixLines } from '../utils/markdown-edit';
 import { natEgy } from '../utils/errors';
 import './AdminAddProduct.css';
 import './AdminBlogEditor.css';
 
-// Admin blog szerkesztő: Markdown szövegmező eszköztárral, képfeltöltéssel és élő előnézettel
+// Gyors borítókép javaslatok egy kattintással
+const PRESET_COVERS = [
+  {
+    label: 'Misztikus Labor',
+    url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    label: 'Aranyló Olajok',
+    url: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    label: 'Rubin Elixír',
+    url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    label: 'Csillagos Éj',
+    url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80',
+  },
+];
+
+function todayIsoDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// Admin blog szerkesztő: Cím, Dátum, Borítókép URL, Kivonat és Formázott Szöveg (Rich Text / Markdown) + Élő előnézet
 function AdminBlogEditor() {
   const { token } = useContext(AuthContext);
+  const { lang } = useThemeLang();
   const navigate = useNavigate();
-  const { id } = useParams(); // ha van id, akkor módosítás, különben új bejegyzés
+  const { id } = useParams();
 
   const [cim, setCim] = useState('');
+  const [datum, setDatum] = useState(todayIsoDate());
   const [kivonat, setKivonat] = useState('');
   const [tartalom, setTartalom] = useState('');
   const [boritokep, setBoritokep] = useState('');
-  const [statusz, setStatusz] = useState('piszkozat');
+  const [statusz, setStatusz] = useState('kozzetett');
 
   const [loadingPost, setLoadingPost] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -38,7 +81,7 @@ function AdminBlogEditor() {
 
     setLoadingPost(true);
     fetch(`${API_BASE_URL}/admin/blog/${id}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
     })
       .then(async (res) => {
         const data = await res.json();
@@ -47,14 +90,15 @@ function AdminBlogEditor() {
         setKivonat(data.kivonat || '');
         setTartalom(data.tartalom || '');
         setBoritokep(data.boritokep_url || '');
-        setStatusz(data.statusz === 'kozzetett' ? 'kozzetett' : 'piszkozat');
+        setStatusz(data.statusz === 'piszkozat' ? 'piszkozat' : 'kozzetett');
+        if (data.kozzetetel_ideje) {
+          setDatum(new Date(data.kozzetetel_ideje).toISOString().slice(0, 10));
+        }
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoadingPost(false));
-  }, [id]);
+  }, [id, token]);
 
-  // Új szöveg beállítása, majd a kijelölés visszaállítása a szövegmezőben.
-  // A kijelölést csak a frissítés után lehet beállítani, ezért kell a requestAnimationFrame.
   const applyEdit = (result) => {
     setTartalom(result.text);
     requestAnimationFrame(() => {
@@ -65,7 +109,6 @@ function AdminBlogEditor() {
     });
   };
 
-  // Eszköztár gombok: a szövegmező jelenlegi kijelölését használják
   const handleWrap = (before, after, placeholder) => {
     const ta = textareaRef.current;
     applyEdit(wrapSelection(tartalom, ta.selectionStart, ta.selectionEnd, before, after, placeholder));
@@ -76,32 +119,29 @@ function AdminBlogEditor() {
     applyEdit(prefixLines(tartalom, ta.selectionStart, ta.selectionEnd, prefix));
   };
 
-  // Kép feltöltése a szerverre, a kész útvonalat adja vissza (pl. /uploads/kep.png)
   const uploadImage = async (file) => {
     const formData = new FormData();
     formData.append('kep', file);
 
     const res = await fetch(`${API_BASE_URL}/admin/blog/upload`, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}` },
-      body: formData
+      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      body: formData,
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Nem sikerült feltölteni a képet.');
     return data.url;
   };
 
-  // Kép feltöltése és beszúrása a szövegbe a kurzor helyére
   const uploadAndInsert = async (file) => {
     const ta = textareaRef.current;
-    const pozicio = ta.selectionStart; // a kurzor helye a feltöltés indulásakor
+    const pozicio = ta.selectionStart;
 
     setError('');
     setUploadStatus('Kép feltöltése...');
     setUploading(true);
     try {
       const url = await uploadImage(file);
-      // A feltöltés alatt a szöveg változhatott, ezért a szövegmező mostani tartalmából dolgozunk
       const jelenlegiSzoveg = ta.value;
       const helyesPozicio = Math.min(pozicio, jelenlegiSzoveg.length);
       applyEdit(insertAtCursor(jelenlegiSzoveg, helyesPozicio, `![kép](${url})`));
@@ -115,16 +155,13 @@ function AdminBlogEditor() {
     }
   };
 
-  // Fájlválasztó a Kép gombhoz
   const handleImageFileChange = (e) => {
     const file = e.target.files[0];
-    e.target.value = ''; // hogy ugyanazt a fájlt újra ki lehessen választani
+    e.target.value = '';
     if (file) uploadAndInsert(file);
   };
 
-  // Kép áthúzása a szövegmezőre
   const handleDragOver = (e) => {
-    // Fájl húzásakor engedélyezni kell az ejtést, különben a böngésző megnyitja a fájlt
     if (e.dataTransfer.types.includes('Files')) {
       e.preventDefault();
     }
@@ -132,9 +169,8 @@ function AdminBlogEditor() {
 
   const handleDrop = (e) => {
     const files = Array.from(e.dataTransfer.files);
-    if (files.length === 0) return; // sima szöveg húzása: a böngésző kezeli
+    if (files.length === 0) return;
 
-    // Fájlt ejtettek: a böngésző alapból megnyitná, ezt megakadályozzuk
     e.preventDefault();
     const image = files.find((f) => f.type.startsWith('image/'));
     if (!image) {
@@ -144,7 +180,6 @@ function AdminBlogEditor() {
     uploadAndInsert(image);
   };
 
-  // Kép beillesztése a vágólapról (sima szöveget a böngésző illeszt be)
   const handlePaste = (e) => {
     const files = Array.from(e.clipboardData.files);
     const image = files.find((f) => f.type.startsWith('image/'));
@@ -154,7 +189,6 @@ function AdminBlogEditor() {
     uploadAndInsert(image);
   };
 
-  // Borítókép feltöltése
   const handleCoverFileChange = async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
@@ -180,7 +214,6 @@ function AdminBlogEditor() {
   const save = async (mentesiStatusz) => {
     setError('');
 
-    // Kliens oldali ellenőrzés mentés előtt
     if (cim.trim() === '') {
       setError('A cím kitöltése kötelező.');
       return;
@@ -190,8 +223,13 @@ function AdminBlogEditor() {
       return;
     }
     const kep = boritokep.trim();
-    if (kep !== '' && !kep.startsWith('/uploads/') && !kep.startsWith('https://')) {
-      setError('A borítókép csak feltöltött kép vagy https:// cím lehet.');
+    if (
+      kep !== '' &&
+      !kep.startsWith('/uploads/') &&
+      !kep.startsWith('https://') &&
+      !kep.startsWith('http://')
+    ) {
+      setError('A borítókép csak feltöltött kép vagy http(s):// cím lehet.');
       return;
     }
 
@@ -202,15 +240,16 @@ function AdminBlogEditor() {
         method: id ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           cim: cim.trim(),
           kivonat: kivonat.trim(),
           tartalom,
           boritokep_url: kep === '' ? null : kep,
-          statusz: mentesiStatusz
-        })
+          statusz: mentesiStatusz,
+          kozzetetel_ideje: datum ? new Date(datum).toISOString() : new Date().toISOString(),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Hiba a bejegyzés mentésekor.');
@@ -222,73 +261,96 @@ function AdminBlogEditor() {
     }
   };
 
-  // "Mentés": a kiválasztott státusszal
-  const handleSave = (e) => {
+  const handlePublishSubmit = (e) => {
     e.preventDefault();
-    save(statusz);
-  };
-
-  // "Közzététel": a státuszt közzétettre állítja és ment
-  const handlePublish = () => {
     setStatusz('kozzetett');
     save('kozzetett');
+  };
+
+  const handleSaveDraft = () => {
+    setStatusz('piszkozat');
+    save('piszkozat');
   };
 
   if (loadingPost) {
     return <p className="sub-text">Bejegyzés betöltése...</p>;
   }
 
-  // Mentés vagy feltöltés közben a gombok le vannak tiltva
   const mukodik = saving || uploading;
 
   return (
     <div className="blog-editor">
-      <h3>{id ? 'Bejegyzés szerkesztése' : 'Új bejegyzés'}</h3>
-      <p className="sub-text">Írd meg a bejegyzést Markdown formátumban, jobbra az élő előnézetet látod.</p>
+      <div className="blog-editor-top">
+        <div>
+          <Link to="/admin/blog" className="blog-editor-back">
+            <ArrowLeft size={15} /> {lang === 'en' ? 'Back to Posts' : 'Vissza a bejegyzésekhez'}
+          </Link>
+          <h3>
+            {id
+              ? lang === 'en'
+                ? 'Edit Blog Post'
+                : 'Bejegyzés szerkesztése'
+              : lang === 'en'
+                ? 'Write & Publish New Blog Post'
+                : 'Új blogbejegyzés írása és közzététele'}
+          </h3>
+          <p className="sub-text">
+            {lang === 'en'
+              ? 'Fill in the title, publication date, cover image URL, and formatted content.'
+              : 'Add meg a címet, a dátumot, a borítókép URL-jét és a formázott tartalmat.'}
+          </p>
+        </div>
+      </div>
 
       {error && <div className="admin-error-box">{natEgy(error)}</div>}
 
-      <form onSubmit={handleSave} className="blog-editor-form">
-        {/* Metaadatok */}
-        <div className="blog-field">
-          <label htmlFor="blog-cim">Cím</label>
-          <input
-            id="blog-cim"
-            type="text"
-            maxLength={150}
-            placeholder="pl. Hogyan főzzünk manaitalt?"
-            value={cim}
-            onChange={(e) => setCim(e.target.value)}
-          />
+      <form onSubmit={handlePublishSubmit} className="blog-editor-form">
+        {/* 1. sor: Cím + Dátum */}
+        <div className="blog-meta-grid">
+          <div className="blog-field">
+            <label htmlFor="blog-cim">{lang === 'en' ? 'Post Title *' : 'Bejegyzés Címe *'}</label>
+            <input
+              id="blog-cim"
+              type="text"
+              maxLength={150}
+              placeholder={lang === 'en' ? 'e.g. Secrets of Moonflower Brewing' : 'pl. A holdfű főzésének titkai'}
+              value={cim}
+              onChange={(e) => setCim(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="blog-field">
+            <label htmlFor="blog-datum">
+              <Calendar size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }} />
+              {lang === 'en' ? 'Publication Date' : 'Közzététel Dátuma'}
+            </label>
+            <input
+              id="blog-datum"
+              type="date"
+              value={datum}
+              onChange={(e) => setDatum(e.target.value)}
+            />
+          </div>
         </div>
 
+        {/* 2. sor: Borítókép URL + Gyorsválasztók */}
         <div className="blog-field">
-          <label htmlFor="blog-kivonat">Kivonat (rövid ismertető a listához)</label>
-          <textarea
-            id="blog-kivonat"
-            rows={2}
-            maxLength={300}
-            value={kivonat}
-            onChange={(e) => setKivonat(e.target.value)}
-          />
-        </div>
-
-        <div className="blog-field">
-          <label htmlFor="blog-borito">Borítókép</label>
+          <label htmlFor="blog-borito">{lang === 'en' ? 'Cover Image URL' : 'Borítókép URL'}</label>
           <div className="blog-cover-row">
             <input
               id="blog-borito"
               type="text"
-              placeholder="Töltsd fel a gombbal, vagy írj be egy https:// címet"
+              placeholder="https://images.unsplash.com/..."
               value={boritokep}
               onChange={(e) => setBoritokep(e.target.value)}
             />
             <button type="button" className="blog-small-btn" onClick={() => coverInputRef.current.click()}>
-              Feltöltés
+              <Upload size={14} /> {lang === 'en' ? 'Upload' : 'Feltöltés'}
             </button>
             {boritokep && (
               <button type="button" className="blog-small-btn" onClick={() => setBoritokep('')}>
-                Törlés
+                <Trash2 size={14} /> {lang === 'en' ? 'Clear' : 'Törlés'}
               </button>
             )}
             <input
@@ -299,23 +361,51 @@ function AdminBlogEditor() {
               onChange={handleCoverFileChange}
             />
           </div>
+
+          {/* Gyors minta borítóképek */}
+          <div className="blog-preset-covers">
+            <span className="preset-label">
+              <Sparkles size={12} /> {lang === 'en' ? 'Quick cover presets:' : 'Gyors borítókép választás:'}
+            </span>
+            {PRESET_COVERS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                className={`preset-cover-chip ${boritokep === preset.url ? 'active' : ''}`}
+                onClick={() => setBoritokep(preset.url)}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
           {boritokep && (
             <img className="blog-cover-thumb" src={uploadUrl(boritokep)} alt="Borítókép előnézete" />
           )}
         </div>
 
-        <div className="blog-field blog-status-row">
-          <label htmlFor="blog-statusz">Státusz</label>
-          <select id="blog-statusz" value={statusz} onChange={(e) => setStatusz(e.target.value)}>
-            <option value="piszkozat">Piszkozat</option>
-            <option value="kozzetett">Közzétett</option>
-          </select>
-          <button type="button" className="blog-small-btn" onClick={handlePublish} disabled={mukodik}>
-            Közzététel
-          </button>
+        {/* 3. sor: Rövid kivonat */}
+        <div className="blog-field">
+          <label htmlFor="blog-kivonat">
+            {lang === 'en'
+              ? 'Short Excerpt (optional — auto-generated if left blank)'
+              : 'Rövid kivonat (opcionális — ha üresen hagyod, automatikusan elkészül)'}
+          </label>
+          <textarea
+            id="blog-kivonat"
+            rows={2}
+            maxLength={300}
+            placeholder={
+              lang === 'en'
+                ? 'A concise 1–2 sentence teaser displayed on blog cards...'
+                : 'Rövid, 1–2 mondatos kedvcsináló a kártyákhoz...'
+            }
+            value={kivonat}
+            onChange={(e) => setKivonat(e.target.value)}
+          />
         </div>
 
-        {/* Szerkesztő és előnézet */}
+        {/* 4. sor: Formázott tartalom (Rich Text / Markdown) + Élő előnézet */}
         <div className="blog-editor-panes">
           <div className="blog-editor-pane">
             <div className="blog-toolbar">
@@ -325,7 +415,7 @@ function AdminBlogEditor() {
               <button type="button" title="Dőlt" aria-label="Dőlt" onClick={() => handleWrap('*', '*', 'dőlt')}>
                 <Italic size={16} />
               </button>
-              <button type="button" title="Cím" aria-label="Cím" onClick={() => handlePrefix('## ')}>
+              <button type="button" title="Alcím" aria-label="Cím" onClick={() => handlePrefix('## ')}>
                 <Heading size={16} />
               </button>
               <button type="button" title="Lista" aria-label="Lista" onClick={() => handlePrefix('- ')}>
@@ -356,21 +446,26 @@ function AdminBlogEditor() {
             <textarea
               ref={textareaRef}
               className="blog-markdown-input"
-              aria-label="Bejegyzés tartalma (Markdown)"
-              placeholder={'## Alcím\n\nEz egy **félkövér** és egy *dőlt* szöveg.\n\n- első elem\n- második elem\n\nKép: húzd ide, vagy illeszd be.'}
+              aria-label="Bejegyzés tartalma"
+              placeholder={'## Alcím\n\nÍrd ide a bejegyzés szövegét. Használhatsz **félkövér**, *dőlt* kiemelést, listákat és idézeteket is.'}
               value={tartalom}
               onChange={(e) => setTartalom(e.target.value)}
               onDragOver={handleDragOver}
               onDrop={handleDrop}
               onPaste={handlePaste}
+              required
             />
           </div>
 
           <div className="blog-editor-pane">
-            <div className="blog-preview-title">Előnézet</div>
+            <div className="blog-preview-title">
+              {lang === 'en' ? 'Live Article Preview' : 'Élő cikk előnézet'}
+            </div>
             <div className="blog-preview">
               {tartalom.trim() === '' ? (
-                <p className="sub-text">Itt jelenik meg az előnézet.</p>
+                <p className="sub-text">
+                  {lang === 'en' ? 'Your formatted article preview will appear here.' : 'Itt jelenik meg a formázott cikk előnézete.'}
+                </p>
               ) : (
                 <MarkdownView markdown={tartalom} />
               )}
@@ -378,12 +473,28 @@ function AdminBlogEditor() {
           </div>
         </div>
 
+        {/* Műveleti gombok */}
         <div className="blog-editor-actions">
-          <button type="submit" className="btn-primary" disabled={mukodik}>
-            {saving ? 'Mentés...' : 'Mentés'}
+          <button type="submit" className="btn-primary blog-publish-btn" disabled={mukodik}>
+            <Send size={16} />
+            <span>
+              {saving
+                ? lang === 'en'
+                  ? 'Publishing...'
+                  : 'Közzététel...'
+                : lang === 'en'
+                  ? 'Publish Blog Post'
+                  : 'Bejegyzés Közzététele'}
+            </span>
           </button>
+
+          <button type="button" className="blog-small-btn" onClick={handleSaveDraft} disabled={mukodik}>
+            <Save size={15} />
+            <span>{lang === 'en' ? 'Save as Draft' : 'Mentés piszkozatként'}</span>
+          </button>
+
           <button type="button" className="blog-small-btn" onClick={() => navigate('/admin/blog')}>
-            Mégse
+            {lang === 'en' ? 'Cancel' : 'Mégse'}
           </button>
         </div>
       </form>

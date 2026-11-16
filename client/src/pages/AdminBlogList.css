@@ -1,19 +1,49 @@
-/* Admin blog lista: a státusz kis címkéje */
+/* Admin blog lista */
 .blog-status {
   display: inline-block;
-  padding: 0.15rem 0.6rem;
+  padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .blog-status.published {
   background: rgba(16, 185, 129, 0.15);
-  color: var(--verdigris-dark);
+  color: #059669;
+}
+
+html.dark .blog-status.published {
+  color: #6ee7b7;
 }
 
 .blog-status.draft {
   background: var(--bg-secondary);
   color: var(--text-muted);
   border: 1px solid var(--border-color);
+}
+
+.admin-blog-row-title {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.admin-blog-mini-thumb {
+  width: 64px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+}
+
+.admin-blog-mini-excerpt {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--slate);
+  max-width: 52ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

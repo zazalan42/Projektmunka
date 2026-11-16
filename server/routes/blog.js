@@ -1,7 +1,10 @@
-// Publikus blog végpontok (bárki olvashatja, csak közzétett bejegyzések)
+// Blog végpontok: publikus olvasás + védett létrehozás
 const express = require('express');
 const router = express.Router();
-const { listPublished, getPublishedBySlug } = require('../db/blog');
+const { listPublished, getPublishedBySlug, createPost, getById } = require('../db/blog');
+const { validateBlogPost } = require('../utils/blog');
+const { authenticateToken } = require('../middleware/auth');
+const { requireAdmin } = require('../middleware/adminAuth');
 
 // GET /api/blog - Közzétett bejegyzések listája
 router.get('/', async (req, res) => {
@@ -11,6 +14,23 @@ router.get('/', async (req, res) => {
   } catch (err) {
     console.error('[Hiba - GET /api/blog]:', err);
     res.status(500).json({ error: 'Nem sikerült lekérni a bejegyzéseket.' });
+  }
+});
+
+// POST /api/blog - Új blogbejegyzés biztonságos mentése (Admin)
+router.post('/', authenticateToken, requireAdmin, async (req, res) => {
+  const eredmeny = validateBlogPost(req.body);
+  if (!eredmeny.ok) {
+    return res.status(400).json({ error: eredmeny.error });
+  }
+
+  try {
+    const id = await createPost(eredmeny.data, req.user.id);
+    const post = await getById(id);
+    res.status(201).json({ id, slug: post?.slug, post });
+  } catch (err) {
+    console.error('[Hiba - POST /api/blog]:', err);
+    res.status(500).json({ error: 'Nem sikerült menteni a bejegyzést.' });
   }
 });
 

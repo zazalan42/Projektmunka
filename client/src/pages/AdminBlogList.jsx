@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit2, Plus, Trash2 } from 'lucide-react';
+import { Edit2, Plus, Trash2, ExternalLink, Calendar } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { useThemeLang } from '../context/ThemeLangContext';
+import { uploadUrl } from '../components/MarkdownView';
 import { natEgy } from '../utils/errors';
 import './AdminProducts.css';
 import './AdminAddProduct.css';
 import './AdminBlogList.css';
 
-// Admin blog lista: az összes bejegyzés (piszkozat is), szerkesztés és törlés
+// Admin blog lista: az összes bejegyzés (piszkozat és közzétett), borítóképpel, dátummal, szerkesztéssel és törléssel
 function AdminBlogList() {
   const { token } = useContext(AuthContext);
+  const { lang } = useThemeLang();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -17,15 +20,14 @@ function AdminBlogList() {
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
-  // Itt kérjük le a bejegyzéseket az adatbázisból
   const loadPosts = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/admin/blog`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Nem sikerült betölteni a bejegyzéseket.');
-      setPosts(data);
+      setPosts(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -35,9 +37,8 @@ function AdminBlogList() {
 
   useEffect(() => {
     loadPosts();
-  }, []);
+  }, [token]);
 
-  // Törlés megerősítéssel
   const handleDelete = async (post) => {
     if (!window.confirm('Biztosan törlöd ezt a bejegyzést?')) return;
 
@@ -46,7 +47,7 @@ function AdminBlogList() {
     try {
       const res = await fetch(`${API_BASE_URL}/admin/blog/${post.id}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -60,21 +61,28 @@ function AdminBlogList() {
     }
   };
 
-  // Dátum magyar formában
   const formatDate = (value) => {
     if (!value) return '-';
-    return new Date(value).toLocaleString('hu-HU');
+    return new Date(value).toLocaleDateString('hu-HU', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
   };
 
   return (
     <div className="admin-products-view">
       <div className="admin-table-header">
         <div>
-          <h3>Blogbejegyzések</h3>
-          <p className="sub-text">Piszkozatok és közzétett bejegyzések egy helyen.</p>
+          <h3>{lang === 'en' ? 'Blog CMS & Articles' : 'Blog CMS & Bejegyzések'}</h3>
+          <p className="sub-text">
+            {lang === 'en'
+              ? 'Write, publish, and manage alchemy guides and articles.'
+              : 'Írj, tegyél közzé és szerkessz alkímiai útmutatókat és cikkeket.'}
+          </p>
         </div>
         <Link to="/admin/blog/uj" className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <Plus size={16} /> Új bejegyzés
+          <Plus size={16} /> {lang === 'en' ? 'Write New Post' : 'Új bejegyzés írása'}
         </Link>
       </div>
 
@@ -91,31 +99,58 @@ function AdminBlogList() {
         <table className="admin-data-table">
           <thead>
             <tr>
-              <th>Cím</th>
-              <th>Státusz</th>
-              <th>Utolsó módosítás</th>
-              <th>Műveletek</th>
+              <th>{lang === 'en' ? 'Article' : 'Bejegyzés'}</th>
+              <th>{lang === 'en' ? 'Status' : 'Státusz'}</th>
+              <th>{lang === 'en' ? 'Published Date' : 'Közzététel dátuma'}</th>
+              <th>{lang === 'en' ? 'Actions' : 'Műveletek'}</th>
             </tr>
           </thead>
           <tbody>
             {posts.map((post) => (
               <tr key={post.id}>
                 <td className="product-name-cell">
-                  <strong>{post.cim}</strong>
+                  <div className="admin-blog-row-title">
+                    {post.boritokep_url && (
+                      <img
+                        src={uploadUrl(post.boritokep_url)}
+                        alt=""
+                        className="admin-blog-mini-thumb"
+                      />
+                    )}
+                    <div>
+                      <strong>{post.cim}</strong>
+                      {post.kivonat && <p className="admin-blog-mini-excerpt">{post.kivonat}</p>}
+                    </div>
+                  </div>
                 </td>
                 <td>
                   <span className={post.statusz === 'kozzetett' ? 'blog-status published' : 'blog-status draft'}>
-                    {post.statusz === 'kozzetett' ? 'Közzétett' : 'Piszkozat'}
+                    {post.statusz === 'kozzetett'
+                      ? lang === 'en'
+                        ? 'Published'
+                        : 'Közzétett'
+                      : lang === 'en'
+                        ? 'Draft'
+                        : 'Piszkozat'}
                   </span>
                 </td>
-                <td>{formatDate(post.modositva)}</td>
+                <td>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--slate)' }}>
+                    <Calendar size={14} /> {formatDate(post.kozzetetel_ideje || post.modositva)}
+                  </span>
+                </td>
                 <td>
                   <div className="table-actions">
+                    {post.statusz === 'kozzetett' && (
+                      <Link to={`/blog/${post.slug}`} className="table-edit-btn" title="Megtekintés">
+                        <ExternalLink size={15} /> {lang === 'en' ? 'View' : 'Megtekintés'}
+                      </Link>
+                    )}
                     <Link to={`/admin/blog/${post.id}/szerkesztes`} className="table-edit-btn">
-                      <Edit2 size={16} /> Szerkesztés
+                      <Edit2 size={15} /> {lang === 'en' ? 'Edit' : 'Szerkesztés'}
                     </Link>
                     <button className="table-edit-btn" onClick={() => handleDelete(post)} title="Törlés">
-                      <Trash2 size={16} /> Törlés
+                      <Trash2 size={15} /> {lang === 'en' ? 'Delete' : 'Törlés'}
                     </button>
                   </div>
                 </td>
