@@ -32,7 +32,8 @@ const STEAM = [
 //  liquidColor: a folyadék színe (színváltás animálva)
 //  glowColor: a húzott hozzávaló színe, amíg az üst fölött van
 //  dropProps: a drag and drop eseménykezelők
-function Cauldron({ liquidColor, glowColor, isOver, pulse, poofs, dropProps }) {
+//  label: képernyőolvasó felirat (a kiválasztott nyelven)
+function Cauldron({ liquidColor, glowColor, isOver, pulse, poofs, dropProps, label = 'Varázsüst: húzd ide a hozzávalókat' }) {
   // Két váltakozó animáció-osztály, hogy a lüktetés újraindulhasson az elemek újralétrehozása nélkül
   const pulseClass = pulse === 0 ? '' : pulse % 2 ? 'cauldron-pulse-a' : 'cauldron-pulse-b';
 
@@ -41,7 +42,7 @@ function Cauldron({ liquidColor, glowColor, isOver, pulse, poofs, dropProps }) {
       className={`cauldron ${isOver ? 'cauldron-over' : ''}`}
       {...dropProps}
       role="group"
-      aria-label="Varázsüst: húzd ide a hozzávalókat"
+      aria-label={label}
     >
       {/* Háttérfény: húzás közben a húzott hozzávaló színében, egyébként a folyadék színében */}
       <div

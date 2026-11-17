@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
@@ -9,19 +9,29 @@ import './SideMenu.css';
 function SideMenu({ isOpen, onClose }) {
   const { t } = useThemeLang();
 
+  // Esc gombra bezárjuk a menüt
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
     <>
       <div className="drawer-overlay" onClick={onClose}></div>
 
-      <aside className="side-menu-drawer animate-slide-in">
+      <aside className="side-menu-drawer animate-slide-in" role="dialog" aria-modal="true" aria-label={t('nav.mainMenu')}>
         <div className="drawer-header">
           <div className="drawer-title-group">
             <PotionBottle categoryName="Varázsitalok" size={20} />
             <span className="drawer-title">Potion Point</span>
           </div>
-          <button className="close-btn" onClick={onClose} aria-label={t('nav.closeAria')}>
+          <button type="button" className="close-btn" onClick={onClose} aria-label={t('nav.closeAria')} autoFocus>
             <X size={22} />
           </button>
         </div>

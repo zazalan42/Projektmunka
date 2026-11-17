@@ -54,9 +54,14 @@
   justify-content: center;
 }
 
-.qty-btn:hover {
+.qty-btn:hover:not(:disabled) {
   background: var(--bg-card-hover);
   color: var(--text-gold);
+}
+
+.qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .qty-number {
@@ -90,4 +95,22 @@
   padding: 3rem 1rem;
   color: var(--text-muted);
   font-style: italic;
+}
+
+/* Keskeny kosárpanelen (telefon) a név és az egységár felül, a vezérlők alatta,
+   így a terméknév nem törik három sorba */
+@media (max-width: 480px) {
+  .cart-item-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .cart-item-controls {
+    justify-content: space-between;
+  }
+
+  .cart-item-subtotal {
+    margin-left: auto;
+  }
 }

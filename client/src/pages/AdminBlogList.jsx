@@ -11,7 +11,7 @@ import './AdminBlogList.css';
 
 // Admin blog lista: az összes bejegyzés (piszkozat és közzétett), borítóképpel, dátummal, szerkesztéssel és törléssel
 function AdminBlogList() {
-  const { token } = useContext(AuthContext);
+  const { token, logout } = useContext(AuthContext);
   const { lang } = useThemeLang();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,6 +26,7 @@ function AdminBlogList() {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {},
       });
       const data = await res.json();
+      if (res.status === 401) logout();
       if (!res.ok) throw new Error(data.error || 'Nem sikerült betölteni a bejegyzéseket.');
       setPosts(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -40,7 +41,7 @@ function AdminBlogList() {
   }, [token]);
 
   const handleDelete = async (post) => {
-    if (!window.confirm('Biztosan törlöd ezt a bejegyzést?')) return;
+    if (!window.confirm(lang === 'en' ? 'Are you sure you want to delete this post?' : 'Biztosan törlöd ezt a bejegyzést?')) return;
 
     setError('');
     setMessage('');
@@ -51,9 +52,10 @@ function AdminBlogList() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
+        if (res.status === 401) logout();
         throw new Error(data.error || 'Nem sikerült törölni a bejegyzést.');
       }
-      setMessage(`„${post.cim}” törölve.`);
+      setMessage(lang === 'en' ? `"${post.cim}" deleted.` : `„${post.cim}” törölve.`);
       loadPosts();
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
@@ -63,7 +65,7 @@ function AdminBlogList() {
 
   const formatDate = (value) => {
     if (!value) return '-';
-    return new Date(value).toLocaleDateString('hu-HU', {
+    return new Date(value).toLocaleDateString(lang === 'en' ? 'en-US' : 'hu-HU', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -87,15 +89,16 @@ function AdminBlogList() {
       </div>
 
       {message && <div className="admin-success-alert">{message}</div>}
-      {error && <div className="admin-error-box">{natEgy(error)}</div>}
+      {error && <div className="admin-error-box" role="alert">{natEgy(error, lang)}</div>}
 
-      {loading && <p className="sub-text">Bejegyzések betöltése...</p>}
+      {loading && <p className="sub-text">{lang === 'en' ? 'Loading posts...' : 'Bejegyzések betöltése...'}</p>}
 
       {!loading && posts.length === 0 && !error && (
-        <p className="sub-text">Még nincs bejegyzés. Írd meg az elsőt!</p>
+        <p className="sub-text">{lang === 'en' ? 'No posts yet. Write the first one!' : 'Még nincs bejegyzés. Írd meg az elsőt!'}</p>
       )}
 
       {posts.length > 0 && (
+        <div className="admin-table-scroll">
         <table className="admin-data-table">
           <thead>
             <tr>
@@ -142,14 +145,14 @@ function AdminBlogList() {
                 <td>
                   <div className="table-actions">
                     {post.statusz === 'kozzetett' && (
-                      <Link to={`/blog/${post.slug}`} className="table-edit-btn" title="Megtekintés">
+                      <Link to={`/blog/${post.slug}`} className="table-edit-btn" title={lang === 'en' ? 'View' : 'Megtekintés'}>
                         <ExternalLink size={15} /> {lang === 'en' ? 'View' : 'Megtekintés'}
                       </Link>
                     )}
                     <Link to={`/admin/blog/${post.id}/szerkesztes`} className="table-edit-btn">
                       <Edit2 size={15} /> {lang === 'en' ? 'Edit' : 'Szerkesztés'}
                     </Link>
-                    <button className="table-edit-btn" onClick={() => handleDelete(post)} title="Törlés">
+                    <button type="button" className="table-edit-btn" onClick={() => handleDelete(post)} title={lang === 'en' ? 'Delete' : 'Törlés'}>
                       <Trash2 size={15} /> {lang === 'en' ? 'Delete' : 'Törlés'}
                     </button>
                   </div>
@@ -158,6 +161,7 @@ function AdminBlogList() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

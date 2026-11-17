@@ -1,5 +1,6 @@
 // Termék adatbázis lekérdezések (Boti) - MySQL + Helyi JSON tároló tartalékkal
 const pool = require('../db');
+const { isDbDown } = pool;
 const { readLocalStore, writeLocalStore, SEED_CATEGORIES } = require('./seed-products');
 
 // Termékek lekérése JOIN segítségével a képekkel és kategóriával
@@ -27,6 +28,7 @@ async function getAllProducts(categoryId = null) {
     const [rows] = await pool.query(query, params);
     return rows;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     // Ha a MySQL szerver nem fut, a helyi tárolóból szolgáljuk ki a termékeket
     const store = readLocalStore();
     return store.products
@@ -52,6 +54,7 @@ async function getProductById(id) {
     const [rows] = await pool.query(query, [id]);
     return rows[0] || null;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     return store.products.find((p) => Number(p.id) === Number(id) && p.aktiv !== 0) || null;
   }
@@ -59,7 +62,8 @@ async function getProductById(id) {
 
 // Termékek keresése név és leírás alapján SQL LIKE-kal
 async function searchProducts(searchTerm) {
-  const pattern = `%${searchTerm}%`;
+  // A LIKE helyettesítő karaktereit (% és _) szó szerint keressük
+  const pattern = '%' + String(searchTerm || '').replace(/[\\%_]/g, '\\$&') + '%';
   const query = `
     SELECT 
       t.id, t.nev, t.leiras, t.ar, t.keszlet_db,
@@ -76,6 +80,7 @@ async function searchProducts(searchTerm) {
     const [rows] = await pool.query(query, [pattern, pattern]);
     return rows;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const q = String(searchTerm || '').toLowerCase();
     const store = readLocalStore();
     return store.products
@@ -106,6 +111,7 @@ async function createProduct({ nev, leiras, ar, keszlet_db, kategoria_id, kep_ur
     }
     return newId;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const maxId = store.products.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0);
     const newId = maxId + 1;
@@ -125,43 +131,67 @@ async function createProduct({ nev, leiras, ar, keszlet_db, kategoria_id, kep_ur
   }
 }
 
-// Termék módosítása (MySQL + helyi tároló)
+// Termék módosítása (MySQL + helyi tároló). A meg nem adott mezők a régi értéküket tartják meg.
+// Igaz, ha a termék létezett.
 async function updateProduct(id, { nev, leiras, ar, keszlet_db, aktiv, kategoria_id }) {
   try {
-    await pool.query(
-      'UPDATE termekek SET nev = ?, leiras = ?, ar = ?, keszlet_db = ?, aktiv = ?, kategoria_id = ? WHERE id = ?',
-      [nev, leiras, ar, keszlet_db, aktiv !== undefined ? aktiv : 1, kategoria_id, id]
+    const [result] = await pool.query(
+      `UPDATE termekek SET
+         nev = COALESCE(?, nev),
+         leiras = COALESCE(?, leiras),
+         ar = COALESCE(?, ar),
+         keszlet_db = COALESCE(?, keszlet_db),
+         aktiv = COALESCE(?, aktiv),
+         kategoria_id = COALESCE(?, kategoria_id)
+       WHERE id = ?`,
+      [
+        nev ?? null,
+        leiras ?? null,
+        ar ?? null,
+        keszlet_db ?? null,
+        aktiv ?? null,
+        kategoria_id ?? null,
+        id,
+      ]
     );
+    return result.affectedRows > 0;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    const catId = kategoria_id ? parseInt(kategoria_id, 10) : 2;
-    const catObj = SEED_CATEGORIES.find((c) => c.id === catId);
-    store.products = store.products.map((p) =>
-      Number(p.id) === Number(id)
-        ? {
-            ...p,
-            nev: nev ?? p.nev,
-            leiras: leiras ?? p.leiras,
-            ar: ar !== undefined ? parseInt(ar, 10) : p.ar,
-            keszlet_db: keszlet_db !== undefined ? parseInt(keszlet_db, 10) : p.keszlet_db,
-            aktiv: aktiv !== undefined ? aktiv : p.aktiv,
-            kategoria_id: catId,
-            kategoria_nev: catObj ? catObj.nev : p.kategoria_nev,
-          }
-        : p
-    );
+    let talalt = false;
+    store.products = store.products.map((p) => {
+      if (Number(p.id) !== Number(id)) return p;
+      talalt = true;
+      const catId = kategoria_id ?? p.kategoria_id;
+      const catObj = SEED_CATEGORIES.find((c) => c.id === Number(catId));
+      return {
+        ...p,
+        nev: nev ?? p.nev,
+        leiras: leiras ?? p.leiras,
+        ar: ar ?? p.ar,
+        keszlet_db: keszlet_db ?? p.keszlet_db,
+        aktiv: aktiv ?? p.aktiv,
+        kategoria_id: catId,
+        kategoria_nev: catObj ? catObj.nev : p.kategoria_nev,
+      };
+    });
     writeLocalStore(store);
+    return talalt;
   }
 }
 
-// Termék inaktiválása
+// Termék inaktiválása. Igaz, ha a termék létezett.
 async function deactivateProduct(id) {
   try {
-    await pool.query('UPDATE termekek SET aktiv = 0 WHERE id = ?', [id]);
+    const [result] = await pool.query('UPDATE termekek SET aktiv = 0 WHERE id = ?', [id]);
+    return result.affectedRows > 0;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
+    const talalt = store.products.some((p) => Number(p.id) === Number(id));
     store.products = store.products.map((p) => (Number(p.id) === Number(id) ? { ...p, aktiv: 0 } : p));
     writeLocalStore(store);
+    return talalt;
   }
 }
 

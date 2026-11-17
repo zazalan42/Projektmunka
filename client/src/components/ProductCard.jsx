@@ -3,17 +3,16 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag, Check } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
 import PotionBottle, { potionLook } from './PotionBottle';
-import { formatFantasyCurrency } from '../utils/currency';
 import './ProductCard.css';
 
 // Termékkártya: üveg a kategória színével, név, rövid leírás, ár és kosárba gomb
 function ProductCard({ product, onAddToCart }) {
   // Ha a gombra kattintottak, rövid ideig "Kosárba téve" feliratot mutatunk
   const [added, setAdded] = useState(false);
-  const { t, trCategory } = useThemeLang();
+  const { t, fmt, trCategory } = useThemeLang();
 
   const look = potionLook(product.kategoria_nev);
-  const outOfStock = product.keszlet_db === 0;
+  const outOfStock = Number(product.keszlet_db) <= 0;
 
   const handleAdd = () => {
     if (onAddToCart) onAddToCart(product);
@@ -47,9 +46,10 @@ function ProductCard({ product, onAddToCart }) {
       </Link>
 
       <div className="potion-card-footer">
-        <div className="fantasy-price">{formatFantasyCurrency(product.ar)}</div>
+        <div className="fantasy-price">{fmt(product.ar)}</div>
 
         <button
+          type="button"
           className="add-to-cart-btn"
           onClick={handleAdd}
           disabled={outOfStock || added}

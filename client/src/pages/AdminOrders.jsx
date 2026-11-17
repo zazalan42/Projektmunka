@@ -2,7 +2,10 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Package, Truck, CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
-import { formatFantasyCurrency } from '../utils/currency';
+import { natEgy } from '../utils/errors';
+// A közös admin stílusok (értesítő sávok) a többi admin oldal CSS-ében vannak
+import './AdminProducts.css';
+import './AdminAddProduct.css';
 import './AdminOrders.css';
 
 const STATUS_META = {
@@ -41,25 +44,29 @@ const STATUS_META = {
 // Admin rendeléskezelő táblázat: lekéri és megjeleníti az összes beérkezett rendelést
 // (Rendelés ID, rendelt tételek, végösszeg, vásárló adatok és státuszváltó)
 function AdminOrders() {
-  const { token } = useContext(AuthContext);
-  const { lang } = useThemeLang();
+  const { token, logout } = useContext(AuthContext);
+  const { lang, fmt } = useThemeLang();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   const loadOrders = () => {
     setLoading(true);
+    setError('');
     fetch(`${API_BASE_URL}/admin/orders`, {
-      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      headers: { 'Authorization': `Bearer ${token}` },
     })
-      .then((res) => (res.ok ? res.json() : fetch(`${API_BASE_URL}/orders`).then((r) => r.json())))
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) logout();
+        if (!res.ok) throw new Error(data.error || 'Nem sikerült lekérni a rendeléseket.');
         setOrders(Array.isArray(data) ? data : []);
       })
-      .catch((err) => console.error('Hiba a rendelések lekérésekor:', err))
+      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   };
 
@@ -68,29 +75,31 @@ function AdminOrders() {
   }, [token]);
 
   const handleStatusChange = async (orderId, newStatus) => {
+    setError('');
     try {
       const res = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ statusz: newStatus }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) logout();
+      if (!res.ok) throw new Error(data.error || 'Nem sikerült módosítani a státuszt.');
 
-      if (res.ok) {
-        setOrders((prev) =>
-          prev.map((o) => (Number(o.id) === Number(orderId) ? { ...o, statusz: newStatus } : o))
-        );
-        setMessage(
-          lang === 'en'
-            ? `Order #${orderId} status updated to ${STATUS_META[newStatus]?.labelEn || newStatus}`
-            : `Rendelés #${orderId} státusza frissítve: ${newStatus}`
-        );
-        setTimeout(() => setMessage(''), 3000);
-      }
+      setOrders((prev) =>
+        prev.map((o) => (Number(o.id) === Number(orderId) ? { ...o, statusz: newStatus } : o))
+      );
+      setMessage(
+        lang === 'en'
+          ? `Order #${orderId} status updated to ${STATUS_META[newStatus]?.labelEn || newStatus}`
+          : `Rendelés #${orderId} státusza frissítve: ${newStatus}`
+      );
+      setTimeout(() => setMessage(''), 3000);
     } catch (err) {
-      console.error(err);
+      setError(err.message);
     }
   };
 
@@ -122,7 +131,7 @@ function AdminOrders() {
           </p>
         </div>
 
-        <button type="button" className="admin-refresh-btn" onClick={loadOrders}>
+        <button type="button" className="admin-refresh-btn" onClick={loadOrders} disabled={loading}>
           <RefreshCw size={15} className={loading ? 'spin-icon' : ''} />
           <span>{lang === 'en' ? 'Refresh' : 'Frissítés'}</span>
         </button>
@@ -144,7 +153,7 @@ function AdminOrders() {
         </div>
         <div className="admin-stat-card">
           <span className="admin-stat-label">{lang === 'en' ? 'Total Revenue' : 'Összes bevétel'}</span>
-          <strong className="admin-stat-value tone-gold">{formatFantasyCurrency(totalRevenue)}</strong>
+          <strong className="admin-stat-value tone-gold">{fmt(totalRevenue)}</strong>
         </div>
       </div>
 
@@ -153,6 +162,7 @@ function AdminOrders() {
         {[
           { key: 'ALL', hu: 'Összes', en: 'All Orders' },
           { key: 'Feldolgozás alatt', hu: 'Függőben (Pending)', en: 'Pending' },
+          { key: 'Fizetésre vár', hu: 'Fizetésre vár', en: 'Awaiting Payment' },
           { key: 'Kiszállítva', hu: 'Kiszállítva (Shipped)', en: 'Shipped' },
           { key: 'Teljesítve', hu: 'Teljesítve (Completed)', en: 'Completed' },
           { key: 'Törölve', hu: 'Törölve (Cancelled)', en: 'Cancelled' },
@@ -168,7 +178,8 @@ function AdminOrders() {
         ))}
       </div>
 
-      {message && <div className="admin-success-alert">{message}</div>}
+      {message && <div className="admin-success-alert" role="status">{message}</div>}
+      {error && <div className="admin-error-box" role="alert">{natEgy(error, lang)}</div>}
 
       {/* Modern Rendelési Táblázat */}
       <div className="admin-orders-table-card">
@@ -202,7 +213,7 @@ function AdminOrders() {
                     <td className="order-id-cell">
                       <span className="order-id-pill">#{order.id}</span>
                       <span className="order-date-meta">
-                        {new Date(order.letrehozva).toLocaleDateString('hu-HU', {
+                        {order.letrehozva && new Date(order.letrehozva).toLocaleDateString(lang === 'en' ? 'en-US' : 'hu-HU', {
                           year: 'numeric',
                           month: 'short',
                           day: 'numeric',
@@ -212,7 +223,7 @@ function AdminOrders() {
 
                     {/* 2. Vásárló és szállítási cím */}
                     <td className="order-customer-cell">
-                      <div className="customer-name">{order.vasarlo_nev || 'Kalandor'}</div>
+                      <div className="customer-name">{order.vasarlo_nev || (lang === 'en' ? 'Guest' : 'Vendég')}</div>
                       {order.vasarlo_email && (
                         <div className="customer-email">{order.vasarlo_email}</div>
                       )}
@@ -230,7 +241,7 @@ function AdminOrders() {
                               <span className="item-chip-qty">{item.darabszam}×</span>
                               <span className="item-chip-name">{item.nev}</span>
                               <span className="item-chip-price">
-                                ({formatFantasyCurrency(item.egysegar * item.darabszam)})
+                                ({fmt(item.egysegar * item.darabszam)})
                               </span>
                             </li>
                           ))}
@@ -243,9 +254,9 @@ function AdminOrders() {
                     {/* 4. Végösszeg (Total Price) */}
                     <td className="order-total-cell">
                       <div className="order-total-primary">
-                        {formatFantasyCurrency(order.vegosszeg)}
+                        {fmt(order.vegosszeg)}
                       </div>
-                      <div className="order-total-sub">{order.vegosszeg} ezüst</div>
+                      <div className="order-total-sub">{order.vegosszeg} {lang === 'en' ? 'silver' : 'ezüst'}</div>
                     </td>
 
                     {/* 5. Státusz jelvény + Státuszváltó */}
@@ -260,10 +271,13 @@ function AdminOrders() {
                           className="status-selector"
                           value={order.statusz}
                           onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                          aria-label={`Order #${order.id} status`}
+                          aria-label={lang === 'en' ? `Order #${order.id} status` : `#${order.id} rendelés státusza`}
                         >
                           <option value="Feldolgozás alatt">
                             {lang === 'en' ? 'Pending (Feldolgozás alatt)' : 'Függőben (Feldolgozás alatt)'}
+                          </option>
+                          <option value="Fizetésre vár">
+                            {lang === 'en' ? 'Awaiting Payment (Fizetésre vár)' : 'Fizetésre vár (Awaiting Payment)'}
                           </option>
                           <option value="Kiszállítva">
                             {lang === 'en' ? 'Shipped (Kiszállítva)' : 'Kiszállítva (Shipped)'}

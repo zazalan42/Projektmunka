@@ -59,6 +59,6 @@ INSERT INTO termekkepek (termek_id, kep_url, sorrend) VALUES
 -- Kezdeti adminisztrátor és teszt vásárló fiók
 -- Jelszavak: admin123 és titok123 (bcrypt hash-elve)
 INSERT INTO felhasznalok (id, nev, email, jelszo_hash, szerepkor, telefon) VALUES
-(1, 'Zalán Főfőző (Admin)', 'admin@potionbrewery.hu', '$2a$10$Ww48qEcr7H.v2a0FeqT9G.yS.pWqG2kXb48UoR7kF7.0sN4qKk0aW', 'admin', '+36301234567'),
-(2, 'Kalandor Béla', 'bela@kalandozok.hu', '$2a$10$Ww48qEcr7H.v2a0FeqT9G.yS.pWqG2kXb48UoR7kF7.0sN4qKk0aW', 'felhasznalo', '+36309876543')
+(1, 'Zalán Főfőző (Admin)', 'admin@potionbrewery.hu', '$2a$10$PBXXDzF.CMFbOOPGI1I91.qDjwzkGQ.ZyDriRGvN2IHrNVhtq63eu', 'admin', '+36301234567'),
+(2, 'Kalandor Béla', 'bela@kalandozok.hu', '$2a$10$pxdfz2KI9R4oMFf89.3vrOuAyGSqk.rdpJd12PQ4kmsYW4B9HBbga', 'felhasznalo', '+36309876543')
 ON DUPLICATE KEY UPDATE nev=VALUES(nev);

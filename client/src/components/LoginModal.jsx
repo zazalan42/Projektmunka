@@ -20,10 +20,14 @@ function LoginModal({ isOpen, onClose, initialMode = 'login' }) {
     <div
       className="modal-backdrop backdrop-blur-md bg-slate-950/50 transition-opacity duration-300 ease-in-out"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
     >
-      <div className="auth-modal-shell" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="auth-modal-shell"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <AuthPage initialMode={initialMode} isModal onClose={onClose} />
       </div>
     </div>

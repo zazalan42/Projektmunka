@@ -1,7 +1,7 @@
 // Blog segédfüggvények tesztjei
 const test = require('node:test');
 const assert = require('node:assert');
-const { makeSlug, validateBlogPost, isAllowedImage, detectImageType } = require('./blog');
+const { makeSlug, generateExcerpt, validateBlogPost, isAllowedImage, detectImageType } = require('./blog');
 
 // Egy helyes törzs, amit az egyes tesztek módosítanak
 function helyesTorzs(felulir) {
@@ -21,6 +21,11 @@ test('a slug kisbetűs és ékezet nélküli', () => {
 
 test('csak speciális karakterekből üres helyett "bejegyzes" lesz', () => {
   assert.strictEqual(makeSlug('!!!'), 'bejegyzes');
+});
+
+test('a slug elején és végén nem marad kötőjel', () => {
+  assert.strictEqual(makeSlug('  --Mana!--  '), 'mana');
+  assert.strictEqual(makeSlug('?Mana?'), 'mana');
 });
 
 test('a slug legfeljebb 80 karakter', () => {
@@ -67,6 +72,13 @@ test('az alapértékek: üres kivonat, piszkozat státusz, nincs borítókép', 
   assert.strictEqual(eredmeny.ok, true);
   assert.strictEqual(eredmeny.data.kivonat, '');
   assert.strictEqual(eredmeny.data.statusz, 'piszkozat');
+});
+
+test('a kivonat a Markdown jelölések nélkül készül, és hosszú szövegnél le van vágva', () => {
+  assert.strictEqual(generateExcerpt('# Cím\n\nEz **fontos** [link](https://x.hu).'), 'Cím Ez fontos link.');
+  const hosszu = generateExcerpt('szó '.repeat(100));
+  assert.ok(hosszu.length <= 166);
+  assert.ok(hosszu.endsWith('…'));
 });
 
 test('csak megfelelő MIME típus és kiterjesztés együtt elfogadott kép', () => {

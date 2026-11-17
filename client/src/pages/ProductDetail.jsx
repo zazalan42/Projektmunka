@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Check } from 'lucide-react';
 import PotionBottle, { potionLook } from '../components/PotionBottle';
-import { formatFantasyCurrency } from '../utils/currency';
-import { SEED_PRODUCTS } from '../data/seedPotions';
+import { useThemeLang } from '../context/ThemeLangContext';
 import './ProductDetail.css';
 import { natEgy } from '../utils/errors';
 
 // Egy termék részletes oldala
 function ProductDetail({ onAddToCart }) {
   const { id } = useParams();
+  const { t, fmt, lang, trCategory } = useThemeLang();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,24 +27,29 @@ function ProductDetail({ onAddToCart }) {
     setNotFound(false);
     setError(false);
     setQuantity(1);
+    setProduct(null);
 
-    fetch(`${API_BASE_URL}/products/${id}`)
+    let active = true;
+    fetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`)
       .then(res => {
-        if (res.status === 404) {
-          setNotFound(true);
+        if (res.status === 404 || res.status === 400) {
+          if (active) setNotFound(true);
           return null;
         }
+        if (!res.ok) throw new Error('hibas-valasz');
         return res.json();
       })
       .then(data => {
-        if (data) setProduct(data);
+        if (active && data) setProduct(data);
       })
       .catch(() => {
-        const localProd = SEED_PRODUCTS.find(p => Number(p.id) === Number(id));
-        if (localProd) setProduct(localProd);
-        else setError(true);
+        if (active) setError(true);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, [id]);
 
   if (loading) {
@@ -54,8 +59,8 @@ function ProductDetail({ onAddToCart }) {
   if (notFound || error || !product) {
     return (
       <div className="status-message">
-        <strong>{natEgy(notFound ? 'Ez a termék nem található.' : 'Nem sikerült betölteni a terméket.')}</strong>
-        <Link to="/termekek" className="view-all-link">Vissza a termékekhez</Link>
+        <strong>{natEgy(notFound ? t('detail.notFound') : t('detail.loadError'), lang)}</strong>
+        <Link to="/termekek" className="view-all-link">{t('detail.back')}</Link>
       </div>
     );
   }
@@ -72,7 +77,7 @@ function ProductDetail({ onAddToCart }) {
   return (
     <div className="detail-page">
       <Link to="/termekek" className="back-link">
-        <ArrowLeft size={18} /> Vissza a termékekhez
+        <ArrowLeft size={18} /> {t('detail.back')}
       </Link>
 
       <div className="detail-grid">
@@ -82,39 +87,41 @@ function ProductDetail({ onAddToCart }) {
 
         <div className="detail-info">
           <Link to={`/termekek?category=${product.kategoria_id}`} className="detail-category">
-            {product.kategoria_nev}
+            {trCategory(product.kategoria_nev)}
           </Link>
           <h1>{product.nev}</h1>
-          <p className="detail-price">{formatFantasyCurrency(product.ar)}</p>
+          <p className="detail-price">{fmt(product.ar)}</p>
 
           <p className="detail-desc">{product.leiras}</p>
 
           <p className="badge" style={{ '--badge-color': inStock ? 'var(--verdigris)' : 'var(--liquid-red)' }}>
-            {inStock ? `Raktáron: ${product.keszlet_db} db` : 'Elfogyott'}
+            {inStock ? t('detail.inStock', { n: product.keszlet_db }) : t('card.outOfStock')}
           </p>
 
           <div className="detail-buy">
-            <div className="detail-qty">
+            <div className="detail-qty" role="group" aria-label={t('detail.quantity')}>
               <button
+                type="button"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                disabled={quantity === 1}
-                aria-label="Csökkentés"
+                disabled={quantity === 1 || !inStock}
+                aria-label={t('common.decrease')}
               >
                 <Minus size={16} />
               </button>
-              <span>{quantity}</span>
+              <span aria-live="polite">{quantity}</span>
               <button
+                type="button"
                 onClick={() => setQuantity(Math.min(product.keszlet_db, quantity + 1))}
                 disabled={quantity >= product.keszlet_db}
-                aria-label="Növelés"
+                aria-label={t('common.increase')}
               >
                 <Plus size={16} />
               </button>
             </div>
 
-            <button className="btn-primary detail-add" onClick={handleAdd} disabled={!inStock || added}>
+            <button type="button" className="btn-primary detail-add" onClick={handleAdd} disabled={!inStock || added}>
               {added ? <Check size={18} /> : <ShoppingBag size={18} />}
-              {added ? 'Kosárba téve' : 'Kosárba'}
+              {!inStock ? t('card.outOfStock') : added ? t('card.added') : t('card.addToCart')}
             </button>
           </div>
         </div>

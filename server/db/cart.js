@@ -1,5 +1,13 @@
 // Kosár adatbázis műveletek (Boti) - MySQL + helyi tartalékkal
 const pool = require('../db');
+const { isDbDown } = pool;
+
+// Felhasználónak szóló hiba HTTP státuszkóddal (a route ezt küldi vissza)
+function userError(uzenet, status) {
+  const hiba = new Error(uzenet);
+  hiba.status = status;
+  return hiba;
+}
 const { readLocalStore, writeLocalStore } = require('./seed-products');
 
 // Felhasználó kosarának lekérése
@@ -20,6 +28,7 @@ async function getCartByUserId(userId) {
     const [rows] = await pool.query(query, [userId]);
     return rows;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     const cart = store.cart || [];
     return cart
@@ -48,7 +57,7 @@ async function addToCartDB(userId, termekId, mennyiseg = 1) {
   try {
     const [products] = await pool.query('SELECT ar, keszlet_db, aktiv FROM termekek WHERE id = ?', [termekId]);
     if (products.length === 0 || products[0].aktiv === 0) {
-      throw new Error('A termék jelenleg nem elérhető!');
+      throw userError('A termék jelenleg nem elérhető!', 404);
     }
 
     const product = products[0];
@@ -61,7 +70,7 @@ async function addToCartDB(userId, termekId, mennyiseg = 1) {
     const ujMennyiseg = jelenlegiMennyiseg + mennyiseg;
 
     if (ujMennyiseg > product.keszlet_db) {
-      throw new Error(`Sajnos nincs ennyi készleten! Maximum elérhető: ${product.keszlet_db} db`);
+      throw userError(`Sajnos nincs ennyi készleten! Maximum elérhető: ${product.keszlet_db} db`, 409);
     }
 
     if (existing.length > 0) {
@@ -75,14 +84,12 @@ async function addToCartDB(userId, termekId, mennyiseg = 1) {
       return result.insertId;
     }
   } catch (err) {
-    if (err.message && (err.message.includes('készleten') || err.message.includes('elérhető'))) {
-      throw err;
-    }
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     store.cart = store.cart || [];
     const prod = store.products.find((p) => Number(p.id) === Number(termekId));
     if (!prod || prod.aktiv === 0) {
-      throw new Error('A termék jelenleg nem elérhető!');
+      throw userError('A termék jelenleg nem elérhető!', 404);
     }
     const existing = store.cart.find(
       (c) => Number(c.felhasznalo_id) === Number(userId) && Number(c.termek_id) === Number(termekId)
@@ -104,7 +111,7 @@ async function addToCartDB(userId, termekId, mennyiseg = 1) {
   }
 }
 
-// Mennyiség módosítása készletkorláttal
+// Mennyiség módosítása készletkorláttal. Igaz, ha a tétel létezett.
 async function updateCartItemQuantity(cartItemId, userId, mennyiseg) {
   if (mennyiseg <= 0) {
     return removeCartItem(cartItemId, userId);
@@ -115,39 +122,48 @@ async function updateCartItemQuantity(cartItemId, userId, mennyiseg) {
       'SELECT termek_id FROM kosar_tetelek WHERE id = ? AND felhasznalo_id = ?',
       [cartItemId, userId]
     );
-    if (cartRows.length === 0) return;
+    if (cartRows.length === 0) return false;
 
     const [products] = await pool.query('SELECT keszlet_db FROM termekek WHERE id = ?', [cartRows[0].termek_id]);
     if (products.length > 0 && mennyiseg > products[0].keszlet_db) {
-      throw new Error(`Készlethiány! Csak ${products[0].keszlet_db} db áll rendelkezésre.`);
+      throw userError(`Készlethiány! Csak ${products[0].keszlet_db} db áll rendelkezésre.`, 409);
     }
 
     await pool.query(
       'UPDATE kosar_tetelek SET mennyiseg = ? WHERE id = ? AND felhasznalo_id = ?',
       [mennyiseg, cartItemId, userId]
     );
+    return true;
   } catch (err) {
-    if (err.message && err.message.includes('Készlethiány')) throw err;
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    store.cart = (store.cart || []).map((c) =>
-      Number(c.id) === Number(cartItemId) && Number(c.felhasznalo_id) === Number(userId)
-        ? { ...c, mennyiseg }
-        : c
-    );
+    let talalt = false;
+    store.cart = (store.cart || []).map((c) => {
+      if (Number(c.id) === Number(cartItemId) && Number(c.felhasznalo_id) === Number(userId)) {
+        talalt = true;
+        return { ...c, mennyiseg };
+      }
+      return c;
+    });
     writeLocalStore(store);
+    return talalt;
   }
 }
 
-// Tétel törlése a kosárból
+// Tétel törlése a kosárból. Igaz, ha a tétel létezett.
 async function removeCartItem(cartItemId, userId) {
   try {
-    await pool.query('DELETE FROM kosar_tetelek WHERE id = ? AND felhasznalo_id = ?', [cartItemId, userId]);
+    const [result] = await pool.query('DELETE FROM kosar_tetelek WHERE id = ? AND felhasznalo_id = ?', [cartItemId, userId]);
+    return result.affectedRows > 0;
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
+    const elotte = (store.cart || []).length;
     store.cart = (store.cart || []).filter(
       (c) => !(Number(c.id) === Number(cartItemId) && Number(c.felhasznalo_id) === Number(userId))
     );
     writeLocalStore(store);
+    return store.cart.length < elotte;
   }
 }
 
@@ -156,6 +172,7 @@ async function clearCartDB(userId) {
   try {
     await pool.query('DELETE FROM kosar_tetelek WHERE felhasznalo_id = ?', [userId]);
   } catch (err) {
+    if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     store.cart = (store.cart || []).filter((c) => Number(c.felhasznalo_id) !== Number(userId));
     writeLocalStore(store);

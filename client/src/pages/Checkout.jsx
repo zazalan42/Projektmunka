@@ -1,19 +1,24 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
+import { useThemeLang } from '../context/ThemeLangContext';
 import OrderSummary from '../components/OrderSummary';
 import './Checkout.css';
 import { natEgy } from '../utils/errors';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // Pénztár (Checkout) oldal: elküldi a rendelés adatait és tételeit a backend API-nak (POST /api/orders)
 function Checkout() {
-  const { user, token } = useContext(AuthContext);
+  const { user, token, logout } = useContext(AuthContext);
   const { cartItems, clearCart } = useContext(CartContext);
+  const { t, lang } = useThemeLang();
   const navigate = useNavigate();
 
-  const [vasarloNev, setVasarloNev] = useState(user?.nev || 'Kalandor Béla');
-  const [vasarloEmail, setVasarloEmail] = useState(user?.email || 'bela@kalandozok.hu');
+  // Vendégként üres mezőkkel indulunk, bejelentkezve a fiók adataival töltjük ki
+  const [vasarloNev, setVasarloNev] = useState(user?.nev || '');
+  const [vasarloEmail, setVasarloEmail] = useState(user?.email || '');
   const [szallitasiCim, setSzallitasiCim] = useState('');
   const [szamlazasiCim, setSzamlazasiCim] = useState('');
   const [birodalom, setBirodalom] = useState('Központi Hercegség');
@@ -23,23 +28,32 @@ function Checkout() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (user?.nev) setVasarloNev(user.nev);
-    if (user?.email) setVasarloEmail(user.email);
+    if (user?.nev) setVasarloNev((prev) => prev || user.nev);
+    if (user?.email) setVasarloEmail((prev) => prev || user.email);
   }, [user]);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+
   const totalSilver = cartItems.reduce((acc, item) => acc + (item.ar * item.mennyiseg), 0);
 
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
 
     if (cartItems.length === 0) {
-      setError('A kosarad üres!');
+      setError(t('checkout.errEmpty'));
       return;
     }
-
+    if (!vasarloNev.trim()) {
+      setError(t('checkout.errName'));
+      return;
+    }
+    if (!EMAIL_REGEX.test(vasarloEmail.trim())) {
+      setError(t('checkout.errEmail'));
+      return;
+    }
     if (!szallitasiCim.trim()) {
-      setError('Kérlek add meg a szállítási címet!');
+      setError(t('checkout.errAddress'));
       return;
     }
 
@@ -48,18 +62,17 @@ function Checkout() {
 
     const formattedAddress = `${birodalom}, ${szallitasiCim.trim()}${holloMegjegyzes.trim() ? ' (' + holloMegjegyzes.trim() + ')' : ''}`;
 
+    // Az árat a szerver számolja (bolti terméknél az adatbázisból, egyedi főzetnél a hozzávalókból),
+    // ezért csak az azonosítót, ill. a hozzávalókat és a darabszámot küldjük
     const orderPayload = {
-      vasarloNev: vasarloNev.trim() || user?.nev || 'Kalandor Béla',
-      vasarloEmail: vasarloEmail.trim() || user?.email || 'bela@kalandozok.hu',
+      vasarloNev: vasarloNev.trim(),
+      vasarloEmail: vasarloEmail.trim(),
       szallitasiCim: formattedAddress,
       szamlazasiCim: szamlazasiCim.trim() || formattedAddress,
-      items: cartItems.map(item => ({
-        termek_id: item.termek_id || item.id,
-        nev: item.nev,
-        darabszam: item.mennyiseg,
-        egysegar: item.ar
-      })),
-      vegosszeg: totalSilver,
+      items: cartItems.map(item => (item.egyedi
+        ? { egyedi: true, nev: item.nev, osszetevok: item.osszetevok, darabszam: item.mennyiseg }
+        : { termek_id: item.termek_id || item.id, darabszam: item.mennyiseg }
+      )),
       fizetesiMod
     };
 
@@ -73,40 +86,61 @@ function Checkout() {
         body: JSON.stringify(orderPayload)
       });
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Hiba a rendelés során');
+      const data = await res.json().catch(() => ({}));
+      // Lejárt bejelentkezés: kijelentkeztetjük, a rendelés vendégként újraküldhető
+      if (res.status === 401) logout();
+      if (!res.ok) throw new Error(data.error || t('checkout.errSubmit'));
 
-      // Bankkártyánál (ha Stripe URL érkezett) átirányítunk a fizetőoldalra
-      if (data.checkoutUrl) {
-        sessionStorage.setItem('potion_last_total', String(totalSilver));
+      const vegosszeg = Number(data.vegosszeg) || totalSilver;
+
+      // Bankkártyánál (ha Stripe URL érkezett) átirányítunk a fizetőoldalra.
+      // Csak a Stripe-os (https) címre engedünk tovább.
+      if (data.checkoutUrl && /^https:\/\//.test(data.checkoutUrl)) {
+        sessionStorage.setItem('potion_last_order', JSON.stringify({ orderId: data.orderId, total: vegosszeg }));
         window.location.href = data.checkoutUrl;
         return;
       }
 
-      sessionStorage.setItem('potion_last_total', String(totalSilver));
       await clearCart();
-      navigate('/rendeles-sikeres', { state: { orderId: data.orderId, total: totalSilver } });
+      navigate('/rendeles-sikeres', {
+        state: { orderId: data.orderId, total: vegosszeg, fizetesiMod }
+      });
     } catch (err) {
-      setError(err.message || 'Nem sikerült elküldeni a rendelést.');
+      setError(err.message || t('checkout.errSubmit'));
     } finally {
       setLoading(false);
     }
   };
 
+  if (cartItems.length === 0) {
+    return (
+      <div className="checkout-page-container">
+        <h2 className="checkout-title">{t('checkout.title')}</h2>
+        <div className="status-message">
+          <strong>{t('checkout.emptyCart')}</strong>
+          <Link to="/termekek" className="view-all-link">{t('checkout.browse')}</Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="checkout-page-container">
-      <h2 className="checkout-title">Rendelés Véglegesítése (Pénztár)</h2>
+      <h2 className="checkout-title">{t('checkout.title')}</h2>
 
-      {error && <div className="checkout-error-banner">{natEgy(error)}</div>}
+      {error && <div className="checkout-error-banner" role="alert">{natEgy(error, lang)}</div>}
 
       <div className="checkout-grid">
-        <form id="checkout-form" onSubmit={handleOrderSubmit} className="checkout-form-card">
-          <h3>Szállítási és Címzési Adatok</h3>
+        <form id="checkout-form" onSubmit={handleOrderSubmit} className="checkout-form-card" noValidate>
+          <h3>{t('checkout.shippingTitle')}</h3>
 
           <div className="form-group">
-            <label>Kalandor Neve</label>
+            <label htmlFor="checkout-nev">{t('checkout.name')}</label>
             <input
+              id="checkout-nev"
               type="text"
+              autoComplete="name"
+              maxLength={100}
               value={vasarloNev}
               onChange={(e) => setVasarloNev(e.target.value)}
               required
@@ -114,9 +148,12 @@ function Checkout() {
           </div>
 
           <div className="form-group">
-            <label>E-mail Cím (Holló-értesítő)</label>
+            <label htmlFor="checkout-email">{t('checkout.email')}</label>
             <input
+              id="checkout-email"
               type="email"
+              autoComplete="email"
+              maxLength={150}
               value={vasarloEmail}
               onChange={(e) => setVasarloEmail(e.target.value)}
               required
@@ -124,8 +161,8 @@ function Checkout() {
           </div>
 
           <div className="form-group">
-            <label>Birodalmi Tartomány</label>
-            <select value={birodalom} onChange={(e) => setBirodalom(e.target.value)}>
+            <label htmlFor="checkout-birodalom">{t('checkout.realm')}</label>
+            <select id="checkout-birodalom" value={birodalom} onChange={(e) => setBirodalom(e.target.value)}>
               <option value="Északi Királyság">Északi Királyság (Fagyos Bércek)</option>
               <option value="Központi Hercegség">Központi Hercegség (Királyvár)</option>
               <option value="Déli Oázis">Déli Oázis (Homokdűnék)</option>
@@ -134,10 +171,13 @@ function Checkout() {
           </div>
 
           <div className="form-group">
-            <label>Kunyhó / Tábor / Vár Címe</label>
-            <textarea 
-              rows={3} 
-              placeholder="pl. Alkímia utca 12., 2. emelet"
+            <label htmlFor="checkout-cim">{t('checkout.address')}</label>
+            <textarea
+              id="checkout-cim"
+              rows={3}
+              maxLength={400}
+              autoComplete="street-address"
+              placeholder={t('checkout.addressPlaceholder')}
               value={szallitasiCim}
               onChange={(e) => setSzallitasiCim(e.target.value)}
               required
@@ -145,27 +185,31 @@ function Checkout() {
           </div>
 
           <div className="form-group">
-            <label>Számlázási Cím (opcionális)</label>
-            <input 
-              type="text" 
-              placeholder="Megegyezik a szállítási címmel"
+            <label htmlFor="checkout-szamlazasi">{t('checkout.billing')}</label>
+            <input
+              id="checkout-szamlazasi"
+              type="text"
+              maxLength={400}
+              placeholder={t('checkout.billingPlaceholder')}
               value={szamlazasiCim}
               onChange={(e) => setSzamlazasiCim(e.target.value)}
             />
           </div>
 
           <div className="form-group">
-            <label>Megjegyzés a Holló-postásnak</label>
-            <input 
-              type="text" 
-              placeholder="pl. Dobd be a toronyablakon"
+            <label htmlFor="checkout-megjegyzes">{t('checkout.note')}</label>
+            <input
+              id="checkout-megjegyzes"
+              type="text"
+              maxLength={80}
+              placeholder={t('checkout.notePlaceholder')}
               value={holloMegjegyzes}
               onChange={(e) => setHolloMegjegyzes(e.target.value)}
             />
           </div>
 
-          <div className="payment-method-box">
-            <h4>Fizetési mód:</h4>
+          <fieldset className="payment-method-box">
+            <legend>{t('checkout.payment')}</legend>
 
             <label className="payment-option">
               <input
@@ -176,10 +220,8 @@ function Checkout() {
                 onChange={(e) => setFizetesiMod(e.target.value)}
               />
               <span>
-                <strong>Fizetés átvételkor (Utánvét)</strong>
-                <span className="payment-hint">
-                  Az összeget akkor fizeted ki aranyban vagy ezüstben a futárnak, amikor átveszed a csomagot.
-                </span>
+                <strong>{t('checkout.cod')}</strong>
+                <span className="payment-hint">{t('checkout.codHint')}</span>
               </span>
             </label>
 
@@ -192,21 +234,18 @@ function Checkout() {
                 onChange={(e) => setFizetesiMod(e.target.value)}
               />
               <span>
-                <strong>Bankkártya (online)</strong>
-                <span className="payment-hint">
-                  Biztonságos online fizetés teszt üzemmódban.
-                </span>
+                <strong>{t('checkout.card')}</strong>
+                <span className="payment-hint">{t('checkout.cardHint')}</span>
               </span>
             </label>
-          </div>
+          </fieldset>
         </form>
 
-        <OrderSummary 
+        <OrderSummary
           items={cartItems}
           totalSilver={totalSilver}
           loading={loading}
           formId="checkout-form"
-          submitLabel="Rendelés Véglegesítése"
         />
       </div>
     </div>

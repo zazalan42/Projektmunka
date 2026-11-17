@@ -97,3 +97,16 @@
   color: var(--accent-potion-red);
   margin-bottom: 1rem;
 }
+
+/* Mobilon a menü teljes szélességű, a tartalom pedig nem lóg ki
+   (a széles táblázatok a tartalmi kártyán belül görgethetők) */
+@media (max-width: 800px) {
+  .admin-sidebar {
+    width: auto;
+  }
+
+  .admin-content-area {
+    min-width: 0;
+    padding: 1.1rem;
+  }
+}

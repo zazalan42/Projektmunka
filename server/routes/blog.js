@@ -29,6 +29,10 @@ router.post('/', authenticateToken, requireAdmin, async (req, res) => {
     const post = await getById(id);
     res.status(201).json({ id, slug: post?.slug, post });
   } catch (err) {
+    // Ha két kérés egyszerre ugyanazt a slug-ot kapta, az adatbázis visszautasítja a másodikat
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Ilyen című bejegyzés már létezik, próbálj másik címet.' });
+    }
     console.error('[Hiba - POST /api/blog]:', err);
     res.status(500).json({ error: 'Nem sikerült menteni a bejegyzést.' });
   }
@@ -36,6 +40,9 @@ router.post('/', authenticateToken, requireAdmin, async (req, res) => {
 
 // GET /api/blog/:slug - Egy közzétett bejegyzés a teljes tartalommal
 router.get('/:slug', async (req, res) => {
+  if (req.params.slug.length > 100) {
+    return res.status(404).json({ error: 'A bejegyzés nem található.' });
+  }
   try {
     const post = await getPublishedBySlug(req.params.slug);
     if (!post) {

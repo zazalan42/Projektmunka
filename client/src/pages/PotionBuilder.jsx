@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Leaf, Gem, Droplets, Sprout, Feather, Sparkles, X, RotateCcw, Check, ShoppingBag, Wand2 } from 'lucide-react';
 import Cauldron from '../components/Cauldron';
 import PotionBottle from '../components/PotionBottle';
-import { formatFantasyCurrency } from '../utils/currency';
 import { useThemeLang } from '../context/ThemeLangContext';
 import { tint, shade, blend } from '../utils/color';
 import {
@@ -50,7 +49,7 @@ const orbVars = (color) => ({ '--c': color, '--c-light': tint(color, 0.55), '--c
 
 // Egyedi főzet kevergető: hozzávalók húzása az üstbe, majd elnevezés és kosárba tétel
 function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
-  const { t } = useThemeLang();
+  const { t, fmt } = useThemeLang();
   const [picked, setPicked] = useState([]);
   const [dragging, setDragging] = useState(null);
   const [isOver, setIsOver] = useState(false);
@@ -99,7 +98,7 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
     setTimeout(() => setPoofs((prev) => prev.filter((p) => p.id !== poof.id)), 1100);
 
     setPulse((p) => p + 1);
-    setAnnouncement(`${ing.nev} az üstben. ${picked.length + 1} a ${MAX_INGREDIENTS} hozzávalóból.`);
+    setAnnouncement(t('builder.announce', { name: ing.nev, n: Math.min(picked.length + 1, MAX_INGREDIENTS), max: MAX_INGREDIENTS }));
   };
 
   const removeAt = (index) => {
@@ -225,11 +224,12 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                         onDragEnd={handleDragEnd}
                         onClick={() => addIngredient(ing)}
                         title={ing.hatas}
-                        aria-label={`${ing.nev} az üstbe`}
+                        aria-label={t('builder.addAria', { name: ing.nev })}
+                        disabled={full}
                       >
                         <span className="ingredient-orb"><Icon size={20} /></span>
                         <span className="ingredient-name">{ing.nev}</span>
-                        <span className="ingredient-price">{formatFantasyCurrency(ing.ar)}</span>
+                        <span className="ingredient-price">{fmt(ing.ar)}</span>
                       </button>
                     </li>
                   ))}
@@ -252,9 +252,10 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                 pulse={pulse}
                 poofs={poofs}
                 dropProps={dropProps}
+                label={t('builder.cauldronAria')}
               />
 
-              <ol className="slots" aria-label="Az üstbe tett hozzávalók">
+              <ol className="slots" aria-label={t('builder.slotsAria')}>
                 {Array.from({ length: MAX_INGREDIENTS }).map((_, i) => {
                   const ing = picked[i];
                   return (
@@ -265,8 +266,8 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                           className="slot slot-filled"
                           style={orbVars(ing.szin)}
                           onClick={() => removeAt(i)}
-                          aria-label={`${ing.nev} kivétele az üstből`}
-                          title={`${ing.nev} · kattints a kivételhez`}
+                          aria-label={t('builder.removeAria', { name: ing.nev })}
+                          title={t('builder.removeTitle', { name: ing.nev })}
                         >
                           <X size={16} />
                         </button>
@@ -280,7 +281,7 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
 
               <p className="stage-status">{statusText}</p>
               {picked.length > 0 && (
-                <p className="stage-price">{t('builder.expectedPrice')} <strong>{formatFantasyCurrency(price)}</strong></p>
+                <p className="stage-price">{t('builder.expectedPrice')} <strong>{fmt(price)}</strong></p>
               )}
               {picked.length > 0 && !full && (
                 <button type="button" className="text-btn" onClick={reset}>
@@ -336,7 +337,7 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                     </button>
                   </div>
 
-                  <p className="complete-price">{formatFantasyCurrency(price)}</p>
+                  <p className="complete-price">{fmt(price)}</p>
 
                   <button
                     type="button"

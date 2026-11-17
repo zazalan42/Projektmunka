@@ -15,7 +15,7 @@ function BlogPost() {
 
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''); // 'nincs-ilyen' | 'hibas-valasz'
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
@@ -32,11 +32,7 @@ function BlogPost() {
       })
       .then((data) => setPost(data))
       .catch((err) => {
-        if (err.message === 'nincs-ilyen') {
-          setError(natEgy('Ez a bejegyzés nem található.'));
-        } else {
-          setError(natEgy('Nem sikerült betölteni a bejegyzést.'));
-        }
+        setError(err.message === 'nincs-ilyen' ? 'nincs-ilyen' : 'hibas-valasz');
       })
       .finally(() => setLoading(false));
   }, [slug]);
@@ -72,7 +68,14 @@ function BlogPost() {
 
       {error && (
         <div className="status-message">
-          <strong>{error}</strong>
+          <strong>
+            {natEgy(
+              error === 'nincs-ilyen'
+                ? (lang === 'en' ? 'This post could not be found.' : 'Ez a bejegyzés nem található.')
+                : (lang === 'en' ? 'Could not load the post.' : 'Nem sikerült betölteni a bejegyzést.'),
+              lang
+            )}
+          </strong>
         </div>
       )}
 
