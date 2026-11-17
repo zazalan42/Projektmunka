@@ -7,38 +7,6 @@
 | Hanna | Frontend | feketehanna |
 | Ricsi | Frontend | szvrichi |
 
-> Minden hét táblázata alatt ott van a feladatok részletes leírása: először pár mondat arról, hogy mi volt a feladat, aztán hogy ez hogyan jelent meg a projektben, kódrészlettel együtt. Ha valami szakszó nem világos, előbb nézz bele a lenti mini szótárba.
-
----
-
-## Mini szótár (hogy ne kelljen guglizni)
-
-| Szó | Mit jelent emberi nyelven? |
-|---|---|
-| **Frontend** | Amit a böngészőben látsz és nyomkodsz: gombok, oldalak, színek. Nálunk ez React-ben készült (`client/` mappa). |
-| **Backend / szerver** | A háttérben futó program, amit nem látsz. Ő beszélget az adatbázissal, ő dönti el, mit szabad és mit nem (`server/` mappa). |
-| **Adatbázis (MySQL)** | Egy nagy, rendezett Excel-tábla gyűjtemény. Itt vannak a termékek, a felhasználók, a rendelések. |
-| **SQL** | Az a nyelv, amin az adatbázistól kérdezünk, pl. `SELECT * FROM termekek` = „add ide az összes terméket”. |
-| **Tábla, sor, oszlop** | Pont mint Excelben: a `termekek` tábla egy sora egy termék, az oszlopai a név, az ár, a készlet stb. |
-| **Elsődleges kulcs (PRIMARY KEY)** | Minden sor egyedi sorszáma (`id`), két sornak sosem lehet ugyanaz. |
-| **Idegen kulcs (FOREIGN KEY)** | Egy másik tábla sorára mutató hivatkozás. Pl. a termék `kategoria_id`-ja megmondja, melyik kategóriába tartozik. |
-| **JOIN** | Két tábla összefésülése egy lekérdezésen belül, pl. „a termék mellé hozd a kategória nevét és a képét is”. |
-| **API** | A backend „ügyfélszolgálati ablaka”: a frontend ide küld kéréseket, és innen kap választ. |
-| **Végpont (endpoint)** | Az API egy konkrét címe, pl. `GET /api/products`. Mindegyik egy dologért felel. |
-| **GET / POST / PUT / DELETE** | A kérés fajtája: GET = lekérek valamit, POST = újat hozok létre, PUT = módosítok, DELETE = törlök. |
-| **CRUD** | **C**reate, **R**ead, **U**pdate, **D**elete, vagyis létrehozás, olvasás, módosítás, törlés. Ez a négy alapművelet szinte minden adathoz kell. A fenti négy HTTP metódus pont ezekre van kiosztva. |
-| **JSON** | Szöveges adatformátum, amiben a szerver és a frontend beszélget: `{ "nev": "Mana poti", "ar": 28 }`. |
-| **Hash (bcrypt)** | A jelszót nem tároljuk el, csak egy belőle számolt „ujjlenyomatot”, amiből a jelszót nem lehet visszafejteni. |
-| **JWT token** | Belépés után kapott digitális „karszalag”. Minden kérésnél felmutatod, és a szerver ebből tudja, ki vagy. |
-| **Middleware** | Egy „portás” a végpont előtt: megnézi a kérést (pl. van-e token, admin vagy-e), és csak akkor enged tovább, ha minden oké. |
-| **Tranzakció** | Több adatbázis-művelet egy csomagban: vagy mind sikerül, vagy egyik sem. Félig kész rendelés így nem maradhat. |
-| **Komponens (React)** | Újrahasználható UI darab, pl. `Navbar`, `ProductCard`. Kb. mint egy LEGO kocka. |
-| **State / Context (React)** | A state a komponens „memóriája” (pl. nyitva van-e a menü). A Context egy olyan közös memória, amit az egész alkalmazás lát (pl. ki van belépve, mi van a kosárban). |
-| **Docker / docker-compose** | Dobozokba (konténerekbe) csomagolja a programokat, így bármelyik gépen ugyanúgy indulnak el egy paranccsal. |
-| **Git branch / commit / merge** | A branch egy saját „párhuzamos univerzum” a kódnak, a commit egy mentési pont, a merge pedig az univerzumok összefésülése. |
-
----
-
 ## Project Scope (2026.09.07 – 09.13)
 
 | Csapattag | Szerep | Feladat |
