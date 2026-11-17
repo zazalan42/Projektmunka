@@ -23,6 +23,7 @@ yarn-error.log*
 
 # AI Handover (vázlatképek és végrehajtási promptok)
 Docs/ai_handover/
+docs/
 
 # Feltöltött blog képek
 server/uploads/
