@@ -27,3 +27,6 @@ Docs/ai_handover/
 
 # Feltöltött blog képek
 server/uploads/
+
+# Dokumentáció (nem kerül fel GitHubra)
+/docs/
