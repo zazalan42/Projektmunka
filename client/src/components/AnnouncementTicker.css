@@ -1,51 +1,67 @@
+/* Felső információs sáv: lágy pasztell-levendula színátmenet, középre igazított váltakozó üzenet */
+
 .ticker {
-  background: var(--grape);
-  color: #fff3db;
-  font-size: 0.9rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  padding: 0.4rem 1rem;
+  background: linear-gradient(
+    90deg,
+    rgba(243, 238, 255, 0.88) 0%,
+    rgba(233, 226, 255, 0.94) 50%,
+    rgba(246, 238, 255, 0.88) 100%
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border-bottom: 1px solid rgba(109, 74, 255, 0.14);
+  color: #2b1a6b;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   overflow: hidden;
-  white-space: nowrap;
 }
 
-/* A sáv balról jobbra halad: a sáv fele a lista egy példánya */
-.ticker-track {
-  display: inline-flex;
-  list-style: none;
-  padding: 0.55rem 0;
-  animation: ticker-run 70s linear infinite;
-}
-
-.ticker:hover .ticker-track {
-  animation-play-state: paused;
+.ticker-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--container);
+  text-align: center;
 }
 
 .ticker-item {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0 1.5rem;
-  position: relative;
+  line-height: 1.35;
 }
 
-/* Napsárga pötty az üzenetek között */
-.ticker-item::after {
-  content: '';
-  position: absolute;
-  right: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sun);
+.ticker-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
-@keyframes ticker-run {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+.ticker-text {
+  color: #2b1a6b;
 }
 
-/* Ha a felhasználó nem kér mozgást, a sáv áll és az első üzenetek látszanak */
-@media (prefers-reduced-motion: reduce) {
-  .ticker-track {
-    animation: none;
-    transform: none;
-  }
+/* Sötét mód (.dark) támogatás */
+html.dark .ticker {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 25, 56, 0.88) 0%,
+    rgba(42, 34, 78, 0.92) 50%,
+    rgba(30, 25, 56, 0.88) 100%
+  );
+  border-bottom-color: rgba(167, 139, 250, 0.18);
+  color: #e9e4ff;
+}
+
+html.dark .ticker-text {
+  color: #e9e4ff;
 }

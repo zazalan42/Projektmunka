@@ -358,5 +358,25 @@
       "modositva": "2026-11-04T09:15:00.000Z",
       "kozzetetel_ideje": "2026-11-04T09:15:00.000Z"
     }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "nev": "Zalán Főfőző (Admin)",
+      "email": "admin@potionbrewery.hu",
+      "jelszo_hash": "$2a$10$ZdloixoFh3upTESd/p45.O6Ms74NBCVS.bWlUoA5NCen6PpNUCMuS",
+      "szerepkor": "admin",
+      "telefon": "+36301234567",
+      "regisztracio_ideje": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "nev": "Kalandor Béla",
+      "email": "bela@kalandozok.hu",
+      "jelszo_hash": "$2a$10$FV4Q3lAf3ugLA0C/pOMvOugULbQIRoaFTxVMjInFCZPOkIRtBnKHe",
+      "szerepkor": "felhasznalo",
+      "telefon": "+36309876543",
+      "regisztracio_ideje": "2026-10-05T12:30:00.000Z"
+    }
   ]
 }

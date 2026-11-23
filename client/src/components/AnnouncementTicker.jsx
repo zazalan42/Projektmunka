@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeLang } from '../context/ThemeLangContext';
 import './AnnouncementTicker.css';
 
-// Futó információs sáv: kitalált rendelések, kedvezmények, tippek és viccek
+// Forgó információs sáv: kitalált rendelések, kedvezmények, tippek és viccek
 // (a rendelések nem valódiak, így nem kerülnek ki valódi felhasználónevek)
 // en: az angol nyelvű változat
 const UZENETEK = [
@@ -22,24 +23,43 @@ const UZENETEK = [
 
 function AnnouncementTicker() {
   const { lang, t } = useThemeLang();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // A listát kétszer rendereljük, így a futás vége nem látszik (végtelen hurok)
-  const lista = [...UZENETEK, ...UZENETEK];
+  // 4.5 másodpercenként vált a következő üzenetre, hover közben megáll
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % UZENETEK.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const current = UZENETEK[activeIndex];
 
   return (
-    <div className="ticker" role="region" aria-label={t('ticker.aria')}>
-      <ul className="ticker-track">
-        {lista.map((uzenet, index) => (
-          <li
-            key={index}
+    <div
+      className="ticker backdrop-blur-md"
+      role="region"
+      aria-label={t('ticker.aria')}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      <div className="ticker-center">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeIndex}
             className="ticker-item"
-            aria-hidden={index >= UZENETEK.length ? 'true' : undefined}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="ticker-icon" aria-hidden="true">{uzenet.jel}</span>
-            {lang === 'en' ? uzenet.en : uzenet.szoveg}
-          </li>
-        ))}
-      </ul>
+            <span className="ticker-icon" aria-hidden="true">{current.jel}</span>
+            <span className="ticker-text">{lang === 'en' ? current.en : current.szoveg}</span>
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

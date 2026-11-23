@@ -33,9 +33,29 @@
 }
 
 .layout-footer {
-  background-color: var(--grape);
-  color: #fff3db;
+  /* Lágy, légies pasztell-levendula színátmenet finom felső szegéllyel */
+  background: linear-gradient(
+    135deg,
+    rgba(244, 240, 255, 0.92) 0%,
+    rgba(235, 228, 255, 0.96) 50%,
+    rgba(247, 239, 255, 0.92) 100%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-top: 1px solid rgba(109, 74, 255, 0.16);
+  color: var(--ink);
   margin-top: auto;
+}
+
+html.dark .layout-footer {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 19, 42, 0.94) 0%,
+    rgba(30, 25, 56, 0.96) 50%,
+    rgba(22, 19, 42, 0.94) 100%
+  );
+  border-top-color: rgba(167, 139, 250, 0.18);
+  color: var(--ink);
 }
 
 .header-placeholder, .footer-placeholder {
