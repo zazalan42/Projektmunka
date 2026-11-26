@@ -4,6 +4,7 @@ import { useThemeLang } from '../context/ThemeLangContext';
 import PotionBottle from '../components/PotionBottle';
 import BlogCard from '../components/BlogCard';
 import FeaturedProducts from '../components/FeaturedProducts';
+import { API_BASE_URL } from '../utils/api';
 import './Home.css';
 
 // Kezdő polc: amíg a szerver nem válaszol, ezeket a kategóriákat mutatjuk
@@ -18,8 +19,6 @@ const DEFAULT_SHELF = [
 function Home({ onAddToCart }) {
   const [shelf, setShelf] = useState(DEFAULT_SHELF);
   const { t, trCategory } = useThemeLang();
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   // Kategóriák lekérése a polchoz
   useEffect(() => {

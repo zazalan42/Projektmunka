@@ -1,9 +1,10 @@
 // Stripe webhook végpont (Zalán) - a Stripe közvetlenül szól a szervernek, ha egy fizetés sikerült vagy lejárt.
 // Így akkor is kifizetett lesz a rendelés, ha a vásárló a fizetés után bezárja a böngészőt.
 const express = require('express');
+const Stripe = require('stripe');
 const router = express.Router();
 const { getOrderById, markOrderPaid, updateOrderStatus } = require('../db/orders');
-const { getStripe, webhookOrderAction } = require('../utils/payment');
+const { webhookOrderAction } = require('../utils/payment');
 const { parseId } = require('../utils/validate');
 const { sendOrderInvoice } = require('../utils/invoice');
 
@@ -17,7 +18,8 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
 
   let event;
   try {
-    event = getStripe().webhooks.constructEvent(req.body, req.headers['stripe-signature'], secret);
+    // Az aláírás ellenőrzéséhez csak a webhook titok kell, API kulcs nem (hiányzó kulcs ne tűnjön hamis aláírásnak)
+    event = Stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], secret);
   } catch (err) {
     // Hamis vagy sérült kérés: nem a Stripe-tól jött
     console.warn('[Stripe webhook - érvénytelen aláírás]:', err.message);
@@ -25,8 +27,7 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
   }
 
   try {
-    const session = event.data && event.data.object;
-    const orderId = parseId(session && session.metadata && session.metadata.order_id);
+    const orderId = parseId(event.data?.object?.metadata?.order_id);
     const order = orderId ? await getOrderById(orderId) : null;
     const teendo = webhookOrderAction(event, order);
 

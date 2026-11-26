@@ -1,21 +1,14 @@
 import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
 import { AuthContext } from './AuthContext';
+import { API_BASE_URL } from '../utils/api';
+import { parseStoredCart, addToLocalCart, cartCount } from '../utils/cart';
 
 // Kosár állapotkezelő kontextus (Hanna)
 // Vendégként a böngészőben tároljuk a kosarat (az id itt a termék id-ja),
 // bejelentkezve a szerver kosara az irányadó (ott az id a kosártétel id-ja, a termek_id a termékcé).
 export const CartContext = createContext();
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
-function readStored(key) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(value) ? value : [];
-  } catch (_) {
-    return [];
-  }
-}
+const readStored = (key) => parseStoredCart(localStorage.getItem(key));
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => readStored('potion_guest_cart'));
@@ -27,6 +20,9 @@ export function CartProvider({ children }) {
   const prevToken = useRef(token);
   const cartRef = useRef(cartItems);
   cartRef.current = cartItems;
+  // A szerveres kosár lekérések sorszáma: csak a legutóbbi válasz írhatja felül a kosarat
+  // (gyors kattintásoknál egy korábbi, lassabb válasz ne hozza vissza a régi állapotot)
+  const loadSeq = useRef(0);
 
   useEffect(() => {
     localStorage.setItem('potion_custom_cart', JSON.stringify(customItems));
@@ -41,9 +37,11 @@ export function CartProvider({ children }) {
   const authHeaders = (extra = {}) => ({ ...extra, 'Authorization': `Bearer ${token}` });
 
   const loadServerCart = async (authToken = token) => {
+    const seq = ++loadSeq.current;
     const res = await fetch(`${API_BASE_URL}/cart`, {
       headers: { 'Authorization': `Bearer ${authToken}` }
     });
+    if (seq !== loadSeq.current) return;
     // Lejárt vagy érvénytelen token: kijelentkeztetjük a felhasználót
     if (res.status === 401) {
       logout();
@@ -51,7 +49,7 @@ export function CartProvider({ children }) {
     }
     if (!res.ok) return;
     const items = await res.json();
-    if (Array.isArray(items)) setCartItems(items);
+    if (seq === loadSeq.current && Array.isArray(items)) setCartItems(items);
   };
 
   // Belépéskor a vendég kosár tételeit átvisszük a szerverre, majd betöltjük a szerveres kosarat.
@@ -59,6 +57,8 @@ export function CartProvider({ children }) {
   useEffect(() => {
     const wasLoggedIn = Boolean(prevToken.current);
     prevToken.current = token;
+    // A még úton lévő, előző fiókhoz tartozó kosár lekérések eredményét eldobjuk
+    loadSeq.current += 1;
 
     if (!token) {
       if (wasLoggedIn) {
@@ -88,24 +88,9 @@ export function CartProvider({ children }) {
     return () => { active = false; };
   }, [token]);
 
-  const updateLocalCartAdd = (product, quantity) => {
-    setCartItems(prev => {
-      const targetId = product.termek_id || product.id;
-      const exist = prev.find(i => Number(i.termek_id || i.id) === Number(targetId));
-      if (exist) {
-        return prev.map(i =>
-          Number(i.termek_id || i.id) === Number(targetId)
-            ? { ...i, mennyiseg: i.mennyiseg + quantity }
-            : i
-        );
-      }
-      return [...prev, { ...product, id: targetId, termek_id: targetId, mennyiseg: quantity }];
-    });
-  };
-
   const addToCart = async (product, quantity = 1) => {
     // Azonnali lokális frissítés a gyors visszajelzésért
-    updateLocalCartAdd(product, quantity);
+    setCartItems(prev => addToLocalCart(prev, product, quantity));
 
     if (token) {
       try {
@@ -120,8 +105,10 @@ export function CartProvider({ children }) {
     }
   };
 
+  // A véletlen utótag miatt két gyors egymás utáni főzet sem kaphat azonos azonosítót
   const addCustomPotion = (potion) => {
-    setCustomItems(prev => [...prev, { ...potion, id: `custom-${Date.now()}`, mennyiseg: 1 }]);
+    const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setCustomItems(prev => [...prev, { ...potion, id, mennyiseg: 1 }]);
   };
 
   const updateQuantity = async (cartItemId, newQuantity) => {
@@ -176,6 +163,8 @@ export function CartProvider({ children }) {
 
   // Rendelés után ürítjük a kosarat (az egyedi főzeteket is)
   const clearCart = async () => {
+    // Egy épp úton lévő kosár lekérés ne hozza vissza a tételeket
+    loadSeq.current += 1;
     setCartItems([]);
     localStorage.removeItem('potion_guest_cart');
     setCustomItems([]);
@@ -191,7 +180,6 @@ export function CartProvider({ children }) {
   };
 
   const allItems = [...cartItems, ...customItems];
-  const totalItemCount = allItems.reduce((acc, item) => acc + item.mennyiseg, 0);
 
   return (
     <CartContext.Provider
@@ -202,7 +190,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         removeFromCart,
         clearCart,
-        totalItemCount
+        totalItemCount: cartCount(allItems)
       }}
     >
       {children}

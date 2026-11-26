@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MapPin, Clock, ChevronDown, Send, Sparkles } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
 import { natEgy } from '../utils/errors';
+import { API_BASE_URL, readJson } from '../utils/api';
 import './Contact.css';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 const URES_URLAP = { nev: '', email: '', uzenet: '' };
 
 // Egyedi, minimalista RPG osztály emblémák (SVG)
@@ -277,7 +277,7 @@ function Contact() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(urlap),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error || t('contact.errSend'));
       setUrlap(URES_URLAP);
       setElkuldve(true);
@@ -310,7 +310,7 @@ function Contact() {
         {CSAPAT.map((tag, index) => (
           <motion.article
             key={tag.nev}
-            className="character-sheet backdrop-blur-xl"
+            className="character-sheet"
             style={{
               '--card-accent': tag.accent,
               '--card-accent-soft': tag.accentSoft,
@@ -365,7 +365,7 @@ function Contact() {
           animate="visible"
           custom={0.38}
         >
-          <div className="contact-reach-card backdrop-blur-xl">
+          <div className="contact-reach-card">
             <h2>{t('contact.reach')}</h2>
             <ul className="contact-list">
               <li>
@@ -403,7 +403,7 @@ function Contact() {
                 return (
                   <div
                     key={elem.kerdes}
-                    className={`faq-accordion-item backdrop-blur-xl ${isOpen ? 'is-open' : ''}`}
+                    className={`faq-accordion-item ${isOpen ? 'is-open' : ''}`}
                   >
                     <button
                       type="button"
@@ -444,7 +444,7 @@ function Contact() {
 
         {/* Jobb oszlop: Üzenet a varázsmadárnak */}
         <motion.section
-          className="contact-form-box backdrop-blur-xl"
+          className="contact-form-box"
           variants={fadeUpVariant}
           initial="hidden"
           animate="visible"

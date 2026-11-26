@@ -18,7 +18,7 @@ function LoginModal({ isOpen, onClose, initialMode = 'login' }) {
 
   return (
     <div
-      className="modal-backdrop backdrop-blur-md bg-slate-950/50 transition-opacity duration-300 ease-in-out"
+      className="modal-backdrop"
       onClick={onClose}
     >
       <div

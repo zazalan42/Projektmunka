@@ -153,7 +153,7 @@ router.post('/blog', async (req, res) => {
   try {
     const id = await createPost(eredmeny.data, req.user.id);
     const post = await getById(id);
-    res.status(201).json({ id: id, slug: post.slug });
+    res.status(201).json({ id, slug: post?.slug });
   } catch (err) {
     // Ha két kérés egyszerre ugyanazt a slug-ot kapta, az adatbázis visszautasítja a másodikat
     if (err.code === 'ER_DUP_ENTRY') {

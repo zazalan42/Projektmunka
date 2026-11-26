@@ -6,6 +6,7 @@ import { CartContext } from '../context/CartContext';
 import { useThemeLang } from '../context/ThemeLangContext';
 import './OrderSuccess.css';
 import { natEgy } from '../utils/errors';
+import { API_BASE_URL, readJson } from '../utils/api';
 
 // A Stripe-ra indulás előtt elmentett rendelés (azonosító és végösszeg)
 function readLastOrder() {
@@ -33,8 +34,6 @@ function OrderSuccess() {
   const [hiba, setHiba] = useState('');
   const ellenorizve = useRef(false);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
   // Kártyás visszatérésnél megkérdezzük a szervert, hogy tényleg kifizették-e.
   // Vendégként is rendelhetett, ezért a token nem kötelező (ha van, elküldjük).
   useEffect(() => {
@@ -49,7 +48,7 @@ function OrderSuccess() {
       headers,
       body: JSON.stringify({ sessionId })
     })
-      .then(res => res.json().catch(() => ({})).then(data => ({ ok: res.ok, data })))
+      .then(res => readJson(res).then(data => ({ ok: res.ok, data })))
       .then(({ ok, data }) => {
         if (!ok) throw new Error(data.error || t('success.verifyFailed'));
         clearCart();

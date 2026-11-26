@@ -81,6 +81,13 @@ export const INGREDIENT_CATEGORIES = [
   },
 ];
 
+// A főzet ára: főzési díj + a hozzávalók ára (a szerver ugyanígy számol, a kliens árát nem fogadja el)
+export const brewPrice = (picked) => BASE_BREW_PRICE + picked.reduce((sum, i) => sum + i.ar, 0);
+
+// Egy hozzávaló csak egyszer kerülhet az üstbe: az ismétlődő hozzávalós főzetet a szerver elutasítja
+export const canAddIngredient = (picked, ing) =>
+  picked.length < MAX_INGREDIENTS && !picked.some((p) => p.id === ing.id);
+
 // Gyors keresés azonosító alapján (drag and drop adatátvitelhez)
 export const INGREDIENTS_BY_ID = Object.fromEntries(
   INGREDIENT_CATEGORIES.flatMap((cat) =>

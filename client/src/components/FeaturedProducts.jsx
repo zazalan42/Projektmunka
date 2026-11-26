@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from './ProductCard';
+import { API_BASE_URL } from '../utils/api';
 import './FeaturedProducts.css';
 
 // Kiemelt termékek a főoldalon (az első 4 termék)
@@ -10,8 +11,6 @@ function FeaturedProducts({ onAddToCart }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const { t } = useThemeLang();
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/products`)

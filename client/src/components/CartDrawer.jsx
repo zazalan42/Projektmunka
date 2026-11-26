@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { X, ArrowRight, ShoppingBag } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
 import CartItemList from './CartItemList';
+import { cartTotal } from '../utils/cart';
 import './CartDrawer.css';
 
 // Kosár Drawer ablak (Hanna és Ricsi vázlata: "Kosár tartalma:")
@@ -18,9 +19,6 @@ function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
-
-  // Teljes végösszeg kiszámítása ezüstben
-  const totalSilver = cartItems.reduce((acc, item) => acc + (item.ar * item.mennyiseg), 0);
 
   return (
     <>
@@ -50,7 +48,7 @@ function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantity, onRemoveItem
             <div className="cart-total-row">
               <span className="total-label">{t('cart.total')}</span>
               <span className="total-fantasy-value">
-                {fmt(totalSilver)}
+                {fmt(cartTotal(cartItems))}
               </span>
             </div>
 

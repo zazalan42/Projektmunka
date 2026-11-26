@@ -6,6 +6,8 @@ import { useThemeLang } from '../context/ThemeLangContext';
 import OrderSummary from '../components/OrderSummary';
 import './Checkout.css';
 import { natEgy } from '../utils/errors';
+import { API_BASE_URL, readJson } from '../utils/api';
+import { cartTotal, buildOrderItems, buildShippingAddress, KARTYA_MIN_EZUST } from '../utils/cart';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,9 +34,7 @@ function Checkout() {
     if (user?.email) setVasarloEmail((prev) => prev || user.email);
   }, [user]);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
-  const totalSilver = cartItems.reduce((acc, item) => acc + (item.ar * item.mennyiseg), 0);
+  const totalSilver = cartTotal(cartItems);
 
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
@@ -56,23 +56,24 @@ function Checkout() {
       setError(t('checkout.errAddress'));
       return;
     }
+    // A túl kicsi kártyás összeget a szerver elutasítja, de előtte már létrehozná (és törölné) a rendelést,
+    // a bejelentkezett vásárló szerveres kosarát pedig kiürítené. Ezért ezt itt szűrjük ki.
+    if (fizetesiMod === 'bankkartya' && totalSilver < KARTYA_MIN_EZUST) {
+      setError(t('checkout.errCardMin'));
+      return;
+    }
 
     setLoading(true);
     setError('');
 
-    const formattedAddress = `${birodalom}, ${szallitasiCim.trim()}${holloMegjegyzes.trim() ? ' (' + holloMegjegyzes.trim() + ')' : ''}`;
+    const formattedAddress = buildShippingAddress(birodalom, szallitasiCim, holloMegjegyzes);
 
-    // Az árat a szerver számolja (bolti terméknél az adatbázisból, egyedi főzetnél a hozzávalókból),
-    // ezért csak az azonosítót, ill. a hozzávalókat és a darabszámot küldjük
     const orderPayload = {
       vasarloNev: vasarloNev.trim(),
       vasarloEmail: vasarloEmail.trim(),
       szallitasiCim: formattedAddress,
       szamlazasiCim: szamlazasiCim.trim() || formattedAddress,
-      items: cartItems.map(item => (item.egyedi
-        ? { egyedi: true, nev: item.nev, osszetevok: item.osszetevok, darabszam: item.mennyiseg }
-        : { termek_id: item.termek_id || item.id, darabszam: item.mennyiseg }
-      )),
+      items: buildOrderItems(cartItems),
       fizetesiMod
     };
 
@@ -86,17 +87,19 @@ function Checkout() {
         body: JSON.stringify(orderPayload)
       });
 
-      const data = await res.json().catch(() => ({}));
+      const data = await readJson(res);
       // Lejárt bejelentkezés: kijelentkeztetjük, a rendelés vendégként újraküldhető
       if (res.status === 401) logout();
       if (!res.ok) throw new Error(data.error || t('checkout.errSubmit'));
 
       const vegosszeg = Number(data.vegosszeg) || totalSilver;
 
-      // Bankkártyánál (ha Stripe URL érkezett) átirányítunk a fizetőoldalra.
-      // Csak a Stripe-os (https) címre engedünk tovább.
-      if (data.checkoutUrl && /^https:\/\//.test(data.checkoutUrl)) {
+      // Bankkártyánál átirányítunk a fizetőoldalra, de csak a Stripe-os (https) címre engedünk tovább.
+      // URL nélkül nem tehetünk úgy, mintha a fizetetlen kártyás rendelés kész lenne.
+      if (fizetesiMod === 'bankkartya') {
+        if (!/^https:\/\//.test(data.checkoutUrl || '')) throw new Error(t('checkout.errSubmit'));
         sessionStorage.setItem('potion_last_order', JSON.stringify({ orderId: data.orderId, total: vegosszeg }));
+        // A gomb az oldal elhagyásáig letiltva marad, így az átirányítás alatt nem jön létre második rendelés
         window.location.href = data.checkoutUrl;
         return;
       }
@@ -107,10 +110,19 @@ function Checkout() {
       });
     } catch (err) {
       setError(err.message || t('checkout.errSubmit'));
-    } finally {
       setLoading(false);
     }
   };
+
+  // A Stripe oldaláról a Vissza gombbal visszatérve a böngésző a régi állapotot hozhatja vissza
+  // (letiltott gombbal), ezért ilyenkor újra engedjük a beküldést
+  useEffect(() => {
+    const onPageShow = (e) => {
+      if (e.persisted) setLoading(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   if (cartItems.length === 0) {
     return (
@@ -172,10 +184,11 @@ function Checkout() {
 
           <div className="form-group">
             <label htmlFor="checkout-cim">{t('checkout.address')}</label>
+            {/* 390 karakter: a tartománnyal és a megjegyzéssel együtt is belefér a szerver 500 karakteres korlátjába */}
             <textarea
               id="checkout-cim"
               rows={3}
-              maxLength={400}
+              maxLength={390}
               autoComplete="street-address"
               placeholder={t('checkout.addressPlaceholder')}
               value={szallitasiCim}

@@ -26,9 +26,7 @@ function buildStripeLineItems(items) {
 
 // Igaz, ha a Stripe munkamenet ki van fizetve és ehhez a rendeléshez tartozik
 function isSessionPaidForOrder(session, orderId) {
-  if (!session || session.payment_status !== 'paid') return false;
-  if (!session.metadata) return false;
-  return session.metadata.order_id === String(orderId);
+  return session?.payment_status === 'paid' && session.metadata?.order_id === String(orderId);
 }
 
 // Védelem: csak Stripe TESZT kulccsal engedjük a fizetést, éles kulccsal valódi pénz mozogna
@@ -50,7 +48,7 @@ function getStripe() {
 // Mit kell tenni a rendeléssel egy Stripe webhook esemény hatására: 'kifizetve', 'torles' vagy null.
 // Csak a rendeléshez mentett munkamenet eseménye számít, és csak fizetésre váró rendelést módosítunk.
 function webhookOrderAction(event, order) {
-  const session = event && event.data && event.data.object;
+  const session = event?.data?.object;
   if (!session || !order || order.stripe_session_id !== session.id) return null;
   if (order.fizetes_statusz !== 'fizetesre_var') return null;
 

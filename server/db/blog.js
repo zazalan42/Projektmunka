@@ -19,6 +19,7 @@ const DEFAULT_DATES = [
 
 function ensureLocalBlogs(store) {
   if (!Array.isArray(store.blogs) || store.blogs.length === 0) {
+    const most = new Date().toISOString();
     store.blogs = mintaBejegyzesek.map((post, idx) => ({
       id: idx + 1,
       cim: post.cim,
@@ -29,9 +30,9 @@ function ensureLocalBlogs(store) {
       szerzo_id: 1,
       szerzo_nev: 'Zalán Főfőző (Admin)',
       statusz: 'kozzetett',
-      letrehozva: DEFAULT_DATES[idx] || new Date().toISOString(),
-      modositva: DEFAULT_DATES[idx] || new Date().toISOString(),
-      kozzetetel_ideje: DEFAULT_DATES[idx] || new Date().toISOString(),
+      letrehozva: DEFAULT_DATES[idx] || most,
+      modositva: DEFAULT_DATES[idx] || most,
+      kozzetetel_ideje: DEFAULT_DATES[idx] || most,
     }));
     writeLocalStore(store);
   }
@@ -46,16 +47,11 @@ async function createUniqueSlug(cim, kiveveId) {
 
   try {
     while (true) {
-      let rows;
-      if (kiveveId) {
-        [rows] = await pool.query(
-          'SELECT id FROM blog_bejegyzesek WHERE slug = ? AND id <> ?',
-          [slug, kiveveId]
-        );
-      } else {
-        [rows] = await pool.query('SELECT id FROM blog_bejegyzesek WHERE slug = ?', [slug]);
-      }
-
+      // Az azonosítók 1-től indulnak, így kivétel nélkül a 0 egyik bejegyzést sem zárja ki
+      const [rows] = await pool.query('SELECT id FROM blog_bejegyzesek WHERE slug = ? AND id <> ?', [
+        slug,
+        kiveveId || 0,
+      ]);
       if (rows.length === 0) {
         return slug;
       }

@@ -54,6 +54,15 @@ function normalizeOrderItems(items) {
   return [...lista, ...egyediTetelek];
 }
 
+// Kártyás fizetés nem indítható: a rendelést töröljük, így a készlet is visszakerül
+async function cancelUnpayableOrder(orderId) {
+  try {
+    await updateOrderStatus(orderId, 'Törölve');
+  } catch (cancelErr) {
+    console.error('[Hiba - Rendelés visszavonása]:', cancelErr.message);
+  }
+}
+
 // GET /api/orders - Összes beérkezett rendelés lekérése (Admin táblázathoz)
 router.get('/', authenticateToken, requireAdmin, async (req, res) => {
   try {
@@ -135,13 +144,9 @@ router.post('/', optionalAuthenticateToken, async (req, res) => {
     return res.status(201).json({ message: 'Rendelés sikeresen rögzítve!', orderId, vegosszeg });
   }
 
-  // A Stripe ennél kisebb összeget nem terhel: a rendelést töröljük, így a készlet is visszakerül
+  // A Stripe ennél kisebb összeget nem terhel
   if (!meetsStripeMinimum(vegosszeg)) {
-    try {
-      await updateOrderStatus(orderId, 'Törölve');
-    } catch (cancelErr) {
-      console.error('[Hiba - Rendelés visszavonása]:', cancelErr.message);
-    }
+    await cancelUnpayableOrder(orderId);
     return res.status(400).json({
       error: 'Bankkártyával legalább 18 ezüst (175 Ft) értékben lehet fizetni, kisebb rendelésnél válassz utánvétet!',
     });
@@ -149,7 +154,8 @@ router.post('/', optionalAuthenticateToken, async (req, res) => {
 
   // Bankkártyás fizetés: átirányítunk a Stripe fizetőoldalra
   try {
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    // A CLIENT_URL a CORS miatt vesszővel elválasztott lista is lehet: a visszatérés az első címre megy
+    const clientUrl = String(process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
     const tetelek = await getOrderItemsWithPrices(orderId);
 
     const session = await stripe.checkout.sessions.create({
@@ -164,13 +170,8 @@ router.post('/', optionalAuthenticateToken, async (req, res) => {
     await setStripeSession(orderId, session.id);
     return res.status(201).json({ orderId, vegosszeg, checkoutUrl: session.url });
   } catch (stripeErr) {
-    // A fizetés nem indítható: a rendelést töröljük, így a készlet is visszakerül
     console.error('[Hiba - Stripe munkamenet]:', stripeErr.message);
-    try {
-      await updateOrderStatus(orderId, 'Törölve');
-    } catch (cancelErr) {
-      console.error('[Hiba - Rendelés visszavonása]:', cancelErr.message);
-    }
+    await cancelUnpayableOrder(orderId);
     return res.status(502).json({ error: 'A bankkártyás fizetés indítása nem sikerült, próbáld újra később!' });
   }
 });
@@ -223,12 +224,13 @@ router.post('/:id/confirm-payment', optionalAuthenticateToken, async (req, res) 
       return res.status(404).json({ error: 'A rendelés nem található.' });
     }
 
-    if (order.fizetes_statusz === 'kifizetve') {
-      return res.json({ message: 'A fizetés sikeres.', orderId });
-    }
-
+    // A munkamenet azonosítót mindig ellenőrizzük, így idegen rendelés fizetési állapota nem kérdezhető le
     if (typeof sessionId !== 'string' || !order.stripe_session_id || sessionId !== order.stripe_session_id) {
       return res.status(400).json({ error: 'Érvénytelen fizetési azonosító.' });
+    }
+    // Már kifizetett (pl. a webhook megelőzte a visszatérő oldalt): nem kérdezzük újra a Stripe-ot
+    if (order.fizetes_statusz === 'kifizetve') {
+      return res.json({ message: 'A fizetés sikeres.', orderId });
     }
 
     const session = await getStripe().checkout.sessions.retrieve(sessionId);

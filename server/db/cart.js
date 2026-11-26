@@ -1,14 +1,13 @@
 // Kosár adatbázis műveletek (Boti) - MySQL + helyi tartalékkal
 const pool = require('../db');
 const { isDbDown } = pool;
+const { readLocalStore, writeLocalStore } = require('./seed-products');
+const { MAX_ID } = require('../utils/validate');
 
 // Felhasználónak szóló hiba HTTP státuszkóddal (a route ezt küldi vissza)
 function userError(uzenet, status) {
-  const hiba = new Error(uzenet);
-  hiba.status = status;
-  return hiba;
+  return Object.assign(new Error(uzenet), { status });
 }
-const { readLocalStore, writeLocalStore } = require('./seed-products');
 
 // Felhasználó kosarának lekérése
 async function getCartByUserId(userId) {
@@ -94,12 +93,20 @@ async function addToCartDB(userId, termekId, mennyiseg = 1) {
     const existing = store.cart.find(
       (c) => Number(c.felhasznalo_id) === Number(userId) && Number(c.termek_id) === Number(termekId)
     );
+    // Ugyanaz a készletellenőrzés, mint a MySQL ágon (csendes levágás helyett 409)
+    const ujMennyiseg = (existing ? existing.mennyiseg : 0) + mennyiseg;
+    if (ujMennyiseg > prod.keszlet_db) {
+      throw userError(`Sajnos nincs ennyi készleten! Maximum elérhető: ${prod.keszlet_db} db`, 409);
+    }
     if (existing) {
-      existing.mennyiseg = Math.min(prod.keszlet_db, existing.mennyiseg + mennyiseg);
+      existing.mennyiseg = ujMennyiseg;
       writeLocalStore(store);
       return existing.id;
     }
-    const newId = Date.now();
+    // Sorszám az időbélyeg helyett: a Date.now() nagyobb a route által elfogadott legnagyobb
+    // azonosítónál (MAX_ID), így az ilyen tételt se módosítani, se törölni nem lehetett.
+    // A régi, időbélyeges azonosítókat kihagyjuk a maximumból.
+    const newId = store.cart.reduce((max, c) => (Number(c.id) <= MAX_ID ? Math.max(max, Number(c.id)) : max), 0) + 1;
     store.cart.push({
       id: newId,
       felhasznalo_id: Number(userId),
@@ -137,16 +144,17 @@ async function updateCartItemQuantity(cartItemId, userId, mennyiseg) {
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    let talalt = false;
-    store.cart = (store.cart || []).map((c) => {
-      if (Number(c.id) === Number(cartItemId) && Number(c.felhasznalo_id) === Number(userId)) {
-        talalt = true;
-        return { ...c, mennyiseg };
-      }
-      return c;
-    });
+    const tetel = (store.cart || []).find(
+      (c) => Number(c.id) === Number(cartItemId) && Number(c.felhasznalo_id) === Number(userId)
+    );
+    if (!tetel) return false;
+    const prod = store.products.find((p) => Number(p.id) === Number(tetel.termek_id));
+    if (prod && mennyiseg > prod.keszlet_db) {
+      throw userError(`Készlethiány! Csak ${prod.keszlet_db} db áll rendelkezésre.`, 409);
+    }
+    tetel.mennyiseg = mennyiseg;
     writeLocalStore(store);
-    return talalt;
+    return true;
   }
 }
 

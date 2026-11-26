@@ -3,43 +3,59 @@ import { Package, Truck, CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
 import { natEgy } from '../utils/errors';
+import { apiKeres } from '../utils/admin-api';
+import { useIdozitettUzenet } from '../utils/admin-hooks';
+import { formatDatum } from '../utils/blog-format';
 // A közös admin stílusok (értesítő sávok) a többi admin oldal CSS-ében vannak
 import './AdminProducts.css';
 import './AdminAddProduct.css';
 import './AdminOrders.css';
 
+// A szerver által elfogadott státuszok (server/db/orders.js), a szűrő és a legördülő ebben a sorrendben mutatja őket.
+// label*: jelvény és szűrő felirat, opcio*: a legördülő lista felirata
 const STATUS_META = {
   'Feldolgozás alatt': {
     tone: 'pending',
     labelHu: 'Függőben (Pending)',
     labelEn: 'Pending',
+    opcioHu: 'Függőben (Feldolgozás alatt)',
+    opcioEn: 'Pending (Feldolgozás alatt)',
+    icon: Clock,
+  },
+  'Fizetésre vár': {
+    tone: 'pending',
+    labelHu: 'Fizetésre vár',
+    labelEn: 'Awaiting Payment',
+    opcioHu: 'Fizetésre vár (Awaiting Payment)',
+    opcioEn: 'Awaiting Payment (Fizetésre vár)',
     icon: Clock,
   },
   'Kiszállítva': {
     tone: 'shipped',
     labelHu: 'Kiszállítva (Shipped)',
     labelEn: 'Shipped',
+    opcioHu: 'Kiszállítva (Shipped)',
+    opcioEn: 'Shipped (Kiszállítva)',
     icon: Truck,
   },
   'Teljesítve': {
     tone: 'completed',
     labelHu: 'Teljesítve (Completed)',
     labelEn: 'Completed',
+    opcioHu: 'Teljesítve (Completed)',
+    opcioEn: 'Completed (Teljesítve)',
     icon: CheckCircle2,
   },
   'Törölve': {
     tone: 'cancelled',
     labelHu: 'Törölve (Cancelled)',
     labelEn: 'Cancelled',
+    opcioHu: 'Törölve (Cancelled)',
+    opcioEn: 'Cancelled (Törölve)',
     icon: XCircle,
   },
-  'Fizetésre vár': {
-    tone: 'pending',
-    labelHu: 'Fizetésre vár',
-    labelEn: 'Awaiting Payment',
-    icon: Clock,
-  },
 };
+const STATUSZOK = Object.keys(STATUS_META);
 
 // Admin rendeléskezelő táblázat: lekéri és megjeleníti az összes beérkezett rendelést
 // (Rendelés ID, rendelt tételek, végösszeg, vásárló adatok és státuszváltó)
@@ -49,23 +65,14 @@ function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('ALL');
-  const [message, setMessage] = useState('');
+  const [message, showMessage] = useIdozitettUzenet(3000);
   const [error, setError] = useState('');
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   const loadOrders = () => {
     setLoading(true);
     setError('');
-    fetch(`${API_BASE_URL}/admin/orders`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (res.status === 401) logout();
-        if (!res.ok) throw new Error(data.error || 'Nem sikerült lekérni a rendeléseket.');
-        setOrders(Array.isArray(data) ? data : []);
-      })
+    apiKeres('/admin/orders', { token, logout, hiba: 'Nem sikerült lekérni a rendeléseket.' })
+      .then((data) => setOrders(Array.isArray(data) ? data : []))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   };
@@ -77,27 +84,24 @@ function AdminOrders() {
   const handleStatusChange = async (orderId, newStatus) => {
     setError('');
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/status`, {
+      const data = await apiKeres(`/admin/orders/${orderId}/status`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ statusz: newStatus }),
+        token,
+        logout,
+        json: { statusz: newStatus },
+        hiba: 'Nem sikerült módosítani a státuszt.',
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 401) logout();
-      if (!res.ok) throw new Error(data.error || 'Nem sikerült módosítani a státuszt.');
+      // A szerver a ténylegesen elmentett státuszt adja vissza
+      const mentett = data.statusz || newStatus;
 
       setOrders((prev) =>
-        prev.map((o) => (Number(o.id) === Number(orderId) ? { ...o, statusz: newStatus } : o))
+        prev.map((o) => (Number(o.id) === Number(orderId) ? { ...o, statusz: mentett } : o))
       );
-      setMessage(
+      showMessage(
         lang === 'en'
-          ? `Order #${orderId} status updated to ${STATUS_META[newStatus]?.labelEn || newStatus}`
-          : `Rendelés #${orderId} státusza frissítve: ${newStatus}`
+          ? `Order #${orderId} status updated to ${STATUS_META[mentett]?.labelEn || mentett}`
+          : `Rendelés #${orderId} státusza frissítve: ${mentett}`
       );
-      setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       setError(err.message);
     }
@@ -159,21 +163,16 @@ function AdminOrders() {
 
       {/* Státusz szűrő sáv */}
       <div className="admin-orders-filters">
-        {[
-          { key: 'ALL', hu: 'Összes', en: 'All Orders' },
-          { key: 'Feldolgozás alatt', hu: 'Függőben (Pending)', en: 'Pending' },
-          { key: 'Fizetésre vár', hu: 'Fizetésre vár', en: 'Awaiting Payment' },
-          { key: 'Kiszállítva', hu: 'Kiszállítva (Shipped)', en: 'Shipped' },
-          { key: 'Teljesítve', hu: 'Teljesítve (Completed)', en: 'Completed' },
-          { key: 'Törölve', hu: 'Törölve (Cancelled)', en: 'Cancelled' },
-        ].map((f) => (
+        {['ALL', ...STATUSZOK].map((key) => (
           <button
-            key={f.key}
+            key={key}
             type="button"
-            className={`admin-filter-pill ${filterStatus === f.key ? 'active' : ''}`}
-            onClick={() => setFilterStatus(f.key)}
+            className={`admin-filter-pill ${filterStatus === key ? 'active' : ''}`}
+            onClick={() => setFilterStatus(key)}
           >
-            {lang === 'en' ? f.en : f.hu}
+            {key === 'ALL'
+              ? (lang === 'en' ? 'All Orders' : 'Összes')
+              : (lang === 'en' ? STATUS_META[key].labelEn : STATUS_META[key].labelHu)}
           </button>
         ))}
       </div>
@@ -213,11 +212,7 @@ function AdminOrders() {
                     <td className="order-id-cell">
                       <span className="order-id-pill">#{order.id}</span>
                       <span className="order-date-meta">
-                        {order.letrehozva && new Date(order.letrehozva).toLocaleDateString(lang === 'en' ? 'en-US' : 'hu-HU', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
+                        {formatDatum(order.letrehozva, lang)}
                       </span>
                     </td>
 
@@ -273,21 +268,11 @@ function AdminOrders() {
                           onChange={(e) => handleStatusChange(order.id, e.target.value)}
                           aria-label={lang === 'en' ? `Order #${order.id} status` : `#${order.id} rendelés státusza`}
                         >
-                          <option value="Feldolgozás alatt">
-                            {lang === 'en' ? 'Pending (Feldolgozás alatt)' : 'Függőben (Feldolgozás alatt)'}
-                          </option>
-                          <option value="Fizetésre vár">
-                            {lang === 'en' ? 'Awaiting Payment (Fizetésre vár)' : 'Fizetésre vár (Awaiting Payment)'}
-                          </option>
-                          <option value="Kiszállítva">
-                            {lang === 'en' ? 'Shipped (Kiszállítva)' : 'Kiszállítva (Shipped)'}
-                          </option>
-                          <option value="Teljesítve">
-                            {lang === 'en' ? 'Completed (Teljesítve)' : 'Teljesítve (Completed)'}
-                          </option>
-                          <option value="Törölve">
-                            {lang === 'en' ? 'Cancelled (Törölve)' : 'Törölve (Cancelled)'}
-                          </option>
+                          {STATUSZOK.map((key) => (
+                            <option key={key} value={key}>
+                              {lang === 'en' ? STATUS_META[key].opcioEn : STATUS_META[key].opcioHu}
+                            </option>
+                          ))}
                         </select>
                       </div>
                     </td>

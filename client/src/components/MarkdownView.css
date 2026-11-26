@@ -148,6 +148,20 @@
   background: #f7f7fa;
 }
 
+/* Sötét mód: az --ink itt világos, és a --grape nincs felülírva, ezért a kódblokk (világos háttér, világos betű),
+   az idézet (sötétlila betű sötét háttéren) és a táblázat páros sora (világos háttér, világos betű) olvashatatlan lenne */
+html.dark .markdown-body pre {
+  background: #1e1b4b;
+}
+
+html.dark .markdown-body blockquote {
+  color: var(--ink);
+}
+
+html.dark .markdown-body tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.04);
+}
+
 /* Képek és elválasztó */
 .markdown-body img {
   display: block;

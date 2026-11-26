@@ -1,9 +1,12 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Edit2, Plus, Check, X, Sparkles } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
 import { natEgy } from '../utils/errors';
+import { apiKeres } from '../utils/admin-api';
+import { useIdozitettUzenet } from '../utils/admin-hooks';
+import { arKeszletEllenorzes } from '../utils/admin-termek';
 import './AdminAddProduct.css';
 import './AdminProducts.css';
 
@@ -17,31 +20,16 @@ function AdminProducts() {
   const [editingId, setEditingId] = useState(null);
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, showMessage] = useIdozitettUzenet(3500);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
-  const messageTimer = useRef(null);
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
-  useEffect(() => () => clearTimeout(messageTimer.current), []);
-
-  const showMessage = (text) => {
-    setMessage(text);
-    clearTimeout(messageTimer.current);
-    messageTimer.current = setTimeout(() => setMessage(''), 3500);
-  };
 
   const loadProducts = () => {
     setLoading(true);
-    fetch(`${API_BASE_URL}/products`)
-      .then(res => {
-        if (!res.ok) throw new Error(en ? 'Could not load the products.' : 'Nem sikerült betölteni a termékeket.');
-        return res.json();
-      })
+    apiKeres('/products')
       .then(data => setProducts(Array.isArray(data) ? data : []))
-      .catch(err => setError(err.message))
+      .catch(() => setError(en ? 'Could not load the products.' : 'Nem sikerült betölteni a termékeket.'))
       .finally(() => setLoading(false));
   };
 
@@ -52,19 +40,15 @@ function AdminProducts() {
   // 15 részletes varázsital betöltése az adatbázisba egy kattintással (admin végpont)
   const handleSeedDatabase = async () => {
     setSeeding(true);
-    setMessage('');
+    showMessage('');
     setError('');
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/seed-products`, {
+      const data = await apiKeres('/admin/seed-products', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
+        token,
+        logout,
+        hiba: 'Hiba a minta termékek betöltésekor.',
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 401) logout();
-      if (!res.ok) throw new Error(data.error || 'Hiba a minta termékek betöltésekor.');
       showMessage(data.message || '15 varázsital sikeresen betöltve az adatbázisba!');
       loadProducts();
     } catch (err) {
@@ -82,9 +66,8 @@ function AdminProducts() {
   };
 
   const handleSaveEdit = async (prod) => {
-    const ar = Number(editPrice);
-    const keszlet = Number(editStock);
-    if (!Number.isInteger(ar) || ar < 1 || !Number.isInteger(keszlet) || keszlet < 0) {
+    const adat = arKeszletEllenorzes(editPrice, editStock);
+    if (!adat) {
       setError(en ? 'Price must be a whole number of at least 1, stock at least 0.' : 'Az ár legalább 1, a készlet legalább 0 egész szám legyen.');
       return;
     }
@@ -92,18 +75,14 @@ function AdminProducts() {
     setSaving(true);
     setError('');
     try {
-      const res = await fetch(`${API_BASE_URL}/products/${prod.id}`, {
+      // A szerver részleges módosítást is elfogad: csak az árat és a készletet küldjük
+      await apiKeres(`/products/${prod.id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        // A szerver részleges módosítást is elfogad: csak az árat és a készletet küldjük
-        body: JSON.stringify({ ar, keszlet_db: keszlet })
+        token,
+        logout,
+        json: adat,
+        hiba: 'Nem sikerült menteni a módosítást.',
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 401) logout();
-      if (!res.ok) throw new Error(data.error || 'Nem sikerült menteni a módosítást.');
 
       showMessage(en ? `"${prod.nev}" updated!` : `„${prod.nev}” adatai frissítve!`);
       setEditingId(null);

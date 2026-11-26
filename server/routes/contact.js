@@ -29,10 +29,11 @@ router.post('/', async (req, res) => {
     return res.status(503).json({ error: 'Az üzenetküldés jelenleg nem elérhető, írj nekünk közvetlenül emailben!' });
   }
 
+  // A küldés előtt számolunk, különben a párhuzamosan érkező kérések mind átjutnának a korláton
+  contactLimiter.fail(ipKulcs);
   try {
     const cimzett = process.env.CONTACT_TO || getSender();
     await mailer.sendMail(buildContactMail(adat, { from: getSender(), to: cimzett }));
-    contactLimiter.fail(ipKulcs);
     res.status(201).json({ message: 'Üzenet elküldve!' });
   } catch (err) {
     console.error('[Hiba - POST /api/contact]:', err.message);

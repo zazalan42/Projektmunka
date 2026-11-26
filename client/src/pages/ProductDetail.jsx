@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Check } from 'lucide-react';
 import PotionBottle, { potionLook } from '../components/PotionBottle';
 import { useThemeLang } from '../context/ThemeLangContext';
+import { API_BASE_URL } from '../utils/api';
 import './ProductDetail.css';
 import { natEgy } from '../utils/errors';
 
@@ -19,14 +20,13 @@ function ProductDetail({ onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
   // Termék betöltése az azonosító alapján
   useEffect(() => {
     setLoading(true);
     setNotFound(false);
     setError(false);
     setQuantity(1);
+    setAdded(false);
     setProduct(null);
 
     let active = true;
@@ -52,6 +52,13 @@ function ProductDetail({ onAddToCart }) {
     return () => { active = false; };
   }, [id]);
 
+  // 1,5 mp múlva visszaáll a gomb; másik termékre lépve vagy az oldalt elhagyva az időzítő leáll
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 1500);
+    return () => clearTimeout(timer);
+  }, [added]);
+
   if (loading) {
     return <div className="skeleton detail-skeleton" />;
   }
@@ -71,7 +78,6 @@ function ProductDetail({ onAddToCart }) {
   const handleAdd = () => {
     onAddToCart(product, quantity);
     setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
   };
 
   return (

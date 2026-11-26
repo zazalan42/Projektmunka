@@ -39,3 +39,8 @@
   border-radius: 6px;
   margin-top: 1rem;
 }
+
+/* Sötét módban a sötétpiros betű alig látszana a sötét háttéren */
+html.dark .admin-error-box {
+  color: #fca5a5;
+}

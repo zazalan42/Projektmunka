@@ -8,8 +8,9 @@ import {
   INGREDIENT_CATEGORIES,
   INGREDIENTS_BY_ID,
   MAX_INGREDIENTS,
-  BASE_BREW_PRICE,
   DEFAULT_LIQUID,
+  brewPrice,
+  canAddIngredient,
 } from '../data/ingredients';
 import './PotionBuilder.css';
 
@@ -66,10 +67,12 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
   const stageRef = useRef(null);
 
   const full = picked.length >= MAX_INGREDIENTS;
+  // Tele üstnél minden, egyébként az üstben már benne lévő hozzávaló zárolva van
+  const isLocked = (ing) => !canAddIngredient(picked, ing);
   const liquidColor = picked.length ? picked[picked.length - 1].szin : DEFAULT_LIQUID;
   const potionColor = blend(picked.map((i) => i.szin), DEFAULT_LIQUID);
   const potionLook = { color: potionColor, light: tint(potionColor, 0.55), dark: shade(potionColor, 0.45) };
-  const price = BASE_BREW_PRICE + picked.reduce((sum, i) => sum + i.ar, 0);
+  const price = brewPrice(picked);
 
   // A harmadik hozzávaló után egy kis szünet, hogy a puff és a színváltás látszódjon, aztán jön a kész állapot
   useEffect(() => {
@@ -90,8 +93,8 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
   }, [showComplete]);
 
   const addIngredient = (ing) => {
-    if (full) return;
-    setPicked((prev) => (prev.length >= MAX_INGREDIENTS ? prev : [...prev, ing]));
+    if (isLocked(ing)) return;
+    setPicked((prev) => (canAddIngredient(prev, ing) ? [...prev, ing] : prev));
 
     const poof = makePoof(ing.szin);
     setPoofs((prev) => [...prev, poof]);
@@ -154,7 +157,7 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
       enterCount.current = 0;
       setIsOver(false);
       setDragging(null);
-      if (ing && !full) addIngredient(ing);
+      if (ing) addIngredient(ing);
     },
   };
 
@@ -217,15 +220,15 @@ function PotionBuilder({ onAddCustomPotion, onOpenCart }) {
                     <li key={ing.id}>
                       <button
                         type="button"
-                        className={`ingredient ${dragging?.id === ing.id ? 'is-dragging' : ''} ${full ? 'is-locked' : ''}`}
+                        className={`ingredient ${dragging?.id === ing.id ? 'is-dragging' : ''} ${isLocked(ing) ? 'is-locked' : ''}`}
                         style={orbVars(ing.szin)}
-                        draggable={!full}
+                        draggable={!isLocked(ing)}
                         onDragStart={(e) => handleDragStart(e, ing)}
                         onDragEnd={handleDragEnd}
                         onClick={() => addIngredient(ing)}
                         title={ing.hatas}
                         aria-label={t('builder.addAria', { name: ing.nev })}
-                        disabled={full}
+                        disabled={isLocked(ing)}
                       >
                         <span className="ingredient-orb"><Icon size={20} /></span>
                         <span className="ingredient-name">{ing.nev}</span>

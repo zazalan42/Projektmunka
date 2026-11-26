@@ -103,7 +103,7 @@ body {
   transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 }
 
-h1, h2, h3, h4, .brand-title {
+h1, h2, h3, h4 {
   font-family: var(--font-serif);
   letter-spacing: -0.02em;
   line-height: 1.15;

@@ -3,11 +3,30 @@ import { Link } from 'react-router-dom';
 import { Calendar, User, ArrowRight, Sparkles, PenSquare } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
-import { uploadUrl } from '../components/MarkdownView';
+import { apiKeres } from '../utils/admin-api';
+import { uploadUrl, formatDatum } from '../utils/blog-format';
 import './Blog.css';
 
 const FALLBACK_COVER =
   'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80';
+
+// Dátum és szerző sor (a kiemelt cikken és a rács kártyáin is ugyanez)
+function BejegyzesMeta({ post, lang }) {
+  return (
+    <div className="blog-post-meta">
+      {post.kozzetetel_ideje && (
+        <span>
+          <Calendar size={14} /> {formatDatum(post.kozzetetel_ideje, lang)}
+        </span>
+      )}
+      {post.szerzo_nev && (
+        <span>
+          <User size={14} /> {post.szerzo_nev}
+        </span>
+      )}
+    </div>
+  );
+}
 
 // Dedikált Blog oldal: prémium üveghatású (glassmorphism) kiemelt cikk + kártyarács
 function Blog() {
@@ -16,24 +35,12 @@ function Blog() {
   const { isAdmin } = useContext(AuthContext);
   const { lang } = useThemeLang();
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
   useEffect(() => {
-    fetch(`${API_BASE_URL}/blog`)
-      .then((res) => (res.ok ? res.json() : []))
+    apiKeres('/blog')
       .then((data) => setPosts(Array.isArray(data) ? data : []))
       .catch((err) => console.error('Hiba a bejegyzések betöltésekor:', err))
       .finally(() => setLoading(false));
   }, []);
-
-  const formatDate = (datum) => {
-    if (!datum) return '';
-    return new Date(datum).toLocaleDateString(lang === 'en' ? 'en-US' : 'hu-HU', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
 
   const featuredPost = posts[0] || null;
   const remainingPosts = posts.slice(1);
@@ -91,18 +98,7 @@ function Blog() {
             </div>
 
             <div className="blog-featured-content">
-              <div className="blog-post-meta">
-                {featuredPost.kozzetetel_ideje && (
-                  <span>
-                    <Calendar size={14} /> {formatDate(featuredPost.kozzetetel_ideje)}
-                  </span>
-                )}
-                {featuredPost.szerzo_nev && (
-                  <span>
-                    <User size={14} /> {featuredPost.szerzo_nev}
-                  </span>
-                )}
-              </div>
+              <BejegyzesMeta post={featuredPost} lang={lang} />
 
               <h2>{featuredPost.cim}</h2>
               {featuredPost.kivonat && <p className="blog-featured-excerpt">{featuredPost.kivonat}</p>}
@@ -131,18 +127,7 @@ function Blog() {
                   />
                 </div>
                 <div className="blog-post-body">
-                  <div className="blog-post-meta">
-                    {post.kozzetetel_ideje && (
-                      <span>
-                        <Calendar size={14} /> {formatDate(post.kozzetetel_ideje)}
-                      </span>
-                    )}
-                    {post.szerzo_nev && (
-                      <span>
-                        <User size={14} /> {post.szerzo_nev}
-                      </span>
-                    )}
-                  </div>
+                  <BejegyzesMeta post={post} lang={lang} />
                   <h2>{post.cim}</h2>
                   {post.kivonat && <p className="blog-post-excerpt">{post.kivonat}</p>}
                   <span className="blog-post-more">

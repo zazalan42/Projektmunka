@@ -4,6 +4,8 @@ import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
 import './AdminAddProduct.css';
 import { natEgy } from '../utils/errors';
+import { apiKeres } from '../utils/admin-api';
+import { ujTermekAdat } from '../utils/admin-termek';
 
 // Új varázsital hozzáadása űrlap (Hanna)
 function AdminAddProduct() {
@@ -22,12 +24,9 @@ function AdminAddProduct() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
   // A kategóriák az adatbázisból jönnek, így nem kell kézzel szinkronban tartani az azonosítókat
   useEffect(() => {
-    fetch(`${API_BASE_URL}/categories`)
-      .then(res => (res.ok ? res.json() : []))
+    apiKeres('/categories')
       .then(data => {
         const lista = Array.isArray(data) ? data : [];
         setCategories(lista);
@@ -48,31 +47,16 @@ function AdminAddProduct() {
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/products`, {
+      await apiKeres('/products', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          nev: nev.trim(),
-          kategoria_id: kategoriaId ? Number(kategoriaId) : null,
-          ar: parseInt(ar, 10),
-          keszlet_db: parseInt(keszlet, 10),
-          leiras: leiras.trim(),
-          kep_url: kep || undefined
-        })
+        token,
+        logout,
+        json: ujTermekAdat({ nev, kategoriaId, ar, keszlet, leiras, kepUrl }),
+        hiba: 'Hiba a termék mentésekor',
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 401) logout();
-      if (!res.ok) throw new Error(data.error || 'Hiba a termék mentésekor');
-
       navigate('/admin/termekek');
     } catch (err) {
       setError(err.message);
-    } finally {
       setLoading(false);
     }
   };

@@ -53,6 +53,7 @@ function MainShop() {
   const [authModalMode, setAuthModalMode] = useState('login');
 
   const { user } = useContext(AuthContext);
+  const { cartItems, addToCart, addCustomPotion, updateQuantity, removeFromCart, totalItemCount } = useContext(CartContext);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -88,85 +89,81 @@ function MainShop() {
   };
 
   return (
-    <CartContext.Consumer>
-      {({ cartItems, addToCart, addCustomPotion, updateQuantity, removeFromCart, totalItemCount }) => (
-        <>
-          <Layout
-            header={
-              <Navbar 
-                onOpenMenu={() => setMenuOpen(true)}
-                onOpenSearch={() => setSearchOpen(true)}
-                onOpenCart={() => setCartOpen(true)}
-                onProfileClick={handleProfileClick}
-                cartCount={totalItemCount}
-              />
-            }
-            footer={<Footer />}
-          >
-            <Suspense fallback={<div className="skeleton detail-skeleton" />}>
-            <Routes>
-              <Route path="/" element={<Home onAddToCart={addToCart} />} />
-              <Route path="/termekek" element={<Shop onAddToCart={addToCart} />} />
-              <Route path="/termekek/:id" element={<ProductDetail onAddToCart={addToCart} />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/blog/:slug" element={<BlogPost />} />
-              <Route path="/sajat-fozet" element={<PotionBuilder onAddCustomPotion={addCustomPotion} onOpenCart={() => setCartOpen(true)} />} />
-              {/* A régi "Hamarosan" cím átirányít az új főzetkeverőre */}
-              <Route path="/hamarosan" element={<Navigate to="/sajat-fozet" replace />} />
-              <Route path="/kapcsolat" element={<Contact />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/rendeles-sikeres" element={<OrderSuccess />} />
-              <Route path="/rendelesek" element={<MyOrders />} />
-              <Route path="/profil" element={<MyOrders />} />
-
-              {/* Védett Admin útvonalak */}
-              <Route path="/admin" element={<Navigate to="/admin/termekek" replace />} />
-              <Route path="/admin/termekek" element={<AdminLayout><AdminProducts /></AdminLayout>} />
-              <Route path="/admin/uj-termek" element={<AdminLayout><AdminAddProduct /></AdminLayout>} />
-              <Route path="/admin/rendelesek" element={<AdminLayout><AdminOrders /></AdminLayout>} />
-              <Route path="/admin/blog" element={<AdminLayout><AdminBlogList /></AdminLayout>} />
-              <Route path="/admin/blog/uj" element={<AdminLayout><AdminBlogEditor key="uj" /></AdminLayout>} />
-              <Route path="/admin/blog/:id/szerkesztes" element={<AdminLayout><AdminBlogEditor key="szerkesztes" /></AdminLayout>} />
-
-              {/* A régi belépő címek: a fenti effect megnyitja a modált és átirányít */}
-              {['/bejelentkezes', '/login', '/regisztracio', '/register'].map((p) => (
-                <Route key={p} path={p} element={null} />
-              ))}
-
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            </Suspense>
-          </Layout>
-
-          {/* Slide Drawerek és Modálok */}
-          <SideMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
-          <CartDrawer 
-            isOpen={cartOpen} 
-            onClose={() => setCartOpen(false)}
-            cartItems={cartItems}
-            onUpdateQuantity={updateQuantity}
-            onRemoveItem={removeFromCart}
-            onProceedToCheckout={() => navigate('/checkout')}
+    <>
+      <Layout
+        header={
+          <Navbar 
+            onOpenMenu={() => setMenuOpen(true)}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenCart={() => setCartOpen(true)}
+            onProfileClick={handleProfileClick}
+            cartCount={totalItemCount}
           />
-          <SearchModal 
-            isOpen={searchOpen} 
-            onClose={() => setSearchOpen(false)} 
-            onAddToCart={addToCart}
-          />
-          <ProfileDropdown 
-            isOpen={profileOpen} 
-            onClose={() => setProfileOpen(false)}
-            onOpenLogin={() => { setAuthModalMode('login'); setAuthModalOpen(true); }}
-            onOpenRegister={() => { setAuthModalMode('register'); setAuthModalOpen(true); }}
-          />
-          <LoginModal 
-            isOpen={authModalOpen} 
-            initialMode={authModalMode}
-            onClose={() => setAuthModalOpen(false)}
-          />
-        </>
-      )}
-    </CartContext.Consumer>
+        }
+        footer={<Footer />}
+      >
+        <Suspense fallback={<div className="skeleton detail-skeleton" />}>
+        <Routes>
+          <Route path="/" element={<Home onAddToCart={addToCart} />} />
+          <Route path="/termekek" element={<Shop onAddToCart={addToCart} />} />
+          <Route path="/termekek/:id" element={<ProductDetail onAddToCart={addToCart} />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/sajat-fozet" element={<PotionBuilder onAddCustomPotion={addCustomPotion} onOpenCart={() => setCartOpen(true)} />} />
+          {/* A régi "Hamarosan" cím átirányít az új főzetkeverőre */}
+          <Route path="/hamarosan" element={<Navigate to="/sajat-fozet" replace />} />
+          <Route path="/kapcsolat" element={<Contact />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/rendeles-sikeres" element={<OrderSuccess />} />
+          <Route path="/rendelesek" element={<MyOrders />} />
+          <Route path="/profil" element={<MyOrders />} />
+
+          {/* Védett Admin útvonalak */}
+          <Route path="/admin" element={<Navigate to="/admin/termekek" replace />} />
+          <Route path="/admin/termekek" element={<AdminLayout><AdminProducts /></AdminLayout>} />
+          <Route path="/admin/uj-termek" element={<AdminLayout><AdminAddProduct /></AdminLayout>} />
+          <Route path="/admin/rendelesek" element={<AdminLayout><AdminOrders /></AdminLayout>} />
+          <Route path="/admin/blog" element={<AdminLayout><AdminBlogList /></AdminLayout>} />
+          <Route path="/admin/blog/uj" element={<AdminLayout><AdminBlogEditor key="uj" /></AdminLayout>} />
+          <Route path="/admin/blog/:id/szerkesztes" element={<AdminLayout><AdminBlogEditor key="szerkesztes" /></AdminLayout>} />
+
+          {/* A régi belépő címek: a fenti effect megnyitja a modált és átirányít */}
+          {['/bejelentkezes', '/login', '/regisztracio', '/register'].map((p) => (
+            <Route key={p} path={p} element={null} />
+          ))}
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        </Suspense>
+      </Layout>
+
+      {/* Slide Drawerek és Modálok */}
+      <SideMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+      <CartDrawer 
+        isOpen={cartOpen} 
+        onClose={() => setCartOpen(false)}
+        cartItems={cartItems}
+        onUpdateQuantity={updateQuantity}
+        onRemoveItem={removeFromCart}
+        onProceedToCheckout={() => navigate('/checkout')}
+      />
+      <SearchModal 
+        isOpen={searchOpen} 
+        onClose={() => setSearchOpen(false)} 
+        onAddToCart={addToCart}
+      />
+      <ProfileDropdown 
+        isOpen={profileOpen} 
+        onClose={() => setProfileOpen(false)}
+        onOpenLogin={() => { setAuthModalMode('login'); setAuthModalOpen(true); }}
+        onOpenRegister={() => { setAuthModalMode('register'); setAuthModalOpen(true); }}
+      />
+      <LoginModal 
+        isOpen={authModalOpen} 
+        initialMode={authModalMode}
+        onClose={() => setAuthModalOpen(false)}
+      />
+    </>
   );
 }
 

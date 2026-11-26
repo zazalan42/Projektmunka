@@ -131,7 +131,6 @@ const TRANSLATIONS = {
     'footer.rights': '© 2026 Potion Point. Minden jog fenntartva a varázslók tanácsa által.',
 
     // Közös
-    'common.natOne': 'Nat 1-et dobtál!',
     'common.decrease': 'Csökkentés',
     'common.increase': 'Növelés',
     'common.remove': 'Törlés',
@@ -177,6 +176,7 @@ const TRANSLATIONS = {
     'checkout.errEmail': 'Kérlek adj meg egy érvényes e-mail címet!',
     'checkout.errAddress': 'Kérlek add meg a szállítási címet!',
     'checkout.errSubmit': 'Nem sikerült elküldeni a rendelést.',
+    'checkout.errCardMin': 'Bankkártyával legalább 18 ezüst (175 Ft) értékben lehet fizetni, kisebb rendelésnél válassz utánvétet!',
     'checkout.emptyCart': 'A kosarad üres. Válassz néhány főzetet a rendeléshez!',
     'checkout.browse': 'Varázsitalok böngészése',
     'summary.title': 'Rendelés összegző',
@@ -391,7 +391,6 @@ const TRANSLATIONS = {
     'footer.rights': '© 2026 Potion Point. All rights reserved by the Grand Council of Wizards.',
 
     // Common
-    'common.natOne': 'You rolled a natural 1!',
     'common.decrease': 'Decrease',
     'common.increase': 'Increase',
     'common.remove': 'Remove',
@@ -437,6 +436,7 @@ const TRANSLATIONS = {
     'checkout.errEmail': 'Please enter a valid email address!',
     'checkout.errAddress': 'Please enter a shipping address!',
     'checkout.errSubmit': 'Could not place the order.',
+    'checkout.errCardMin': 'Card payments need an order of at least 18 silver (175 HUF). For smaller orders choose cash on delivery!',
     'checkout.emptyCart': 'Your cart is empty. Pick a few potions first!',
     'checkout.browse': 'Browse potions',
     'summary.title': 'Order summary',
