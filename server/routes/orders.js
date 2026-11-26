@@ -3,7 +3,6 @@ const express = require('express');
 const router = express.Router();
 const { authenticateToken, optionalAuthenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminAuth');
-const Stripe = require('stripe');
 const {
   createOrderTransaction,
   getOrdersByUserId,
@@ -14,19 +13,10 @@ const {
   getOrderById,
   markOrderPaid,
 } = require('../db/orders');
-const { buildStripeLineItems, isSessionPaidForOrder, isTestKey } = require('../utils/payment');
+const { buildStripeLineItems, isSessionPaidForOrder, getStripe, meetsStripeMinimum } = require('../utils/payment');
 const { parseId, parseIntInRange, cleanString, isValidEmail } = require('../utils/validate');
 const { priceCustomPotion } = require('../utils/potionPricing');
-
-function getStripe() {
-  if (!process.env.STRIPE_API_KEY) {
-    throw new Error('Hiányzik a STRIPE_API_KEY beállítás');
-  }
-  if (!isTestKey(process.env.STRIPE_API_KEY)) {
-    throw new Error('A STRIPE_API_KEY nem teszt kulcs (sk_test_ vagy rk_test_), a használata le van tiltva');
-  }
-  return new Stripe(process.env.STRIPE_API_KEY);
-}
+const { sendOrderInvoice } = require('../utils/invoice');
 
 // Egy rendelésben legfeljebb ennyi féle tétel és tételenként ennyi darab lehet
 const MAX_TETEL = 50;
@@ -140,7 +130,21 @@ router.post('/', optionalAuthenticateToken, async (req, res) => {
   }
 
   if (fizetesiMod === 'utanvet') {
+    // Utánvétnél rögtön megy a számla (fizetendő átvételkor), a választ nem várakoztatja
+    sendOrderInvoice(orderId);
     return res.status(201).json({ message: 'Rendelés sikeresen rögzítve!', orderId, vegosszeg });
+  }
+
+  // A Stripe ennél kisebb összeget nem terhel: a rendelést töröljük, így a készlet is visszakerül
+  if (!meetsStripeMinimum(vegosszeg)) {
+    try {
+      await updateOrderStatus(orderId, 'Törölve');
+    } catch (cancelErr) {
+      console.error('[Hiba - Rendelés visszavonása]:', cancelErr.message);
+    }
+    return res.status(400).json({
+      error: 'Bankkártyával legalább 18 ezüst (175 Ft) értékben lehet fizetni, kisebb rendelésnél válassz utánvétet!',
+    });
   }
 
   // Bankkártyás fizetés: átirányítunk a Stripe fizetőoldalra
@@ -232,7 +236,10 @@ router.post('/:id/confirm-payment', optionalAuthenticateToken, async (req, res) 
       return res.status(400).json({ error: 'A fizetés még nem érkezett meg.' });
     }
 
-    await markOrderPaid(orderId);
+    // Ha a webhook már kifizetettre állította, ő küldte a számlát is
+    if (await markOrderPaid(orderId)) {
+      sendOrderInvoice(orderId);
+    }
     res.json({ message: 'A fizetés sikeres.', orderId });
   } catch (err) {
     console.error('[Hiba - POST /api/orders/:id/confirm-payment]:', err.message);

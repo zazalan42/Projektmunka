@@ -161,10 +161,16 @@
   80% { transform: translateX(4px); }
 }
 
+/* Felugró ablakban a bezáró X a jobb felső sarokban van: a kártya teteje annyival nagyobb,
+   hogy a fülváltó az X alá kerüljön, és ne fedjék egymást (mobilon is, mert ez felülírja a kisebb paddinget) */
+.auth-glass-card.has-close {
+  padding-top: 3.4rem;
+}
+
 .auth-modal-close {
   position: absolute;
-  top: 1.15rem;
-  right: 1.15rem;
+  top: 0.85rem;
+  right: 0.85rem;
   width: 34px;
   height: 34px;
   display: flex;

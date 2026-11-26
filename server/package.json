@@ -19,6 +19,7 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.5.0",
     "mysql2": "^3.9.7",
+    "nodemailer": "^10.6.1",
     "stripe": "^23.1.0"
   }
 }

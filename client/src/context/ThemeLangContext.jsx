@@ -242,8 +242,12 @@ const TRANSLATIONS = {
     'contact.formEmail': 'Email címed',
     'contact.formMessage': 'Üzeneted',
     'contact.formMessagePh': 'Írd ide, miben segíthetünk',
-    'contact.formSend': 'Küldés (hamarosan)',
-    'contact.formNote': 'Az űrlap még nem küld üzenetet, hamarosan működni fog.',
+    'contact.formSend': 'Küldés',
+    'contact.formSending': 'Küldés folyamatban...',
+    'contact.formSuccess': 'Köszönjük! A varázsmadár elvitte az üzenetedet, hamarosan válaszolunk.',
+    'contact.errFields': 'Add meg a neved, az email címed és legalább 10 karakteres üzenetet!',
+    'contact.errSend': 'Nem sikerült elküldeni az üzenetet, próbáld újra később!',
+    'contact.formNote': 'Az üzenetedre a megadott email címre válaszolunk.',
 
     // Főzetkeverő (képernyőolvasó szövegek)
     'builder.addAria': '{name} az üstbe',
@@ -498,8 +502,12 @@ const TRANSLATIONS = {
     'contact.formEmail': 'Your email',
     'contact.formMessage': 'Your message',
     'contact.formMessagePh': 'Tell us how we can help',
-    'contact.formSend': 'Send (coming soon)',
-    'contact.formNote': 'The form does not send messages yet; it will work soon.',
+    'contact.formSend': 'Send',
+    'contact.formSending': 'Sending...',
+    'contact.formSuccess': 'Thank you! The magic bird has taken your message, we will reply soon.',
+    'contact.errFields': 'Please enter your name, your email and a message of at least 10 characters!',
+    'contact.errSend': 'Could not send your message, please try again later!',
+    'contact.formNote': 'We will reply to the email address you provide.',
 
     // Potion builder (screen reader texts)
     'builder.addAria': 'Add {name} to the cauldron',

@@ -411,22 +411,27 @@ async function getOrderById(orderId) {
 }
 
 // Kifizetettnek jelölés
+// Igaz a visszatérés, ha ez a hívás állította kifizetettre (így a számla csak egyszer megy ki,
+// akkor is, ha a webhook és a visszatérő oldal egyszerre jelzi a fizetést)
 async function markOrderPaid(orderId) {
   try {
-    await pool.query(
-      "UPDATE rendelesek SET fizetes_statusz = 'kifizetve' WHERE id = ?",
+    const [result] = await pool.query(
+      "UPDATE rendelesek SET fizetes_statusz = 'kifizetve' WHERE id = ? AND fizetes_statusz <> 'kifizetve'",
       [orderId]
     );
+    return result.affectedRows > 0;
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
     ensureLocalOrders(store);
-    store.orders = store.orders.map((o) =>
-      Number(o.id) === Number(orderId)
-        ? { ...o, fizetes_statusz: 'kifizetve' }
-        : o
-    );
-    writeLocalStore(store);
+    let valtozott = false;
+    store.orders = store.orders.map((o) => {
+      if (Number(o.id) !== Number(orderId) || o.fizetes_statusz === 'kifizetve') return o;
+      valtozott = true;
+      return { ...o, fizetes_statusz: 'kifizetve' };
+    });
+    if (valtozott) writeLocalStore(store);
+    return valtozott;
   }
 }
 

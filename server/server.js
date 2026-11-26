@@ -33,6 +33,9 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
+// Stripe webhook: a nyers törzs kell az aláírás ellenőrzéséhez, ezért a JSON feldolgozás előtt kötjük be
+app.use('/api/stripe', require('./routes/stripeWebhook'));
+
 // A blog Markdown szövege nagyobb lehet a 100kb-os alapértéknél
 app.use(express.json({ limit: '1mb' }));
 
@@ -64,6 +67,7 @@ app.use('/api/cart', require('./routes/cart'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/blog', require('./routes/blog'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/contact', require('./routes/contact'));
 
 // Ismeretlen API útvonal
 app.use('/api', (req, res) => {

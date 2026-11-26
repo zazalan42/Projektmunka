@@ -462,6 +462,34 @@
   border-radius: 12px;
 }
 
+/* Küldés utáni visszajelzés: hiba (piros) vagy siker (zöld) */
+.contact-form-banner {
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.contact-form-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid var(--accent-potion-red);
+  color: #b42318;
+}
+
+.contact-form-success {
+  background: rgba(20, 184, 166, 0.12);
+  border: 1px solid rgba(20, 184, 166, 0.55);
+  color: #0f766e;
+}
+
+html.dark .contact-form-error {
+  color: #fecaca;
+}
+
+html.dark .contact-form-success {
+  color: #99f6e4;
+}
+
 /* ---------- Sötét mód (.dark) támogatás ---------- */
 
 html.dark .character-sheet,

@@ -272,7 +272,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
           key={shakeKey}
           className={`auth-glass-card backdrop-blur-xl bg-white/70 border border-white/80 rounded-3xl transition-all duration-300 ease-in-out ${
             catState === 'sad' && shakeKey > 0 ? 'is-shaking' : ''
-          } ${catState === 'happy' ? 'is-celebrating' : ''}`}
+          } ${catState === 'happy' ? 'is-celebrating' : ''} ${onClose ? 'has-close' : ''}`}
           aria-label={mode === 'login' ? t('auth.tabLogin') : t('auth.tabRegister')}
         >
           {onClose && (
