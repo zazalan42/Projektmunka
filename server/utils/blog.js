@@ -2,17 +2,15 @@
 
 // Cím alapján URL-barát azonosító: pl. "Hogyan főzzünk manaitalt?" -> "hogyan-fozzunk-manaitalt"
 function makeSlug(cim) {
-  let slug = String(cim || '')
+  const slug = String(cim || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
-  slug = slug.slice(0, 80).replace(/-+$/g, '');
-
-  if (slug === '') return 'bejegyzes';
-  return slug;
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/g, '');
+  return slug || 'bejegyzes';
 }
 
 // Rövid kivonat automatikus generálása a Markdown szövegből, ha a szerző üresen hagyta
@@ -35,13 +33,15 @@ function validateBlogPost(body) {
     return { ok: false, error: 'Hibás kérés.' };
   }
 
-  const cim = typeof body.cim === 'string' ? body.cim.trim() : '';
-  const kivonat = typeof body.kivonat === 'string' ? body.kivonat.trim() : '';
-  const tartalom = typeof body.tartalom === 'string' ? body.tartalom.trim() : '';
+  // A nem szöveges mező üresnek számít
+  const szoveg = (ertek) => (typeof ertek === 'string' ? ertek.trim() : '');
+  const cim = szoveg(body.cim);
+  const kivonat = szoveg(body.kivonat);
+  const tartalom = szoveg(body.tartalom);
   // Alapból piszkozat, így véletlenül semmi nem kerül nyilvánosságra
-  const statusz = body.statusz === undefined || body.statusz === null ? 'piszkozat' : body.statusz;
-  const boritokep = typeof body.boritokep_url === 'string' ? body.boritokep_url.trim() : '';
-  const rawDate = typeof body.kozzetetel_ideje === 'string' ? body.kozzetetel_ideje.trim() : '';
+  const statusz = body.statusz ?? 'piszkozat';
+  const boritokep = szoveg(body.boritokep_url);
+  const rawDate = szoveg(body.kozzetetel_ideje);
 
   if (cim.length < 1 || cim.length > 150) {
     return { ok: false, error: 'A cím 1 és 150 karakter közötti legyen.' };

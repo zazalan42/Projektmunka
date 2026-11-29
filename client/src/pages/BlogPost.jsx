@@ -4,7 +4,9 @@ import { ArrowLeft, Calendar, User, Edit2 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
 import { natEgy } from '../utils/errors';
-import MarkdownView, { uploadUrl } from '../components/MarkdownView';
+import { API_BASE_URL } from '../utils/admin-api';
+import { uploadUrl, formatDatum } from '../utils/blog-format';
+import MarkdownView from '../components/MarkdownView';
 import './BlogPost.css';
 
 // Egy blogbejegyzés teljes olvasó oldala
@@ -17,9 +19,9 @@ function BlogPost() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(''); // 'nincs-ilyen' | 'hibas-valasz'
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
   useEffect(() => {
+    // Ha közben másik bejegyzésre lépünk, a régi (lassabb) válasz már ne írja felül az újat
+    let aktiv = true;
     setLoading(true);
     setError('');
     setPost(null);
@@ -30,25 +32,22 @@ function BlogPost() {
         if (!res.ok) throw new Error('hibas-valasz');
         return res.json();
       })
-      .then((data) => setPost(data))
-      .catch((err) => {
-        setError(err.message === 'nincs-ilyen' ? 'nincs-ilyen' : 'hibas-valasz');
+      .then((data) => {
+        if (aktiv) setPost(data);
       })
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (aktiv) setError(err.message === 'nincs-ilyen' ? 'nincs-ilyen' : 'hibas-valasz');
+      })
+      .finally(() => {
+        if (aktiv) setLoading(false);
+      });
+
+    return () => { aktiv = false; };
   }, [slug]);
 
   useEffect(() => {
     if (post) document.title = `${post.cim} | Potion Point`;
   }, [post]);
-
-  const formatDate = (datum) => {
-    if (!datum) return '';
-    return new Date(datum).toLocaleDateString(lang === 'en' ? 'en-US' : 'hu-HU', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
 
   return (
     <div className="blog-article-page">
@@ -85,7 +84,7 @@ function BlogPost() {
             <div className="blog-article-meta">
               {post.kozzetetel_ideje && (
                 <span>
-                  <Calendar size={15} /> {formatDate(post.kozzetetel_ideje)}
+                  <Calendar size={15} /> {formatDatum(post.kozzetetel_ideje, lang, 'long')}
                 </span>
               )}
               {post.szerzo_nev && (

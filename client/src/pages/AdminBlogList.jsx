@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { Edit2, Plus, Trash2, ExternalLink, Calendar } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
-import { uploadUrl } from '../components/MarkdownView';
 import { natEgy } from '../utils/errors';
+import { apiKeres } from '../utils/admin-api';
+import { useIdozitettUzenet } from '../utils/admin-hooks';
+import { uploadUrl, formatDatum } from '../utils/blog-format';
 import './AdminProducts.css';
 import './AdminAddProduct.css';
 import './AdminBlogList.css';
@@ -15,19 +17,12 @@ function AdminBlogList() {
   const { lang } = useThemeLang();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('');
+  const [message, showMessage] = useIdozitettUzenet(3000);
   const [error, setError] = useState('');
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   const loadPosts = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/blog`, {
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-      });
-      const data = await res.json();
-      if (res.status === 401) logout();
-      if (!res.ok) throw new Error(data.error || 'Nem sikerült betölteni a bejegyzéseket.');
+      const data = await apiKeres('/admin/blog', { token, logout, hiba: 'Nem sikerült betölteni a bejegyzéseket.' });
       setPosts(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message);
@@ -44,32 +39,19 @@ function AdminBlogList() {
     if (!window.confirm(lang === 'en' ? 'Are you sure you want to delete this post?' : 'Biztosan törlöd ezt a bejegyzést?')) return;
 
     setError('');
-    setMessage('');
+    showMessage('');
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/blog/${post.id}`, {
+      await apiKeres(`/admin/blog/${post.id}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+        token,
+        logout,
+        hiba: 'Nem sikerült törölni a bejegyzést.',
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        if (res.status === 401) logout();
-        throw new Error(data.error || 'Nem sikerült törölni a bejegyzést.');
-      }
-      setMessage(lang === 'en' ? `"${post.cim}" deleted.` : `„${post.cim}” törölve.`);
+      showMessage(lang === 'en' ? `"${post.cim}" deleted.` : `„${post.cim}” törölve.`);
       loadPosts();
-      setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       setError(err.message);
     }
-  };
-
-  const formatDate = (value) => {
-    if (!value) return '-';
-    return new Date(value).toLocaleDateString(lang === 'en' ? 'en-US' : 'hu-HU', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
   };
 
   return (
@@ -139,7 +121,7 @@ function AdminBlogList() {
                 </td>
                 <td>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--slate)' }}>
-                    <Calendar size={14} /> {formatDate(post.kozzetetel_ideje || post.modositva)}
+                    <Calendar size={14} /> {formatDatum(post.kozzetetel_ideje || post.modositva, lang) || '-'}
                   </span>
                 </td>
                 <td>

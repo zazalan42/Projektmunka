@@ -15,9 +15,12 @@ function parseIntInRange(ertek, min, max) {
   return szam;
 }
 
+// A legnagyobb azonosító (MySQL INT oszlop)
+const MAX_ID = 2147483647;
+
 // Pozitív azonosító (pl. termék vagy rendelés id), különben null
 function parseId(ertek) {
-  return parseIntInRange(ertek, 1, 2147483647);
+  return parseIntInRange(ertek, 1, MAX_ID);
 }
 
 // Levágott szöveg a megadott hosszig, különben null (nem szöveg, üres vagy túl hosszú)
@@ -35,4 +38,4 @@ function isValidEmail(email) {
   return typeof email === 'string' && email.length <= 150 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-module.exports = { parseIntInRange, parseId, cleanString, isValidEmail };
+module.exports = { MAX_ID, parseIntInRange, parseId, cleanString, isValidEmail };

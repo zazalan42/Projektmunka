@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Check } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
@@ -17,8 +17,14 @@ function ProductCard({ product, onAddToCart }) {
   const handleAdd = () => {
     if (onAddToCart) onAddToCart(product);
     setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
   };
+
+  // 1,5 mp múlva visszaáll a gomb; ha a kártya közben eltűnik (pl. bezárul a kereső), az időzítő is leáll
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 1500);
+    return () => clearTimeout(timer);
+  }, [added]);
 
   // A kártya a folyadék színével világít: --potion-glow az árnyékhoz, --potion-soft a fénykörhöz
   const potionVars = {

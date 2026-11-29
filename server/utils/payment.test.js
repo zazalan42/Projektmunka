@@ -44,3 +44,49 @@ test('csak teszt kulcs fogadható el', () => {
   assert.strictEqual(isTestKey(''), false);
   assert.strictEqual(isTestKey(undefined), false);
 });
+
+// Webhook események kezelése
+const { webhookOrderAction } = require('./payment');
+const varakozo = { id: 7, stripe_session_id: 'cs_1', fizetes_statusz: 'fizetesre_var', statusz: 'Feldolgozás alatt' };
+const esemeny = (type, session) => ({
+  type,
+  data: { object: { id: 'cs_1', payment_status: 'paid', metadata: { order_id: '7' }, ...session } },
+});
+
+test('webhook: sikeres fizetés után a rendelés kifizetett lesz', () => {
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.completed'), varakozo), 'kifizetve');
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.async_payment_succeeded'), varakozo), 'kifizetve');
+});
+
+test('webhook: befejezett, de még nem fizetett munkamenet nem módosít', () => {
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.completed', { payment_status: 'unpaid' }), varakozo), null);
+});
+
+test('webhook: lejárt fizetésnél a rendelés törlődik', () => {
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.expired', { payment_status: 'unpaid' }), varakozo), 'torles');
+});
+
+test('webhook: másik munkamenet eseménye nem módosítja a rendelést', () => {
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.completed', { id: 'cs_masik' }), varakozo), null);
+});
+
+test('webhook: már kifizetett vagy törölt rendelés nem változik', () => {
+  const kifizetett = { ...varakozo, fizetes_statusz: 'kifizetve' };
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.completed'), kifizetett), null);
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.expired'), kifizetett), null);
+  const torolt = { ...varakozo, statusz: 'Törölve' };
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.expired'), torolt), null);
+});
+
+test('webhook: ismeretlen esemény vagy hiányzó rendelés figyelmen kívül marad', () => {
+  assert.strictEqual(webhookOrderAction(esemeny('payment_intent.created'), varakozo), null);
+  assert.strictEqual(webhookOrderAction(esemeny('checkout.session.completed'), null), null);
+});
+
+const { meetsStripeMinimum } = require('./payment');
+
+test('Stripe minimum: 18 ezüst (180 Ft) fizethető kártyával, 17 ezüst (170 Ft) nem', () => {
+  assert.strictEqual(meetsStripeMinimum(18), true);
+  assert.strictEqual(meetsStripeMinimum(17), false);
+  assert.strictEqual(meetsStripeMinimum(15), false);
+});

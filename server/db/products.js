@@ -93,17 +93,23 @@ async function searchProducts(searchTerm) {
   }
 }
 
-// Új termék létrehozása (MySQL + helyi tároló)
+// Kategória neve a helyi tárolóból. Nem létező kategóriánál ugyanazt a hibát dobja,
+// mint a MySQL idegen kulcsa, így a route mindkét úton 400-at ad.
+function localCategoryName(store, catId) {
+  const kat = (store.categories || SEED_CATEGORIES).find((c) => Number(c.id) === Number(catId));
+  if (!kat) throw Object.assign(new Error('Nincs ilyen kategória'), { code: 'ER_NO_REFERENCED_ROW_2' });
+  return kat.nev;
+}
+
+// Új termék létrehozása (MySQL + helyi tároló). Az adatokat a route már ellenőrizte.
 async function createProduct({ nev, leiras, ar, keszlet_db, kategoria_id, kep_url }) {
-  const parsedPrice = parseInt(ar, 10);
-  const parsedStock = parseInt(keszlet_db, 10) || 0;
-  const catId = kategoria_id ? parseInt(kategoria_id, 10) : 2;
-  const catObj = SEED_CATEGORIES.find((c) => c.id === catId) || SEED_CATEGORIES[1];
+  const parsedStock = keszlet_db ?? 0;
+  const catId = kategoria_id ?? 2;
 
   try {
     const [result] = await pool.query(
       'INSERT INTO termekek (nev, leiras, ar, keszlet_db, kategoria_id, aktiv) VALUES (?, ?, ?, ?, ?, 1)',
-      [nev, leiras || '', parsedPrice, parsedStock, catId]
+      [nev, leiras || '', ar, parsedStock, catId]
     );
     const newId = result.insertId;
     if (kep_url) {
@@ -113,17 +119,17 @@ async function createProduct({ nev, leiras, ar, keszlet_db, kategoria_id, kep_ur
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    const maxId = store.products.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0);
-    const newId = maxId + 1;
+    const kategoriaNev = localCategoryName(store, catId);
+    const newId = store.products.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
     store.products.push({
       id: newId,
       nev,
       leiras: leiras || '',
-      ar: parsedPrice,
+      ar,
       keszlet_db: parsedStock,
       aktiv: 1,
       kategoria_id: catId,
-      kategoria_nev: catObj.nev,
+      kategoria_nev: kategoriaNev,
       kep_url: kep_url || '',
     });
     writeLocalStore(store);
@@ -144,39 +150,27 @@ async function updateProduct(id, { nev, leiras, ar, keszlet_db, aktiv, kategoria
          aktiv = COALESCE(?, aktiv),
          kategoria_id = COALESCE(?, kategoria_id)
        WHERE id = ?`,
-      [
-        nev ?? null,
-        leiras ?? null,
-        ar ?? null,
-        keszlet_db ?? null,
-        aktiv ?? null,
-        kategoria_id ?? null,
-        id,
-      ]
+      [nev ?? null, leiras ?? null, ar ?? null, keszlet_db ?? null, aktiv ?? null, kategoria_id ?? null, id]
     );
     return result.affectedRows > 0;
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    let talalt = false;
-    store.products = store.products.map((p) => {
-      if (Number(p.id) !== Number(id)) return p;
-      talalt = true;
-      const catId = kategoria_id ?? p.kategoria_id;
-      const catObj = SEED_CATEGORIES.find((c) => c.id === Number(catId));
-      return {
-        ...p,
-        nev: nev ?? p.nev,
-        leiras: leiras ?? p.leiras,
-        ar: ar ?? p.ar,
-        keszlet_db: keszlet_db ?? p.keszlet_db,
-        aktiv: aktiv ?? p.aktiv,
-        kategoria_id: catId,
-        kategoria_nev: catObj ? catObj.nev : p.kategoria_nev,
-      };
+    const p = store.products.find((t) => Number(t.id) === Number(id));
+    if (!p) return false;
+    // A kategóriát előre ellenőrizzük, hogy hiba esetén semmi ne módosuljon
+    const kategoriaNev = kategoria_id == null ? p.kategoria_nev : localCategoryName(store, kategoria_id);
+    Object.assign(p, {
+      nev: nev ?? p.nev,
+      leiras: leiras ?? p.leiras,
+      ar: ar ?? p.ar,
+      keszlet_db: keszlet_db ?? p.keszlet_db,
+      aktiv: aktiv ?? p.aktiv,
+      kategoria_id: kategoria_id ?? p.kategoria_id,
+      kategoria_nev: kategoriaNev,
     });
     writeLocalStore(store);
-    return talalt;
+    return true;
   }
 }
 
@@ -188,10 +182,11 @@ async function deactivateProduct(id) {
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    const talalt = store.products.some((p) => Number(p.id) === Number(id));
-    store.products = store.products.map((p) => (Number(p.id) === Number(id) ? { ...p, aktiv: 0 } : p));
+    const p = store.products.find((t) => Number(t.id) === Number(id));
+    if (!p) return false;
+    p.aktiv = 0;
     writeLocalStore(store);
-    return talalt;
+    return true;
   }
 }
 

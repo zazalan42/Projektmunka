@@ -52,14 +52,8 @@ function authenticateToken(req, res, next) {
 // ha nincs, vendégként is továbbengedi a kérést (pl. rendelés leadásakor)
 function optionalAuthenticateToken(req, res, next) {
   const token = getBearerToken(req);
-
-  if (!token) {
-    req.user = null;
-    return next();
-  }
-
   try {
-    req.user = verifyToken(token);
+    req.user = token ? verifyToken(token) : null;
   } catch (err) {
     req.user = null;
   }

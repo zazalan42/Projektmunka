@@ -9,7 +9,7 @@ function Layout({ children, header, footer }) {
       <AnnouncementTicker />
 
       <header className="layout-header">
-        {header || <div className="header-placeholder">Potion Point</div>}
+        {header}
       </header>
 
       <main className="layout-main">
@@ -19,7 +19,7 @@ function Layout({ children, header, footer }) {
       </main>
 
       <footer className="layout-footer">
-        {footer || <div className="footer-placeholder">Potion Point © 2026</div>}
+        {footer}
       </footer>
     </div>
   );

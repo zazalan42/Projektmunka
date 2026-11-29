@@ -46,7 +46,15 @@ services:
       JWT_SECRET: ${POTION_JWT_SECRET:?Állítsd be a .env fájlban}
       # Stripe teszt kulcs (sk_test_...) és a kliens címe a fizetés utáni visszatéréshez
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      # Levélküldés a kapcsolati űrlaphoz és a számlához (Brevo SMTP)
+      SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      CONTACT_TO: ${CONTACT_TO:-}
     ports:
       - "5000:5000"
     # A feltöltött blog képek a konténer újraindítása után is megmaradnak

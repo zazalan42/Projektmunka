@@ -6,9 +6,11 @@
 const fs = require('fs');
 const path = require('path');
 const pool = require('../db');
+const { isDbDown } = pool;
 const { SEED_CATEGORIES, SEED_PRODUCTS } = require('./seed-products-data');
 
-const LOCAL_STORE_PATH = path.join(__dirname, 'local-store.json');
+// A tesztek ideiglenes fájlt adnak meg, hogy ne a valódi tárolót írják
+const LOCAL_STORE_PATH = process.env.LOCAL_STORE_PATH || path.join(__dirname, 'local-store.json');
 
 function readLocalStore() {
   try {
@@ -16,6 +18,15 @@ function readLocalStore() {
       const parsed = JSON.parse(fs.readFileSync(LOCAL_STORE_PATH, 'utf-8'));
       if (Array.isArray(parsed.products) && parsed.products.length > 0) {
         return parsed;
+      }
+      // Termékek nélküli tárolónál csak a termékeket és kategóriákat pótoljuk, a felhasználók,
+      // rendelések, kosarak és blogok megmaradnak (különben a következő mentés törölné őket)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return {
+          ...parsed,
+          categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...SEED_CATEGORIES],
+          products: SEED_PRODUCTS.map((p) => ({ ...p })),
+        };
       }
     }
   } catch (_) {}
@@ -31,11 +42,13 @@ function writeLocalStore(store) {
 }
 
 async function seedProducts() {
-  // Mindig frissítjük a helyi tárolót is a 15 varázsitallal
+  // Mindig frissítjük a helyi tárolót is a 15 varázsitallal. Csak a termékek és a kategóriák
+  // cserélődnek: a felhasználók, kosarak, rendelések és blogbejegyzések megmaradnak.
   const existing = readLocalStore();
   const seededIds = new Set(SEED_PRODUCTS.map((p) => p.id));
-  const customAdded = (existing.products || []).filter((p) => !seededIds.has(p.id));
+  const customAdded = existing.products.filter((p) => !seededIds.has(p.id));
   const updatedStore = {
+    ...existing,
     categories: [...SEED_CATEGORIES],
     products: [...SEED_PRODUCTS.map((p) => ({ ...p })), ...customAdded],
     seededAt: new Date().toISOString(),
@@ -43,6 +56,7 @@ async function seedProducts() {
   writeLocalStore(updatedStore);
 
   // Megpróbáljuk a MySQL adatbázist is feltölteni
+  let source = 'local-store';
   try {
     for (const cat of SEED_CATEGORIES) {
       await pool.query(
@@ -74,21 +88,18 @@ async function seedProducts() {
     }
 
     console.log(`[Seed-Products] ${SEED_PRODUCTS.length} varázsital sikeresen betöltve a MySQL adatbázisba!`);
-    return {
-      source: 'mysql',
-      count: SEED_PRODUCTS.length,
-      categories: SEED_CATEGORIES.length,
-      products: updatedStore.products,
-    };
+    source = 'mysql';
   } catch (dbErr) {
+    // Csak a leállt MySQL-t pótolja a helyi tároló, a valódi SQL hiba ne tűnjön sikernek
+    if (!isDbDown(dbErr)) throw dbErr;
     console.warn(`[Seed-Products] MySQL nem érhető el (${dbErr.message}). A 15 varázsital a helyi adatbázisba (local-store.json) került betöltésre.`);
-    return {
-      source: 'local-store',
-      count: SEED_PRODUCTS.length,
-      categories: SEED_CATEGORIES.length,
-      products: updatedStore.products,
-    };
   }
+  return {
+    source,
+    count: SEED_PRODUCTS.length,
+    categories: SEED_CATEGORIES.length,
+    products: updatedStore.products,
+  };
 }
 
 if (require.main === module) {

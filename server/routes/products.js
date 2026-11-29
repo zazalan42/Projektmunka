@@ -58,7 +58,8 @@ function validateProduct(body, reszleges) {
 
 // GET /api/products - Termékek listázása
 router.get('/', async (req, res) => {
-  const categoryId = req.query.category ? parseId(req.query.category) : null;
+  // Hiányzó vagy érvénytelen kategóriánál (null) az összes termék jön
+  const categoryId = parseId(req.query.category);
   try {
     const products = await getAllProducts(categoryId);
     res.json(products);

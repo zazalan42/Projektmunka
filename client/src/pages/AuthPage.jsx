@@ -238,7 +238,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
 
   return (
     <div
-      className={`auth-page-shell ${isModal ? 'auth-page-modal' : 'min-h-screen py-12 px-4'}`}
+      className={`auth-page-shell ${isModal ? 'auth-page-modal' : ''}`}
       onMouseMove={handleMouseMove}
     >
       {/* Háttér elmosott fénygömbök a térhatásért (teljes oldalas módban) */}
@@ -253,7 +253,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
       <div className="auth-center-column">
         {/* ── Fekete cica az üvegkártya felső peremén ── */}
         <div className="auth-cat-perch" ref={catContainerRef}>
-          <div className={`cat-speech-pill state-${catState} transition-all duration-300 ease-in-out`} aria-live="polite">
+          <div className={`cat-speech-pill state-${catState}`} aria-live="polite">
             <span className="cat-speech-dot" />
             <span>{catSpeech}</span>
           </div>
@@ -270,9 +270,9 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
         {/* ── Glassmorphism kártya ── */}
         <section
           key={shakeKey}
-          className={`auth-glass-card backdrop-blur-xl bg-white/70 border border-white/80 rounded-3xl transition-all duration-300 ease-in-out ${
+          className={`auth-glass-card ${
             catState === 'sad' && shakeKey > 0 ? 'is-shaking' : ''
-          } ${catState === 'happy' ? 'is-celebrating' : ''}`}
+          } ${catState === 'happy' ? 'is-celebrating' : ''} ${onClose ? 'has-close' : ''}`}
           aria-label={mode === 'login' ? t('auth.tabLogin') : t('auth.tabRegister')}
         >
           {onClose && (
@@ -314,7 +314,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
 
           {/* Címsor és rövid leírás */}
           <header className="auth-card-header">
-            <h2 id={isModal ? 'auth-modal-title' : undefined} className="auth-title font-bold text-3xl tracking-tight">
+            <h2 id={isModal ? 'auth-modal-title' : undefined} className="auth-title">
               {mode === 'login' ? t('auth.titleLogin') : t('auth.titleRegister')}
             </h2>
             <p className="auth-subtitle">
@@ -431,7 +431,7 @@ function AuthPage({ initialMode = 'login', isModal = false, onClose }) {
 
             <button
               type="submit"
-              className="auth-submit-cta transition-all duration-300 ease-in-out"
+              className="auth-submit-cta"
               disabled={submitting || catState === 'happy'}
             >
               <span>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from '../components/ProductCard';
+import { API_BASE_URL } from '../utils/api';
 import './Shop.css';
 
 // Terméklista: kategória szűrő, készlet szűrő és rendezés
@@ -17,8 +18,6 @@ function Shop({ onAddToCart }) {
 
   const [sortBy, setSortBy] = useState('name');
   const [onlyInStock, setOnlyInStock] = useState(false);
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   // Kategóriák betöltése az API-ból
   useEffect(() => {

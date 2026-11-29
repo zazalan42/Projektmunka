@@ -151,7 +151,9 @@ async function createOrderTransaction(
       ]);
     }
 
-    if (userId) {
+    // Kártyás rendelésnél a kosár csak a sikeres fizetés után ürül (lásd markOrderPaid),
+    // így megszakított vagy sikertelen fizetés után a vásárló kosara megmarad
+    if (userId && fizetesiMod !== 'bankkartya') {
       await connection.query('DELETE FROM kosar_tetelek WHERE felhasznalo_id = ?', [userId]);
     }
     await connection.commit();
@@ -210,11 +212,31 @@ function createLocalOrder(userId, szallitasiCim, szamlazasiCim, items, fizetesiM
     },
     ...store.orders,
   ];
+  if (fizetesiMod !== 'bankkartya') clearLocalCart(store, userId);
+  writeLocalStore(store);
+  return { orderId: localOrderId, vegosszeg };
+}
+
+// A felhasználó kosarának ürítése a helyi tárolóban (vendégnél nincs mit üríteni)
+function clearLocalCart(store, userId) {
   if (userId && Array.isArray(store.cart)) {
     store.cart = store.cart.filter((c) => Number(c.felhasznalo_id) !== Number(userId));
   }
-  writeLocalStore(store);
-  return { orderId: localOrderId, vegosszeg };
+}
+
+// A rendelések tételeinek hozzácsatolása (MySQL)
+async function attachItems(orders) {
+  for (const order of orders) {
+    const [items] = await pool.query(
+      `SELECT rt.id, rt.termek_id, rt.darabszam, rt.egysegar, COALESCE(t.nev, rt.egyedi_nev, 'Egyedi főzet') AS nev
+       FROM rendeles_tetelek rt
+       LEFT JOIN termekek t ON rt.termek_id = t.id
+       WHERE rt.rendeles_id = ?`,
+      [order.id]
+    );
+    order.tetelek = items;
+  }
+  return orders;
 }
 
 // Felhasználó saját rendelései
@@ -225,17 +247,7 @@ async function getOrdersByUserId(userId) {
       'SELECT * FROM rendelesek WHERE felhasznalo_id = ? ORDER BY letrehozva DESC, id DESC',
       [userId]
     );
-    for (const order of orders) {
-      const [items] = await pool.query(
-        `SELECT rt.id, rt.termek_id, rt.darabszam, rt.egysegar, COALESCE(t.nev, rt.egyedi_nev, 'Egyedi főzet') AS nev
-         FROM rendeles_tetelek rt
-         LEFT JOIN termekek t ON rt.termek_id = t.id
-         WHERE rt.rendeles_id = ?`,
-        [order.id]
-      );
-      order.tetelek = items;
-    }
-    return orders;
+    return await attachItems(orders);
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
@@ -257,18 +269,7 @@ async function getAllOrdersAdmin() {
       LEFT JOIN felhasznalok f ON r.felhasznalo_id = f.id
       ORDER BY r.letrehozva DESC, r.id DESC
     `);
-
-    for (const order of orders) {
-      const [items] = await pool.query(
-        `SELECT rt.id, rt.termek_id, rt.darabszam, rt.egysegar, COALESCE(t.nev, rt.egyedi_nev, 'Egyedi főzet') AS nev
-         FROM rendeles_tetelek rt
-         LEFT JOIN termekek t ON rt.termek_id = t.id
-         WHERE rt.rendeles_id = ?`,
-        [order.id]
-      );
-      order.tetelek = items;
-    }
-    return orders;
+    return await attachItems(orders);
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
@@ -300,17 +301,7 @@ async function updateOrderStatus(orderId, newStatus) {
     connection = await pool.getConnection();
   } catch (connErr) {
     if (!isDbDown(connErr)) throw connErr;
-    // Helyi tároló frissítése, ha a MySQL nem fut
-    const store = readLocalStore();
-    ensureLocalOrders(store);
-    if (!store.orders.some((o) => Number(o.id) === Number(orderId))) {
-      throw userError('A rendelés nem található.', 404);
-    }
-    store.orders = store.orders.map((o) =>
-      Number(o.id) === Number(orderId) ? { ...o, statusz: normalizedStatus } : o
-    );
-    writeLocalStore(store);
-    return normalizedStatus;
+    return updateLocalOrderStatus(orderId, normalizedStatus);
   }
 
   try {
@@ -364,6 +355,36 @@ async function updateOrderStatus(orderId, newStatus) {
   }
 }
 
+// Státusz frissítése a helyi tárolóban (ha a MySQL nem fut), ugyanazzal a készletkezeléssel, mint az SQL ágban
+function updateLocalOrderStatus(orderId, normalizedStatus) {
+  const store = readLocalStore();
+  const order = ensureLocalOrders(store).find((o) => Number(o.id) === Number(orderId));
+  if (!order) {
+    throw userError('A rendelés nem található.', 404);
+  }
+
+  // Csak a még létező bolti termékek tételei számítanak, az egyedi főzetnek nincs készlete
+  const tetelek = (order.tetelek || [])
+    .map((t) => ({ t, prod: t.termek_id && (store.products || []).find((p) => Number(p.id) === Number(t.termek_id)) }))
+    .filter(({ prod }) => prod);
+
+  if (order.statusz !== TOROLT && normalizedStatus === TOROLT) {
+    for (const { t, prod } of tetelek) prod.keszlet_db = (prod.keszlet_db || 0) + t.darabszam;
+  } else if (order.statusz === TOROLT && normalizedStatus !== TOROLT) {
+    // Hiba esetén a beolvasott tárolót nem írjuk vissza, így a már levont tételek sem változnak
+    for (const { t, prod } of tetelek) {
+      if ((prod.keszlet_db || 0) < t.darabszam) {
+        throw userError(`Nincs elég készlet a visszaállításhoz: ${prod.nev} (elérhető: ${prod.keszlet_db || 0} db)`, 409);
+      }
+      prod.keszlet_db -= t.darabszam;
+    }
+  }
+
+  order.statusz = normalizedStatus;
+  writeLocalStore(store);
+  return normalizedStatus;
+}
+
 // Rendelés tételei az adatbázisból
 async function getOrderItemsWithPrices(orderId) {
   try {
@@ -390,10 +411,9 @@ async function setStripeSession(orderId, sessionId) {
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    ensureLocalOrders(store);
-    store.orders = store.orders.map((o) =>
-      Number(o.id) === Number(orderId) ? { ...o, stripe_session_id: sessionId } : o
-    );
+    const order = ensureLocalOrders(store).find((o) => Number(o.id) === Number(orderId));
+    if (!order) return;
+    order.stripe_session_id = sessionId;
     writeLocalStore(store);
   }
 }
@@ -410,23 +430,33 @@ async function getOrderById(orderId) {
   }
 }
 
-// Kifizetettnek jelölés
+// Kifizetettnek jelölés, ekkor ürül a vásárló kosara is.
+// Igaz a visszatérés, ha ez a hívás állította kifizetettre (így a számla csak egyszer megy ki,
+// akkor is, ha a webhook és a visszatérő oldal egyszerre jelzi a fizetést)
 async function markOrderPaid(orderId) {
   try {
-    await pool.query(
-      "UPDATE rendelesek SET fizetes_statusz = 'kifizetve' WHERE id = ?",
+    const [result] = await pool.query(
+      "UPDATE rendelesek SET fizetes_statusz = 'kifizetve' WHERE id = ? AND fizetes_statusz <> 'kifizetve'",
       [orderId]
     );
+    if (result.affectedRows === 0) return false;
+    // A kosár ürítésének hibája ne akassza meg a fizetés visszaigazolását
+    await pool
+      .query(
+        'DELETE k FROM kosar_tetelek k JOIN rendelesek r ON r.felhasznalo_id = k.felhasznalo_id WHERE r.id = ?',
+        [orderId]
+      )
+      .catch((cartErr) => console.error('[Hiba - Kosár ürítése fizetés után]:', cartErr.message));
+    return true;
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    ensureLocalOrders(store);
-    store.orders = store.orders.map((o) =>
-      Number(o.id) === Number(orderId)
-        ? { ...o, fizetes_statusz: 'kifizetve' }
-        : o
-    );
+    const order = ensureLocalOrders(store).find((o) => Number(o.id) === Number(orderId));
+    if (!order || order.fizetes_statusz === 'kifizetve') return false;
+    order.fizetes_statusz = 'kifizetve';
+    clearLocalCart(store, order.felhasznalo_id);
     writeLocalStore(store);
+    return true;
   }
 }
 

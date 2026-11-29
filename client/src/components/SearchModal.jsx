@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
 import ProductCard from './ProductCard';
+import { API_BASE_URL } from '../utils/api';
 import './SearchModal.css';
 
 const EMPTY_RESULTS = { products: [], blogs: [] };
@@ -15,12 +16,12 @@ function SearchModal({ isOpen, onClose, onAddToCart }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
   useEffect(() => {
     if (!searchTerm.trim()) {
+      // Ha egy keresés közben törölték a mezőt, a félbehagyott kérés már nem kapcsolja ki a töltést
       setResults(EMPTY_RESULTS);
       setError(false);
+      setLoading(false);
       return;
     }
 

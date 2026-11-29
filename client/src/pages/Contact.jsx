@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MapPin, Clock, ChevronDown, Send, Sparkles } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
+import { natEgy } from '../utils/errors';
+import { API_BASE_URL, readJson } from '../utils/api';
 import './Contact.css';
+
+const URES_URLAP = { nev: '', email: '', uzenet: '' };
 
 // Egyedi, minimalista RPG osztály emblémák (SVG)
 function ClassEmblem({ type }) {
@@ -245,6 +249,45 @@ function Contact() {
     setOpenFaq((prev) => (prev === idx ? null : idx));
   };
 
+  // Üzenetküldő űrlap állapota: mezők, küldés folyamatban, hiba és sikeres küldés
+  const [urlap, setUrlap] = useState(URES_URLAP);
+  const [kuldes, setKuldes] = useState(false);
+  const [hiba, setHiba] = useState('');
+  const [elkuldve, setElkuldve] = useState(false);
+
+  const mezoValtozas = (e) => {
+    const { name, value } = e.target;
+    setUrlap((elozo) => ({ ...elozo, [name]: value }));
+    if (hiba) setHiba('');
+    if (elkuldve) setElkuldve(false);
+  };
+
+  const urlapKuldes = async (e) => {
+    e.preventDefault();
+    if (!urlap.nev.trim() || !urlap.email.trim() || urlap.uzenet.trim().length < 10) {
+      setHiba(t('contact.errFields'));
+      return;
+    }
+
+    setKuldes(true);
+    setHiba('');
+    try {
+      const res = await fetch(`${API_BASE_URL}/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(urlap),
+      });
+      const data = await readJson(res);
+      if (!res.ok) throw new Error(data.error || t('contact.errSend'));
+      setUrlap(URES_URLAP);
+      setElkuldve(true);
+    } catch (err) {
+      setHiba(err.message || t('contact.errSend'));
+    } finally {
+      setKuldes(false);
+    }
+  };
+
   return (
     <div className="contact-page">
       {/* Oldal fejléce finom beúszó animációval */}
@@ -267,7 +310,7 @@ function Contact() {
         {CSAPAT.map((tag, index) => (
           <motion.article
             key={tag.nev}
-            className="character-sheet backdrop-blur-xl"
+            className="character-sheet"
             style={{
               '--card-accent': tag.accent,
               '--card-accent-soft': tag.accentSoft,
@@ -322,7 +365,7 @@ function Contact() {
           animate="visible"
           custom={0.38}
         >
-          <div className="contact-reach-card backdrop-blur-xl">
+          <div className="contact-reach-card">
             <h2>{t('contact.reach')}</h2>
             <ul className="contact-list">
               <li>
@@ -330,7 +373,7 @@ function Contact() {
                   <Mail size={18} />
                 </span>
                 <div className="contact-item-body">
-                  <a href="mailto:potionpoint.info@gmail.com">potionpoint.info@gmail.com</a>
+                  <a href="mailto:info.potionpoint@gmail.com">info.potionpoint@gmail.com</a>
                 </div>
               </li>
               <li>
@@ -360,7 +403,7 @@ function Contact() {
                 return (
                   <div
                     key={elem.kerdes}
-                    className={`faq-accordion-item backdrop-blur-xl ${isOpen ? 'is-open' : ''}`}
+                    className={`faq-accordion-item ${isOpen ? 'is-open' : ''}`}
                   >
                     <button
                       type="button"
@@ -401,7 +444,7 @@ function Contact() {
 
         {/* Jobb oszlop: Üzenet a varázsmadárnak */}
         <motion.section
-          className="contact-form-box backdrop-blur-xl"
+          className="contact-form-box"
           variants={fadeUpVariant}
           initial="hidden"
           animate="visible"
@@ -420,23 +463,60 @@ function Contact() {
             </div>
           </div>
 
-          <form onSubmit={(e) => e.preventDefault()}>
+          <form onSubmit={urlapKuldes} noValidate>
             <label>
               <span>{t('contact.formName')}</span>
-              <input type="text" autoComplete="name" placeholder={t('contact.formNamePh')} />
+              <input
+                type="text"
+                name="nev"
+                autoComplete="name"
+                maxLength={100}
+                required
+                value={urlap.nev}
+                onChange={mezoValtozas}
+                placeholder={t('contact.formNamePh')}
+              />
             </label>
             <label>
               <span>{t('contact.formEmail')}</span>
-              <input type="email" autoComplete="email" placeholder="pelda@email.hu" />
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                maxLength={150}
+                required
+                value={urlap.email}
+                onChange={mezoValtozas}
+                placeholder="pelda@email.hu"
+              />
             </label>
             <label>
               <span>{t('contact.formMessage')}</span>
-              <textarea rows="5" placeholder={t('contact.formMessagePh')}></textarea>
+              <textarea
+                rows="5"
+                name="uzenet"
+                maxLength={5000}
+                required
+                value={urlap.uzenet}
+                onChange={mezoValtozas}
+                placeholder={t('contact.formMessagePh')}
+              ></textarea>
             </label>
 
-            <button type="submit" className="btn-primary contact-submit-btn" disabled>
+            {hiba && (
+              <div className="contact-form-banner contact-form-error" role="alert">
+                {natEgy(hiba, lang)}
+              </div>
+            )}
+            {elkuldve && (
+              <div className="contact-form-banner contact-form-success" role="status">
+                {t('contact.formSuccess')}
+              </div>
+            )}
+
+            <button type="submit" className="btn-primary contact-submit-btn" disabled={kuldes}>
               <Send size={16} />
-              <span>{t('contact.formSend')}</span>
+              <span>{kuldes ? t('contact.formSending') : t('contact.formSend')}</span>
             </button>
             <p className="contact-form-note">{t('contact.formNote')}</p>
           </form>

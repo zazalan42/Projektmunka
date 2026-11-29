@@ -51,7 +51,7 @@ function BlackCat({ state = 'idle', lookX = 0, lookY = 0, isTypingPassword = fal
 
   return (
     <div
-      className={`black-cat-wrapper state-${state} ${isTypingPassword && state === 'idle' ? 'is-peeking' : ''} transition-all duration-300 ease-in-out`}
+      className={`black-cat-wrapper state-${state} ${isTypingPassword && state === 'idle' ? 'is-peeking' : ''}`}
       style={cssVars}
       onClick={onClick}
       role="img"

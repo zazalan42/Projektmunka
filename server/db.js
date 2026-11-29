@@ -26,7 +26,8 @@ pool.getConnection()
     conn.release();
   })
   .catch((err) => {
-    console.error('[Adatbázis Hiba] Nem sikerült kapcsolódni:', err.message);
+    // Elutasított kapcsolatnál (IPv4 + IPv6 próba) az üzenet üres, ilyenkor a hibakód beszédesebb
+    console.error('[Adatbázis Hiba] Nem sikerült kapcsolódni:', err.message || err.code);
   });
 
 // Kapcsolódási hibák: csak ezeknél váltunk a helyi JSON tárolóra.

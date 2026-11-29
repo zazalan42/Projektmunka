@@ -134,3 +134,19 @@ test('a PNG fejléc png marad, akkor is ha a fájl neve .gif', () => {
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
   assert.strictEqual(detectImageType(png), 'png');
 });
+
+test('nem szöveges mezők üresnek számítanak, a null státusz piszkozat, a hibás dátum figyelmen kívül marad', () => {
+  const eredmeny = validateBlogPost(helyesTorzs({ kivonat: 5, boritokep_url: {}, statusz: null, kozzetetel_ideje: 'tegnap' }));
+  assert.strictEqual(eredmeny.ok, true);
+  assert.strictEqual(eredmeny.data.kivonat, '');
+  assert.strictEqual(eredmeny.data.boritokep_url, null);
+  assert.strictEqual(eredmeny.data.statusz, 'piszkozat');
+  assert.strictEqual(eredmeny.data.kozzetetel_ideje, null);
+  assert.strictEqual(validateBlogPost(helyesTorzs({ cim: ['Cím'] })).ok, false);
+  assert.strictEqual(validateBlogPost(helyesTorzs({ statusz: 1 })).ok, false);
+  assert.strictEqual(validateBlogPost([]).ok, false);
+});
+
+test('a levágott slug végén sem marad kötőjel', () => {
+  assert.strictEqual(makeSlug('a'.repeat(79) + ' bcd'), 'a'.repeat(79));
+});

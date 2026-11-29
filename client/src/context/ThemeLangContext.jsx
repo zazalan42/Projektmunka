@@ -131,7 +131,6 @@ const TRANSLATIONS = {
     'footer.rights': '© 2026 Potion Point. Minden jog fenntartva a varázslók tanácsa által.',
 
     // Közös
-    'common.natOne': 'Nat 1-et dobtál!',
     'common.decrease': 'Csökkentés',
     'common.increase': 'Növelés',
     'common.remove': 'Törlés',
@@ -177,6 +176,7 @@ const TRANSLATIONS = {
     'checkout.errEmail': 'Kérlek adj meg egy érvényes e-mail címet!',
     'checkout.errAddress': 'Kérlek add meg a szállítási címet!',
     'checkout.errSubmit': 'Nem sikerült elküldeni a rendelést.',
+    'checkout.errCardMin': 'Bankkártyával legalább 18 ezüst (175 Ft) értékben lehet fizetni, kisebb rendelésnél válassz utánvétet!',
     'checkout.emptyCart': 'A kosarad üres. Válassz néhány főzetet a rendeléshez!',
     'checkout.browse': 'Varázsitalok böngészése',
     'summary.title': 'Rendelés összegző',
@@ -242,8 +242,12 @@ const TRANSLATIONS = {
     'contact.formEmail': 'Email címed',
     'contact.formMessage': 'Üzeneted',
     'contact.formMessagePh': 'Írd ide, miben segíthetünk',
-    'contact.formSend': 'Küldés (hamarosan)',
-    'contact.formNote': 'Az űrlap még nem küld üzenetet, hamarosan működni fog.',
+    'contact.formSend': 'Küldés',
+    'contact.formSending': 'Küldés folyamatban...',
+    'contact.formSuccess': 'Köszönjük! A varázsmadár elvitte az üzenetedet, hamarosan válaszolunk.',
+    'contact.errFields': 'Add meg a neved, az email címed és legalább 10 karakteres üzenetet!',
+    'contact.errSend': 'Nem sikerült elküldeni az üzenetet, próbáld újra később!',
+    'contact.formNote': 'Az üzenetedre a megadott email címre válaszolunk.',
 
     // Főzetkeverő (képernyőolvasó szövegek)
     'builder.addAria': '{name} az üstbe',
@@ -387,7 +391,6 @@ const TRANSLATIONS = {
     'footer.rights': '© 2026 Potion Point. All rights reserved by the Grand Council of Wizards.',
 
     // Common
-    'common.natOne': 'You rolled a natural 1!',
     'common.decrease': 'Decrease',
     'common.increase': 'Increase',
     'common.remove': 'Remove',
@@ -433,6 +436,7 @@ const TRANSLATIONS = {
     'checkout.errEmail': 'Please enter a valid email address!',
     'checkout.errAddress': 'Please enter a shipping address!',
     'checkout.errSubmit': 'Could not place the order.',
+    'checkout.errCardMin': 'Card payments need an order of at least 18 silver (175 HUF). For smaller orders choose cash on delivery!',
     'checkout.emptyCart': 'Your cart is empty. Pick a few potions first!',
     'checkout.browse': 'Browse potions',
     'summary.title': 'Order summary',
@@ -498,8 +502,12 @@ const TRANSLATIONS = {
     'contact.formEmail': 'Your email',
     'contact.formMessage': 'Your message',
     'contact.formMessagePh': 'Tell us how we can help',
-    'contact.formSend': 'Send (coming soon)',
-    'contact.formNote': 'The form does not send messages yet; it will work soon.',
+    'contact.formSend': 'Send',
+    'contact.formSending': 'Sending...',
+    'contact.formSuccess': 'Thank you! The magic bird has taken your message, we will reply soon.',
+    'contact.errFields': 'Please enter your name, your email and a message of at least 10 characters!',
+    'contact.errSend': 'Could not send your message, please try again later!',
+    'contact.formNote': 'We will reply to the email address you provide.',
 
     // Potion builder (screen reader texts)
     'builder.addAria': 'Add {name} to the cauldron',

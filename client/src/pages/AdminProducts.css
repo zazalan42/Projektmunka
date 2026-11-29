@@ -102,8 +102,3 @@
 .admin-table-scroll .admin-data-table {
   min-width: 640px;
 }
-
-.admin-error-inline {
-  color: var(--liquid-red);
-  font-weight: 600;
-}

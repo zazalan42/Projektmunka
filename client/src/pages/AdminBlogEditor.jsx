@@ -19,9 +19,12 @@ import {
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
-import MarkdownView, { uploadUrl } from '../components/MarkdownView';
+import MarkdownView from '../components/MarkdownView';
 import { wrapSelection, insertAtCursor, prefixLines } from '../utils/markdown-edit';
 import { natEgy } from '../utils/errors';
+import { apiKeres } from '../utils/admin-api';
+import { useIdozitettUzenet } from '../utils/admin-hooks';
+import { uploadUrl, maiDatum, isoToDatum, datumToIso } from '../utils/blog-format';
 import './AdminAddProduct.css';
 import './AdminBlogEditor.css';
 
@@ -45,10 +48,6 @@ const PRESET_COVERS = [
   },
 ];
 
-function todayIsoDate() {
-  return new Date().toISOString().slice(0, 10);
-}
-
 // Admin blog szerkesztő: Cím, Dátum, Borítókép URL, Kivonat és Formázott Szöveg (Rich Text / Markdown) + Élő előnézet
 function AdminBlogEditor() {
   const { token, logout } = useContext(AuthContext);
@@ -57,47 +56,48 @@ function AdminBlogEditor() {
   const { id } = useParams();
 
   const [cim, setCim] = useState('');
-  const [datum, setDatum] = useState(todayIsoDate());
+  const [datum, setDatum] = useState(maiDatum);
   const [kivonat, setKivonat] = useState('');
   const [tartalom, setTartalom] = useState('');
   const [boritokep, setBoritokep] = useState('');
-  const [statusz, setStatusz] = useState('kozzetett');
 
   const [loadingPost, setLoadingPost] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [uploadStatus, setUploadStatus] = useState('');
+  const [uploadStatus, showUploadStatus] = useIdozitettUzenet(2500);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
   const textareaRef = useRef(null);
   const imageInputRef = useRef(null);
   const coverInputRef = useRef(null);
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  // A betöltött bejegyzés eredeti közzétételi időpontja (lásd datumToIso)
+  const eredetiIdo = useRef(null);
 
   // Módosításnál betöltjük a bejegyzést
   useEffect(() => {
     if (!id) return;
 
+    // Ha közben elhagyjuk az oldalt (vagy másik bejegyzésre lépünk), a régi válasz már ne írjon a mezőkbe
+    let aktiv = true;
     setLoadingPost(true);
-    fetch(`${API_BASE_URL}/admin/blog/${id}`, {
-      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-    })
-      .then(async (res) => {
-        const data = await res.json();
-        if (res.status === 401) logout();
-        if (!res.ok) throw new Error(data.error || 'Nem sikerült betölteni a bejegyzést.');
+    apiKeres(`/admin/blog/${id}`, { token, logout, hiba: 'Nem sikerült betölteni a bejegyzést.' })
+      .then((data) => {
+        if (!aktiv) return;
         setCim(data.cim || '');
         setKivonat(data.kivonat || '');
         setTartalom(data.tartalom || '');
         setBoritokep(data.boritokep_url || '');
-        setStatusz(data.statusz === 'piszkozat' ? 'piszkozat' : 'kozzetett');
-        if (data.kozzetetel_ideje) {
-          setDatum(new Date(data.kozzetetel_ideje).toISOString().slice(0, 10));
-        }
+        eredetiIdo.current = data.kozzetetel_ideje || null;
+        if (data.kozzetetel_ideje) setDatum(isoToDatum(data.kozzetetel_ideje));
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoadingPost(false));
+      .catch((err) => {
+        if (aktiv) setError(err.message);
+      })
+      .finally(() => {
+        if (aktiv) setLoadingPost(false);
+      });
+
+    return () => { aktiv = false; };
   }, [id, token]);
 
   const applyEdit = (result) => {
@@ -124,37 +124,38 @@ function AdminBlogEditor() {
     const formData = new FormData();
     formData.append('kep', file);
 
-    const res = await fetch(`${API_BASE_URL}/admin/blog/upload`, {
-      method: 'POST',
-      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-      body: formData,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 401) logout();
-    if (!res.ok) throw new Error(data.error || 'Nem sikerült feltölteni a képet.');
+    const hiba = 'Nem sikerült feltölteni a képet.';
+    const data = await apiKeres('/admin/blog/upload', { method: 'POST', token, logout, body: formData, hiba });
+    // URL nélküli válasznál ne kerüljön "![kép](undefined)" a szövegbe
+    if (!data.url) throw new Error(hiba);
     return data.url;
   };
 
-  const uploadAndInsert = async (file) => {
-    const ta = textareaRef.current;
-    const pozicio = ta.selectionStart;
-
+  // Közös feltöltés a szövegbe szúrt és a borítóképhez: állapotüzenet, hibakezelés, a kész URL a kesz() függvénybe megy
+  const feltoltes = async (file, folyamatban, siker, kesz) => {
     setError('');
-    setUploadStatus('Kép feltöltése...');
+    showUploadStatus(folyamatban, false);
     setUploading(true);
     try {
-      const url = await uploadImage(file);
-      const jelenlegiSzoveg = ta.value;
-      const helyesPozicio = Math.min(pozicio, jelenlegiSzoveg.length);
-      applyEdit(insertAtCursor(jelenlegiSzoveg, helyesPozicio, `![kép](${url})`));
-      setUploadStatus('Kép feltöltve.');
-      setTimeout(() => setUploadStatus(''), 2500);
+      kesz(await uploadImage(file));
+      showUploadStatus(siker);
     } catch (err) {
-      setUploadStatus('');
+      showUploadStatus('');
       setError(err.message);
     } finally {
       setUploading(false);
     }
+  };
+
+  const uploadAndInsert = (file) => {
+    const ta = textareaRef.current;
+    const pozicio = ta.selectionStart;
+
+    feltoltes(file, 'Kép feltöltése...', 'Kép feltöltve.', (url) => {
+      const jelenlegiSzoveg = ta.value;
+      const helyesPozicio = Math.min(pozicio, jelenlegiSzoveg.length);
+      applyEdit(insertAtCursor(jelenlegiSzoveg, helyesPozicio, `![kép](${url})`));
+    });
   };
 
   const handleImageFileChange = (e) => {
@@ -191,25 +192,10 @@ function AdminBlogEditor() {
     uploadAndInsert(image);
   };
 
-  const handleCoverFileChange = async (e) => {
+  const handleCoverFileChange = (e) => {
     const file = e.target.files[0];
     e.target.value = '';
-    if (!file) return;
-
-    setError('');
-    setUploadStatus('Borítókép feltöltése...');
-    setUploading(true);
-    try {
-      const url = await uploadImage(file);
-      setBoritokep(url);
-      setUploadStatus('Borítókép feltöltve.');
-      setTimeout(() => setUploadStatus(''), 2500);
-    } catch (err) {
-      setUploadStatus('');
-      setError(err.message);
-    } finally {
-      setUploading(false);
-    }
+    if (file) feltoltes(file, 'Borítókép feltöltése...', 'Borítókép feltöltve.', setBoritokep);
   };
 
   // Mentés a megadott státusszal (új: POST, módosítás: PUT)
@@ -237,25 +223,20 @@ function AdminBlogEditor() {
 
     setSaving(true);
     try {
-      const url = id ? `${API_BASE_URL}/admin/blog/${id}` : `${API_BASE_URL}/admin/blog`;
-      const res = await fetch(url, {
+      await apiKeres(id ? `/admin/blog/${id}` : '/admin/blog', {
         method: id ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
+        token,
+        logout,
+        json: {
           cim: cim.trim(),
           kivonat: kivonat.trim(),
           tartalom,
           boritokep_url: kep === '' ? null : kep,
           statusz: mentesiStatusz,
-          kozzetetel_ideje: datum ? new Date(datum).toISOString() : new Date().toISOString(),
-        }),
+          kozzetetel_ideje: datumToIso(datum, eredetiIdo.current),
+        },
+        hiba: 'Hiba a bejegyzés mentésekor.',
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 401) logout();
-      if (!res.ok) throw new Error(data.error || 'Hiba a bejegyzés mentésekor.');
 
       navigate('/admin/blog');
     } catch (err) {
@@ -266,13 +247,7 @@ function AdminBlogEditor() {
 
   const handlePublishSubmit = (e) => {
     e.preventDefault();
-    setStatusz('kozzetett');
     save('kozzetett');
-  };
-
-  const handleSaveDraft = () => {
-    setStatusz('piszkozat');
-    save('piszkozat');
   };
 
   if (loadingPost) {
@@ -491,7 +466,7 @@ function AdminBlogEditor() {
             </span>
           </button>
 
-          <button type="button" className="blog-small-btn" onClick={handleSaveDraft} disabled={mukodik}>
+          <button type="button" className="blog-small-btn" onClick={() => save('piszkozat')} disabled={mukodik}>
             <Save size={15} />
             <span>{lang === 'en' ? 'Save as Draft' : 'Mentés piszkozatként'}</span>
           </button>

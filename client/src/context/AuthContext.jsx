@@ -1,17 +1,25 @@
 import React, { createContext, useState, useEffect } from 'react';
+import { API_BASE_URL, readJson } from '../utils/api';
 
 // Globális kontextus a bejelentkezési adatok kezelésére (Hanna)
 export const AuthContext = createContext();
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
-// A szerver hibaüzenete, vagy ha nem JSON jött vissza, egy általános szöveg
-async function readJson(res) {
+// POST a belépés / regisztráció végpontra. Hibánál a szerver üzenetével (vagy a megadott szöveggel) dob.
+async function authPost(path, body, hibaUzenet) {
+  let res;
   try {
-    return await res.json();
+    res = await fetch(`${API_BASE_URL}/auth/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
   } catch (_) {
-    return {};
+    throw new Error('A szerver nem érhető el. Próbáld újra később!');
   }
+
+  const data = await readJson(res);
+  if (!res.ok) throw new Error(data.error || hibaUzenet);
+  return data;
 }
 
 export function AuthProvider({ children }) {
@@ -60,42 +68,15 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   const login = async (email, jelszo) => {
-    let res;
-    try {
-      res = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), jelszo })
-      });
-    } catch (_) {
-      throw new Error('A szerver nem érhető el. Próbáld újra később!');
-    }
-
-    const data = await readJson(res);
-    if (!res.ok) throw new Error(data.error || 'Sikertelen bejelentkezés');
-
+    const data = await authPost('login', { email: email.trim().toLowerCase(), jelszo }, 'Sikertelen bejelentkezés');
     localStorage.setItem('potion_token', data.token);
     setUser(data.user);
     setToken(data.token);
     return data;
   };
 
-  const register = async (nev, email, jelszo, telefon) => {
-    let res;
-    try {
-      res = await fetch(`${API_BASE_URL}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nev: nev.trim(), email: email.trim().toLowerCase(), jelszo, telefon })
-      });
-    } catch (_) {
-      throw new Error('A szerver nem érhető el. Próbáld újra később!');
-    }
-
-    const data = await readJson(res);
-    if (!res.ok) throw new Error(data.error || 'Sikertelen regisztráció');
-    return data;
-  };
+  const register = (nev, email, jelszo, telefon) =>
+    authPost('register', { nev: nev.trim(), email: email.trim().toLowerCase(), jelszo, telefon }, 'Sikertelen regisztráció');
 
   const logout = () => {
     localStorage.removeItem('potion_token');

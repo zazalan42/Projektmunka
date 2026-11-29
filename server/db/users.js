@@ -26,8 +26,8 @@ const DEFAULT_USERS = [
   },
 ];
 
-function getLocalUsersList() {
-  const store = readLocalStore();
+// A tároló felhasználói (üres tárolóba az alapértelmezett fiókok kerülnek)
+function getLocalUsersList(store = readLocalStore()) {
   if (!Array.isArray(store.users) || store.users.length === 0) {
     store.users = DEFAULT_USERS;
     writeLocalStore(store);
@@ -77,9 +77,12 @@ async function createUser(nev, email, jelszoHash, telefon = null, szerepkor = 'f
   } catch (err) {
     if (!isDbDown(err)) throw err;
     const store = readLocalStore();
-    const users = getLocalUsersList();
-    const maxId = users.reduce((max, u) => Math.max(max, Number(u.id) || 0), 0);
-    const newId = maxId + 1;
+    const users = getLocalUsersList(store);
+    // A MySQL UNIQUE megkötésének megfelelője: két egyidejű regisztráció se hozzon létre két fiókot
+    if (users.some((u) => u.email.toLowerCase() === String(email).toLowerCase())) {
+      throw Object.assign(new Error('Ezzel az email címmel már regisztráltak'), { code: 'ER_DUP_ENTRY' });
+    }
+    const newId = users.reduce((max, u) => Math.max(max, Number(u.id) || 0), 0) + 1;
     const newUser = {
       id: newId,
       nev,

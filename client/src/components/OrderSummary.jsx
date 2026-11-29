@@ -4,7 +4,7 @@ import { useThemeLang } from '../context/ThemeLangContext';
 import './OrderSummary.css';
 
 // Rendelés összegző és megerősítő nézet a pénztárban (Ricsi)
-function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = 'checkout-form', submitLabel }) {
+function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = 'checkout-form' }) {
   const { t, fmt } = useThemeLang();
 
   return (
@@ -46,7 +46,7 @@ function OrderSummary({ items = [], totalSilver = 0, loading = false, formId = '
         className="btn-primary confirm-order-btn"
         disabled={loading || items.length === 0}
       >
-        {loading ? t('summary.submitting') : submitLabel || t('summary.submit')}
+        {loading ? t('summary.submitting') : t('summary.submit')}
       </button>
 
       <div className="safe-badge">

@@ -5,21 +5,12 @@ function convertSilverToGoldAndSilver(silverTotal) {
   const gold = Math.floor(total / 10);
   const silver = total % 10;
 
-  let formatted = '';
-  if (gold > 0 && silver > 0) {
-    formatted = `${gold} arany ${silver} ezüst`;
-  } else if (gold > 0) {
-    formatted = `${gold} arany`;
-  } else {
-    formatted = `${silver} ezüst`;
-  }
+  // Az ezüst rész csak akkor marad el, ha van arany és az ezüst 0 (pl. "3 arany")
+  const reszek = [];
+  if (gold > 0) reszek.push(`${gold} arany`);
+  if (silver > 0 || gold <= 0) reszek.push(`${silver} ezüst`);
 
-  return {
-    gold,
-    silver,
-    totalSilver: total,
-    formatted
-  };
+  return { gold, silver, totalSilver: total, formatted: reszek.join(' ') };
 }
 
 module.exports = {

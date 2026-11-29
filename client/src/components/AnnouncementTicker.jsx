@@ -39,7 +39,7 @@ function AnnouncementTicker() {
 
   return (
     <div
-      className="ticker backdrop-blur-md"
+      className="ticker"
       role="region"
       aria-label={t('ticker.aria')}
       onMouseEnter={() => setIsPaused(true)}

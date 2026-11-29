@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, ArrowRight, Sparkles } from 'lucide-react';
 import { useThemeLang } from '../context/ThemeLangContext';
-import { uploadUrl } from './MarkdownView';
+import { apiKeres } from '../utils/admin-api';
+import { uploadUrl, formatDatum } from '../utils/blog-format';
 import './BlogCard.css';
 
 const FALLBACK_COVER =
@@ -14,24 +15,12 @@ function BlogCard() {
   const [loading, setLoading] = useState(true);
   const { lang } = useThemeLang();
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
   useEffect(() => {
-    fetch(`${API_BASE_URL}/blog`)
-      .then((res) => (res.ok ? res.json() : []))
+    apiKeres('/blog')
       .then((data) => setPosts(Array.isArray(data) ? data.slice(0, 3) : []))
       .catch((err) => console.error('Hiba a blog betöltésekor:', err))
       .finally(() => setLoading(false));
   }, []);
-
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString(lang === 'en' ? 'en-US' : 'hu-HU', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
 
   return (
     <section className="home-blog-section" id="blog">
@@ -73,7 +62,7 @@ function BlogCard() {
                   />
                   {post.kozzetetel_ideje && (
                     <span className="home-blog-date-pill">
-                      <Calendar size={12} /> {formatDate(post.kozzetetel_ideje)}
+                      <Calendar size={12} /> {formatDatum(post.kozzetetel_ideje, lang)}
                     </span>
                   )}
                 </div>

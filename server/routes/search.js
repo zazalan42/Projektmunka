@@ -13,10 +13,8 @@ router.get('/', async (req, res) => {
   }
 
   try {
-    const products = await searchProducts(q);
-    // Blog bejegyzések keresése az adatbázisban (csak a közzétettek)
-    const blogs = await searchPublished(q);
-
+    // Termékek és közzétett blog bejegyzések keresése párhuzamosan
+    const [products, blogs] = await Promise.all([searchProducts(q), searchPublished(q)]);
     res.json({ products, blogs });
   } catch (err) {
     console.error('[Hiba - GET /api/search]:', err);

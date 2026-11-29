@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Package, Clock } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { useThemeLang } from '../context/ThemeLangContext';
+import { API_BASE_URL } from '../utils/api';
 import './MyOrders.css';
 
 // A rendelés státuszok angol megfelelői
@@ -21,8 +22,6 @@ function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
   useEffect(() => {
     if (!token) {

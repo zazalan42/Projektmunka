@@ -15,13 +15,21 @@ async function initDatabase() {
     return;
   }
 
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'potion_user',
-    password: process.env.DB_PASSWORD,
-    port: parseInt(process.env.DB_PORT, 10) || 3306,
-    multipleStatements: true
-  });
+  let connection;
+  try {
+    connection = await mysql.createConnection({
+      host: process.env.DB_HOST || 'localhost',
+      user: process.env.DB_USER || 'potion_user',
+      password: process.env.DB_PASSWORD,
+      port: parseInt(process.env.DB_PORT, 10) || 3306,
+      multipleStatements: true
+    });
+  } catch (connErr) {
+    // Nem futó MySQL esetén érthető üzenet a stack trace helyett
+    console.error(`[Init-DB Hiba]: Nem sikerült kapcsolódni a MySQL-hez (${connErr.code || connErr.message})`);
+    process.exitCode = 1;
+    return;
+  }
 
   try {
     const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
