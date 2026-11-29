@@ -191,6 +191,35 @@
   "seededAt": "2026-11-16T15:00:19.378Z",
   "orders": [
     {
+      "id": 1005,
+      "felhasznalo_id": 1,
+      "vasarlo_nev": "Zalán Főfőző (Admin)",
+      "vasarlo_email": "admin@potionbrewery.hu",
+      "statusz": "Feldolgozás alatt",
+      "fizetesi_mod": "utanvet",
+      "fizetes_statusz": "nincs",
+      "szallitasi_cim": "Nyugati Erdővidék, ehehehehe utca 4e",
+      "szamlazasi_cim": "Nyugati Erdővidék, ehehehehe utca 4e",
+      "vegosszeg": 171,
+      "letrehozva": "2026-11-25T12:13:06.666Z",
+      "tetelek": [
+        {
+          "id": 1795608786666,
+          "termek_id": null,
+          "nev": "balfasz szérűum",
+          "darabszam": 1,
+          "egysegar": 78
+        },
+        {
+          "id": 1795608786667,
+          "termek_id": null,
+          "nev": "nemvagyokbuziital",
+          "darabszam": 1,
+          "egysegar": 93
+        }
+      ]
+    },
+    {
       "id": 1004,
       "felhasznalo_id": 1,
       "vasarlo_nev": "Zalán Főfőző (Admin)",
@@ -314,7 +343,14 @@
       ]
     }
   ],
-  "cart": [],
+  "cart": [
+    {
+      "id": 1795619098432,
+      "felhasznalo_id": 1,
+      "termek_id": 9,
+      "mennyiseg": 1
+    }
+  ],
   "blogs": [
     {
       "id": 1,
